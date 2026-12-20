@@ -12,11 +12,8 @@ const png = require('../src/png.cjs');
 const raster = require('../src/raster.cjs');
 const engine = require('../src/engine.cjs');
 const plan = require('../src/plan.js');
-const { SVG, tmp, discPng, electronPath, pixel, listing } = require('./helpers.cjs');
+const { SVG, tmp, discPng, pixel, listing } = require('./helpers.cjs');
 
-const electron = electronPath();
-if (electron) process.env.JUSTICONS_ELECTRON = electron;
-const needsElectron = { skip: electron ? false : 'no Electron here, so no SVG can be drawn' };
 
 const dir = tmp('justicons-engine');
 process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
@@ -185,7 +182,7 @@ test('compose: a logo is laid over the background where it says, and reach is me
 
 /* --- whole runs: a PNG logo needs no renderer --------------------------- */
 
-test('a PNG logo makes every default icon at the right size, with no Electron', async () => {
+test('a PNG logo makes every default icon at the right size, with no renderer', async () => {
   const logo = path.join(dir, 'logo.png');
   fs.writeFileSync(logo, discPng(1024));
   const out = path.join(dir, 'from-png');
@@ -357,9 +354,9 @@ test('a preset file that does not hold up is refused with its problems', async (
   await assert.rejects(engine.loadPreset(path.join(dir, 'missing.json')), (e) => e.code === 'bad-preset');
 });
 
-/* --- SVG logos: drawn by Electron -------------------------------------- */
+/* --- SVG logos: drawn by resvg -------------------------------------- */
 
-test('an SVG logo is drawn afresh at each size, and the SVG icon is the logo', needsElectron, async () => {
+test('an SVG logo is drawn afresh at each size, and the SVG icon is the logo', async () => {
   const svg = path.join(dir, 'logo.svg');
   fs.writeFileSync(svg, SVG);
   const out = path.join(dir, 'from-svg');
@@ -376,7 +373,7 @@ test('an SVG logo is drawn afresh at each size, and the SVG icon is the logo', n
   assert.deepEqual(png.readIco(fs.readFileSync(path.join(out, 'favicon.ico'))).map((p) => p.width), [16, 32, 48]);
 });
 
-test('the 16 pixel icon is drawn at 16 from the vector, not shrunk from 512', needsElectron, async () => {
+test('the 16 pixel icon is drawn at 16 from the vector, not shrunk from 512', async () => {
   // A one pixel line: at 512 it is a hairline of 8 px, shrunk to 16 it is a faint smear; drawn at 16 with
   // crisp edges it is one solid pixel column.
   const svg = path.join(dir, 'line.svg');
@@ -390,7 +387,7 @@ test('the 16 pixel icon is drawn at 16 from the vector, not shrunk from 512', ne
   assert.deepEqual(pixel(path.join(out, 'soft.png'), 7, 8), [0, 0, 0, 255], 'a grid aligned line is solid either way');
 });
 
-test('--small-logo replaces the logo at 16 and only at 16', needsElectron, async () => {
+test('--small-logo replaces the logo at 16 and only at 16', async () => {
   const big = path.join(dir, 'big.svg');
   const small = path.join(dir, 'small.svg');
   fs.writeFileSync(big, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#ff0000"/></svg>');
@@ -404,7 +401,7 @@ test('--small-logo replaces the logo at 16 and only at 16', needsElectron, async
   assert.deepEqual([...png.decode(entries[1].png).rgba.subarray(0, 3)], [255, 0, 0]);
 });
 
-test('an SVG target with a shape and padding wraps the logo in an SVG of its own', needsElectron, async () => {
+test('an SVG target with a shape and padding wraps the logo in an SVG of its own', async () => {
   const svg = path.join(dir, 'logo.svg');
   const preset = plan.builtinPreset();
   preset.targets = [{ id: 'round', file: 'round.svg', format: 'svg', size: 100, shape: 'circle', background: '#123456', padding: 0.2 }];
@@ -454,20 +451,7 @@ test('a logo whose root already has x, y, width and height wraps into well-forme
   assert.equal(wellFormed('<svg x="1" x="2"></svg>') !== null, true, 'the check itself sees a duplicate');
 });
 
-test('an SVG logo asked for with no Electron stops before writing anything', async () => {
-  const svg = path.join(dir, 'noel.svg');
-  fs.writeFileSync(svg, SVG);
-  const old = { ...process.env };
-  process.env.JUSTICONS_ELECTRON = path.join(dir, 'not-there');
-  const rasteriser = require('../src/rasteriser.cjs');
-  // Only meaningful where the electron package is absent; otherwise the package answers.
-  if (rasteriser.available()) { Object.assign(process.env, old); return; }
-  await assert.rejects(engine.generate(svg, path.join(dir, 'noel-out'), {}), (e) => e.code === 'no-renderer');
-  assert.equal(fs.existsSync(path.join(dir, 'noel-out')), false);
-  Object.assign(process.env, old);
-});
-
-test('the 16 pixel entry inside favicon.ico is drawn from the vector, the same as icon-16.png', needsElectron, async () => {
+test('the 16 pixel entry inside favicon.ico is drawn from the vector, the same as icon-16.png', async () => {
   const svg = path.join(dir, 'ico-vector.svg');
   fs.writeFileSync(svg, SVG);
   const out = path.join(dir, 'ico-vector-out');
@@ -596,7 +580,7 @@ test('padding for every target: a number is used by all, and is checked', async 
   await assert.rejects(engine.generate(logo, path.join(dir, 'pad-bad'), { only: ['icon-512'], padding: -1 }), /--padding/);
 });
 
-test('an SVG tile: drawn once for its edge colour, so a rounded tile gets no white corner', needsElectron, async () => {
+test('an SVG tile: drawn once for its edge colour, so a rounded tile gets no white corner', async () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="18" fill="#2f9e6e"/><circle cx="50" cy="50" r="18" fill="#ffffff"/></svg>';
   const logo = path.join(dir, 'tile.svg');
   fs.writeFileSync(logo, svg);
@@ -724,7 +708,7 @@ test('stopping a run of several removes the folders already made, and a failure 
   assert.equal(fs.readFileSync(path.join(d, 'c (icons)', 'icon-32.png'), 'utf8'), 'mine');
 });
 
-test('several logos, SVG among them, drawn in one run', needsElectron, async () => {
+test('several logos, SVG among them, drawn in one run', async () => {
   const d = logoFolder('mixed', { 'x.svg': SVG, 'y.png': discPng(300) });
   const got = await engine.generateMany([path.join(d, 'x.svg'), path.join(d, 'y.png')], { only: ['icon-32', 'favicon-svg'] });
   assert.deepEqual(listing(got.logos[0].folder), ['favicon.svg', 'head.html', 'icon-32.png']);
@@ -749,7 +733,7 @@ test('a rasteriser that cannot run fails the logo cleanly and writes nothing', a
   fs.writeFileSync(svg, SVG);
   const out = path.join(dir, 'norun-out');
   const broken = Object.assign(async () => { throw new Error('spawn EACCES'); }, { batch: async () => { throw new Error('spawn EACCES'); } });
-  await assert.rejects(engine.generate(svg, out, { rasteriser: broken }), (e) => e.code === 'no-renderer' && !/EACCES/.test(e.message) && /Electron/.test(e.message));
+  await assert.rejects(engine.generate(svg, out, { rasteriser: broken }), (e) => e.code === 'failed' && !/Electron/.test(e.message) && /could not be drawn/.test(e.message));
   assert.equal(fs.existsSync(out), false);
 });
 

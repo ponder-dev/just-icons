@@ -13,11 +13,8 @@ const path = require('node:path');
 const engine = require('../src/engine.cjs');
 const plan = require('../src/plan.js');
 const png = require('../src/png.cjs');
-const { SVG, tmp, discPng, electronPath, listing } = require('./helpers.cjs');
+const { SVG, tmp, discPng, listing } = require('./helpers.cjs');
 
-const electron = electronPath();
-if (electron) process.env.JUSTICONS_ELECTRON = electron;
-const needsElectron = { skip: electron ? false : 'no Electron here' };
 
 const dir = tmp('justicons-safety');
 process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
@@ -259,20 +256,18 @@ test('5. an SVG with a script, a handler or an outside reference is refused befo
   assert.equal(drawn, 0);
 });
 
-test('5. the drawing page is locked: no script of its own, no network, only the one picture', () => {
-  const html = require('../src/render-electron.cjs').page('<svg/>', 16, 16);
-  assert.match(html, /Content-Security-Policy[^>]*default-src 'none'/);
-  assert.match(html, /img-src data:/);
-  assert.doesNotMatch(html, /<script/i);
-  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'render-electron.cjs'), 'utf8');
-  assert.match(src, /nodeIntegration: false/);
-  assert.match(src, /sandbox: true/);
-  assert.match(src, /contextIsolation: true/);
-  assert.match(src, /partition: 'justicons-render'/, 'a session of its own');
-  assert.match(src, /onBeforeRequest/);
+test('5. the drawer is given no folder and no network: a picture that points at a file or an address draws nothing', async () => {
+  // The safety check refuses such a logo first; this is the second wall, with the drawer given the text directly.
+  const secret = path.join(dir, 'secret.png');
+  fs.writeFileSync(secret, discPng(8));
+  const text = (href) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" width="8" height="8"><image width="8" height="8" href="${href}"/></svg>`;
+  for (const href of [secret, `file://${secret}`, 'secret.png', 'http://127.0.0.1:9/a.png', 'https://example.com/a.png']) {
+    const r = await require('../src/rasteriser.cjs').defaultRasteriser()({ svg: text(href), width: 8, height: 8 });
+    assert.ok(r.rgba.every((b) => b === 0), `nothing drawn for ${href}`);
+  }
 });
 
-test('5. a logo that tries to run something in the real renderer runs nothing, and the picture still draws', needsElectron, async () => {
+test('5. a logo that tries to run something in the real renderer runs nothing, and the picture still draws', async () => {
   // A use element pointing inside the file is allowed; a script is not, so test what IS allowed
   // and check that the file the page could have read is not touched.
   const f = path.join(dir, 'use.svg');
@@ -334,7 +329,7 @@ test('7. the logo is only read: its bytes and its time are the same after a run'
 
 test('7. no network: the source has no way to open a connection', () => {
   const root = path.join(__dirname, '..', 'src');
-  for (const name of ['plan.js', 'png.cjs', 'raster.cjs', 'sheet.cjs', 'engine.cjs', 'rasteriser.cjs', 'render-electron.cjs', 'cli.cjs']) {
+  for (const name of ['plan.js', 'png.cjs', 'raster.cjs', 'sheet.cjs', 'engine.cjs', 'rasteriser.cjs', 'svgnotes.cjs', 'cli.cjs']) {
     const text = fs.readFileSync(path.join(root, name), 'utf8');
     assert.doesNotMatch(text, /require\(['"]node:(http|https|net|dgram|dns|tls|http2)['"]\)|require\(['"](http|https|net|dgram|dns|tls|http2)['"]\)|\bfetch\(|XMLHttpRequest|WebSocket/, name);
   }

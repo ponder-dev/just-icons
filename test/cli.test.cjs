@@ -10,17 +10,15 @@ const path = require('node:path');
 
 const png = require('../src/png.cjs');
 const plan = require('../src/plan.js');
-const { SVG, tmp, discPng, electronPath, listing } = require('./helpers.cjs');
+const { SVG, tmp, discPng, listing } = require('./helpers.cjs');
 
 const CLI = path.join(__dirname, '..', 'src', 'cli.cjs');
-const electron = electronPath();
-const needsElectron = { skip: electron ? false : 'no Electron here' };
 
 const dir = tmp('justicons-cli');
 process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
 
 function run(args, opts = {}) {
-  const env = { ...process.env, ...(electron ? { JUSTICONS_ELECTRON: electron } : {}), ...(opts.env || {}) };
+  const env = { ...process.env, ...(opts.env || {}) };
   const r = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', cwd: dir, timeout: 60000, ...opts, env });
   const lines = args.includes('--json') ? (r.stdout || '').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
   return { ...r, lines };
@@ -145,7 +143,7 @@ test('things that are not logos exit 1 with their own word', () => {
   assert.equal(run(['.', '--json']).lines[0].code, 'usage');
 });
 
-test('an SVG logo through the command line', needsElectron, () => {
+test('an SVG logo through the command line', () => {
   const r = run(['logo.svg', '-o', 'svg-out', '--json']);
   assert.equal(r.status, 0, r.stderr);
   const result = r.lines[0];
@@ -153,21 +151,27 @@ test('an SVG logo through the command line', needsElectron, () => {
   assert.equal(png.readHeader(fs.readFileSync(path.join(dir, 'svg-out', 'icon-16.png'))).width, 16);
 });
 
-test('a renderer that fails to run fails the logo with one plain sentence, writes nothing, exits 1', { skip: process.platform === 'win32' }, () => {
-  const fake = path.join(dir, 'fake-electron');
-  fs.writeFileSync(fake, '#!/usr/bin/env node\nprocess.stderr.write("the drawing engine fell over\\n");process.exit(1);\n', { mode: 0o755 });
-  const r = run(['logo.svg', '-o', 'half', '--json'], { env: { JUSTICONS_ELECTRON: fake } });
+test('an SVG the drawer cannot read fails the logo with one plain sentence, writes nothing, exits 1', () => {
+  // Plain shapes as far as the safety check goes, but not well formed, so resvg refuses it.
+  fs.writeFileSync(path.join(dir, 'torn.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8"></svg>');
+  const r = run(['torn.svg', '-o', 'half', '--json']);
   assert.equal(r.status, 1, r.stderr);
   assert.equal(r.lines.some((l) => l.type === 'result'), false, 'never a result with targets missing');
   const errors = r.lines.filter((l) => l.type === 'error');
   assert.equal(errors.length, 1);
-  assert.equal(errors[0].code, 'no-renderer');
-  assert.ok(!errors[0].message.includes('\n') && /Electron/.test(errors[0].message));
+  assert.equal(errors[0].code, 'failed');
+  assert.ok(!errors[0].message.includes('\n') && /could not be drawn/.test(errors[0].message), errors[0].message);
+  assert.doesNotMatch(errors[0].message, /Electron/);
   assert.equal(r.lines.at(-1).exit, 1);
   assert.equal(fs.existsSync(path.join(dir, 'half')), false, 'nothing written');
-  const none = run(['logo.svg', '-o', 'none', '--only', 'icon-32', '--json'], { env: { JUSTICONS_ELECTRON: fake } });
+  const none = run(['torn.svg', '-o', 'none', '--only', 'icon-32', '--json']);
   assert.equal(none.status, 1);
   assert.equal(fs.existsSync(path.join(dir, 'none')), false, 'nothing usable, nothing written');
+});
+
+test('--help and --describe no longer mention Electron or its variable', () => {
+  const help = run(['--help']).stdout + run(['--describe']).stdout;
+  assert.doesNotMatch(help, /Electron|JUSTICONS_ELECTRON|no-renderer/);
 });
 
 test('a name that starts with a dash is reached after --', () => {

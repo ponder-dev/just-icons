@@ -9,23 +9,38 @@ Just Icons itself is GPL-3.0-or-later. See `LICENSE`.
 
 ## The short version
 
-**There is one third party component, and the command line carries it only to
-draw an SVG.** The Linux AppImage also carries a small launcher that
-electron-builder puts in front of the app, described under its own heading
-below.
+**There are two third party components: Electron, which is the application
+shell, and resvg, which draws an SVG logo.** The Linux AppImage also carries a
+small launcher that electron-builder puts in front of the app, described under
+its own heading below.
 
-Just Icons vendors no binaries and has no runtime dependencies. Nothing under
-`node_modules` ships. The PNG reader and writer, the ICO writer, the resampler
-and the preview sheet are written in this repo against node's own `zlib`.
-Drawing an SVG at an exact size needs a browser engine, and the one it uses is
-the Chromium inside Electron, which the desktop app already is.
+Just Icons vendors no source from either and has one runtime dependency,
+resvg-js, used as published. The PNG reader and writer, the ICO writer, the
+resampler and the preview sheet are written in this repo against node's own
+`zlib`.
 
 ---
 
+## resvg and resvg-js
+
+Draws every SVG logo at every icon size, in the window and on the command line.
+
+- Project: resvg, <https://github.com/RazrFalcon/resvg>, and its Node binding
+  resvg-js (`@resvg/resvg-js` 2.6.2), source at
+  <https://github.com/yisibl/resvg-js>
+- **Licence: MPL-2.0** (Mozilla Public License 2.0). Full text:
+  `licenses/mpl-2.0.txt`
+- **Used unmodified**: the package is installed from npm as published (the
+  version is pinned exactly in `package.json`) and nothing in it is changed,
+  patched or recompiled here. The MPL asks that the source of the files it
+  covers stay available, and it is, at the addresses above; this program's own
+  files are GPL-3.0-or-later and are separate files.
+- It ships as a prebuilt native module for each platform, installed beside the
+  app.
+
 ## Electron, Chromium and Node.js
 
-The application shell, and the only bundled third party component. Chromium
-draws the window and draws the SVG at each icon size, Node handles the files.
+The application shell. Chromium draws the window, Node handles the files.
 
 - Project: <https://www.electronjs.org>, source at
   <https://github.com/electron/electron>
@@ -37,9 +52,7 @@ draws the window and draws the SVG at each icon size, Node handles the files.
   components under their own terms. Their combined licence text ships inside
   the packaged app as `LICENSES.chromium.html`, put there by Electron rather
   than by us, and it is far too large to reproduce here.
-- The command line starts an Electron to draw an SVG logo and needs none for a
-  PNG logo. It finds the one the `electron` package names, or the one in
-  `$JUSTICONS_ELECTRON`.
+- The command line is plain node and does not use Electron at all.
 
 ## The AppImage runtime (Linux AppImage only)
 
@@ -65,6 +78,6 @@ them is present.
 
 ## What is not here
 
-No fonts are bundled: the interface uses the system UI font. No image
-libraries, no models, no sounds, no analytics, no crash reporter, no update
+No fonts are bundled: the interface uses the system UI font, and an SVG's text is drawn in the fonts installed on the machine. No image
+libraries other than resvg, no models, no sounds, no analytics, no crash reporter, no update
 checker. It makes no network calls.

@@ -16,8 +16,10 @@ name: Build and release
 # So each public step is its own act: the tag, then publishing the draft.
 #
 # Unlike the rest of the family there is no ffmpeg job: Just Icons vendors no
-# binaries (it draws with the Chromium inside Electron, so there is no sharp or
-# resvg to fetch per platform), so every build job starts from the checkout alone.
+# binaries. It draws SVGs with resvg-js, whose prebuilt native module for the
+# runner's own platform comes with npm ci, so every build job starts from the
+# checkout alone. The Mac build is one universal download, so it also needs the
+# other chip's module, added in its own step.
 on:
   workflow_dispatch:
   push:
@@ -88,6 +90,12 @@ jobs:
       - name: Install
         run: npm ci
 
+      # The universal Mac app holds both chips. npm ci installs only the runner's
+      # own resvg module, so the other one is added here, at the pinned version.
+      - name: The other chip's resvg module (Mac)
+        if: runner.os == 'macOS'
+        run: npm install --no-save --force @resvg/resvg-js-darwin-x64@2.6.2 @resvg/resvg-js-darwin-arm64@2.6.2
+
       # Electron 43 dropped its postinstall: its published package.json has no
       # scripts field at all. So npm ci finishes in seconds, reports success,
       # and downloads none of the 295MB binary. Without this the checkout tests
@@ -96,17 +104,9 @@ jobs:
       - name: Fetch the Electron binary, which npm ci does not
         run: npx install-electron
 
-      # Some of these suites start Electron to draw a real picture. A runner
-      # has no display, and Electron exits "The platform failed to initialize"
-      # without one, so on Linux the suites run under a virtual display. The
-      # tool itself adds --no-sandbox when it starts its own browser there.
+      # The suites draw SVGs in process (no browser, no display needed).
       - name: Decisions, the icon sets, the refusals, the command line and its contract
-        if: runner.os != 'Linux'
         run: npm test
-
-      - name: Decisions, the icon sets, the refusals, the command line and its contract, on a virtual display
-        if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum npm test
 
       - name: The window, offscreen
         run: ${{ matrix.window }}

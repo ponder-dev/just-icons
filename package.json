@@ -38,7 +38,7 @@
     "dist:win": "npm run licences && electron-builder --win",
     "dist:linux": "npm run icon:ensure && npm run licences && electron-builder --linux",
     "dist": "npm run icon && npm run licences && electron-builder --mac --win --linux",
-    "test": "node test/plan.test.cjs && node test/engine.test.cjs && node test/safety.test.cjs && node test/cli.test.cjs && node test/contract.test.cjs && node test/skill.test.cjs && node test/linux-launcher.test.cjs",
+    "test": "node test/plan.test.cjs && node test/engine.test.cjs && node test/safety.test.cjs && node test/cli.test.cjs && node test/draw.test.cjs && node test/contract.test.cjs && node test/skill.test.cjs && node test/linux-launcher.test.cjs",
     "postinstall": "node scripts/link-skill.cjs"
   },
   "devDependencies": {
@@ -51,7 +51,9 @@
     "THIRD-PARTY-NOTICES.md",
     "licenses/**/*",
     "agents/**/*",
-    "scripts/link-skill.cjs",
-    "scripts/render.cjs"
-  ]
+    "scripts/link-skill.cjs"
+  ],
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  }
 }

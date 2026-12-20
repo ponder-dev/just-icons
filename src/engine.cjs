@@ -3,8 +3,8 @@
 /*
  * Does the work for Just Icons: reads the logo, asks plan.js what to make,
  * draws each size, and writes the files without ever writing over one that was
- * there. No Electron is loaded here; drawing an SVG goes through a rasteriser
- * (rasteriser.cjs) that is only started when an SVG has to be drawn.
+ * there. Drawing an SVG goes through a rasteriser (rasteriser.cjs, resvg)
+ * that is only loaded when an SVG has to be drawn.
  *
  * Order matters for safety: everything is planned, checked against the disk
  * and drawn in memory before the first file is written, so a clash or a failed
@@ -20,6 +20,7 @@ const icns = require('./icns.cjs');
 const raster = require('./raster.cjs');
 const sheetModule = require('./sheet.cjs');
 const rasteriserModule = require('./rasteriser.cjs');
+const svgnotes = require('./svgnotes.cjs');
 
 const maskCrops = sheetModule.CROPS.map(({ id }) => ({ id }));
 
@@ -126,7 +127,7 @@ function parseLogo(file, bytes) {
     if (!shape) throw fail('not-a-logo', say().t('{name} is an SVG with no size. Give its <svg> a viewBox, such as viewBox="0 0 64 64".', { name }));
     return {
       path: file, kind: 'svg', width: Math.round(shape.width), height: Math.round(shape.height), aspectWidth: shape.aspectWidth, aspectHeight: shape.aspectHeight,
-      hasAlpha: true, bytes: bytes.length, warnings: [],
+      hasAlpha: true, bytes: bytes.length, warnings: svgnotes.notes(text, say()),
     };
   }
   if (bytes[0] === 0xff && bytes[1] === 0xd8) throw fail('not-a-logo', say().t('{name} is a JPEG, which has no transparency. Give an SVG, or a PNG.', { name }));
@@ -208,9 +209,9 @@ async function drawAll(outputs, sources, { rasteriser, ctl, onProgress }) {
     try {
       results = r.batch ? await r.batch(list, { ctl }) : await Promise.all(list.map((j) => r(j)));
     } catch (err) {
-      if (err.cancelled || err.code === 'no-renderer' || (ctl && ctl.cancelled)) throw err;
-      // The drawing could not be run at all: the logo fails, whole, rather than most of its targets.
-      throw fail('no-renderer', say().t('Electron could not be started to draw the SVG, so no icons were made. Reinstall Electron, or point JUSTICONS_ELECTRON at it; a PNG logo works without it.'), { detail: err.message || String(err) });
+      if (err.cancelled || (ctl && ctl.cancelled)) throw err;
+      // The drawing failed on the logo: it fails, whole, rather than most of its targets.
+      throw fail('failed', say().t('The logo could not be drawn, so no icons were made: {reason}', { reason: err.message || String(err) }));
     }
     checkCancel(ctl);
     if (results) results.forEach((res, i) => drawn.set(list[i].id, res));
@@ -426,22 +427,18 @@ async function generate(logoFile, outDir, opts = {}) {
       : say().tn(clashes.length, '{n} file already there: {names}. Nothing here writes over a file that exists; use another folder, or --replace to replace just that one.', '{n} files already there: {names}. Nothing here writes over a file that exists; use another folder, or --replace to replace just these.', { names: clashes.join(', ') })), { clashes });
   }
 
+  // What the drawer cannot draw the way a browser does, said before anything is drawn.
+  const logoNotes = [...info.warnings, ...(smallInfo ? smallInfo.warnings : [])];
   const publicOutputs = (list) => list.map((o) => ({ id: o.id, file: o.file, kind: o.kind, format: o.format, width: o.width || null, height: o.height || null }));
   if (opts.dryRun) {
     return {
       folder, input: path.resolve(logoFile), files: planned.outputs.length, bytes: null, dryRun: true,
       outputs: publicOutputs(planned.outputs).map((o) => ({ ...o, path: path.join(folder, o.file), bytes: null })),
-      skipped: planned.skipped, warnings: planned.warnings, failed: [],
+      skipped: planned.skipped, warnings: [...logoNotes, ...planned.warnings], failed: [],
     };
   }
 
   // Draw.
-  if (info.kind === 'svg' || (smallInfo && smallInfo.kind === 'svg')) {
-    const needsRenderer = images.some((o) => o.format !== 'svg');
-    if (needsRenderer && !opts.rasteriser && !rasteriserModule.available()) {
-      throw fail('no-renderer', say().t('drawing an SVG needs Electron, and none was found. A PNG logo works without it.'));
-    }
-  }
   await breathe();
   checkCancel(ctl);
   const sources = { logo: loadSource(logoBytes, info), small: smallBytes ? loadSource(smallBytes, smallInfo) : null };
@@ -460,7 +457,7 @@ async function generate(logoFile, outDir, opts = {}) {
   const drawing = await drawAll(images, sources, { rasteriser: opts.rasteriser, ctl, onProgress });
   checkCancel(ctl);
 
-  const warnings = [...planned.warnings];
+  const warnings = [...logoNotes, ...planned.warnings];
   const failed = [];
   const buffers = []; // { out, file, data }
   const sheetItems = [];
@@ -706,5 +703,5 @@ async function sheet(result, opts = {}) {
 
 module.exports = {
   control, sameFile, writeFailure, whyUnwritable, whyUnreadable, isSystemError, saveOneDefault, checkSaveOnePath, inspectLogo, loadPreset, savePreset, generate, generateMany, listLogos, outFolders, existsAnyCase, preview, sheet, maskCrops, problemLine, logoEdge, logoLook, edgeOf,
-  defaultRasteriser: rasteriserModule.defaultRasteriser, rendererAvailable: rasteriserModule.available,
+  defaultRasteriser: rasteriserModule.defaultRasteriser,
 };

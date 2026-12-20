@@ -55,23 +55,10 @@ function tilePng(size, { tile = 0.8, radius = 0.22, rgb = [0x33, 0x66, 0x99], in
   return png.encode(size, size, rgba);
 }
 
-// This file only finds Electron's program; the tests that use it run the command
-// line, which starts it as a child to draw SVGs, and nothing there opens a
-// browser. Still, never a real browser from a test: every child inherits this,
-// and the kit's guard (shell.openExternal.kitGuard, src/kit/window.cjs) records
-// instead of opening wherever the kit's window part is loaded. The window test
-// itself fails unless the guard is in place.
+// Never a real browser from a test: every child inherits this, and the kit's guard
+// (shell.openExternal.kitGuard, src/kit/window.cjs) records instead of opening wherever the
+// kit's window part is loaded. The window test itself fails unless the guard is in place.
 process.env.KIT_NO_EXTERNAL = '1';
-
-/** Electron for drawing SVGs, or null (those tests then skip and say why). */
-function electronPath() {
-  if (process.env.JUSTICONS_ELECTRON && fs.existsSync(process.env.JUSTICONS_ELECTRON)) return process.env.JUSTICONS_ELECTRON;
-  try {
-    const found = require('electron');
-    if (typeof found === 'string' && fs.existsSync(found)) return found;
-  } catch (e) { /* not installed */ }
-  return null;
-}
 
 function pixel(file, x, y) {
   const d = png.decode(fs.readFileSync(file));
@@ -83,4 +70,4 @@ function listing(dir) {
   return fs.readdirSync(dir).sort();
 }
 
-module.exports = { SVG, tmp, discPng, tilePng, electronPath, pixel, listing };
+module.exports = { SVG, tmp, discPng, tilePng, pixel, listing };

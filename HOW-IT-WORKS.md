@@ -20,8 +20,8 @@ and one Stop. On the command line: `justicons folder --pick a.svg,b.png` or
 2. Turns the targets (a preset: the built-in one, or your own file) into a plan:
    which files, at what size, shape, padding and background. The window and the
    command line share this plan, so what the window says it will write is what is written.
-3. Draws every size straight from the vector (Chromium, through Electron, drawn
-   to a canvas and read back) or scales a PNG. Writes the ICO, the Mac icns and the PNGs itself (the icns through the Mac's `iconutil` when it is there).
+3. Draws every size straight from the vector (resvg, in the same process, with the
+   system fonts loaded; anything it cannot draw the way a browser does is said as a warning) or scales a PNG. Writes the ICO, the Mac icns and the PNGs itself (the icns through the Mac's `iconutil` when it is there).
 4. Checks the work: how far the logo reaches from the centre of the Android
    icon (and what padding would fix it), a soft PNG, a heavy `favicon.svg`.
 5. Writes everything into a new folder, each file through a part name and a

@@ -23,6 +23,7 @@ const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>':
 const TITLES = {
   'gpl-3.0': 'GNU General Public License v3.0',
   'electron-mit': 'Electron: MIT',
+  'mpl-2.0': 'resvg and resvg-js: Mozilla Public License 2.0',
 };
 
 const notices = await fs.readFile(path.join(root, 'THIRD-PARTY-NOTICES.md'), 'utf8');

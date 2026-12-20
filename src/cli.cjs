@@ -44,7 +44,7 @@ const OPTIONS = [
 
 const EXIT = [
   { code: 0, meaning: 'Done: every target that was asked for was written.' },
-  { code: 1, meaning: 'Failed: not a logo this reads, an unsafe SVG, a preset that does not hold up, no renderer, or no icon could be made. Nothing usable was written.' },
+  { code: 1, meaning: 'Failed: not a logo this reads, an unsafe SVG, a preset that does not hold up, an SVG that could not be drawn, or no icon could be made. Nothing usable was written.' },
   { code: 2, meaning: 'Usage: a bad option, a missing logo, a file that is already there without --replace, or -o -. Nothing was started.' },
   { code: 3, meaning: 'Partly done: some files were written and some targets could not be drawn. Each one is named.' },
   { code: 129, meaning: 'Stopped by a hang-up. Part files and files this run made are removed.' },
@@ -448,15 +448,12 @@ function describe() {
         'write-failed': 'the folder or a file could not be written (permission, disk full, read only, name too long, in use, gone); the message names it, without its path',
         'bad-preset': 'the preset file is not valid; carries problems',
         'no-targets': 'every target is off or left out by --only',
-        'no-renderer': 'an SVG needs Electron to draw and none was found, or it could not be started; nothing is written for that logo (exit 1)',
         'render-failed': 'one target could not be drawn (exit 3)',
         cancelled: 'stopped by a signal',
-        failed: 'anything else',
+        failed: 'anything else, such as an SVG the drawer could not draw: the logo fails whole and nothing is written for it (exit 1)',
       },
     },
-    needs: [
-      { id: 'electron', kind: 'binary', bundled: 'in the desktop app; from a checkout or an npm install, the electron package', optional: true, without: 'a PNG logo still works; an SVG logo needs it to be drawn', env: 'JUSTICONS_ELECTRON names a different binary' },
-    ],
+    needs: [],
     io: {
       stdin: 'never read',
       stdout: 'the folder written; --list-targets: the table; with --json, JSON lines and nothing else',

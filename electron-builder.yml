@@ -21,6 +21,9 @@ files:
   - THIRD-PARTY-NOTICES.md
 
 asar: true
+# resvg's native module is a program file, which cannot run from inside the archive.
+asarUnpack:
+  - "**/node_modules/@resvg/**/*.node"
 
 # Linux only: the tar.gz's launcher and menu-entry script (scripts/linux-after-pack.cjs).
 afterPack: scripts/linux-after-pack.cjs
@@ -36,7 +39,9 @@ mac:
   icon: build/icon.icns
   # One download that works on both chips, which is the promise the rest of
   # the family makes. It costs a second Electron, which is the price of not
-  # asking people what is inside their computer.
+  # asking people what is inside their computer. resvg's native module comes
+  # once for each chip and the merger keeps both (it has two different files,
+  # not one file twice).
   target:
     - target: dmg
       arch: [universal]

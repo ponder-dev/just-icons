@@ -15,16 +15,15 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 
 const png = require('../src/png.cjs');
-const { tmp, discPng, electronPath } = require('./helpers.cjs');
+const { tmp, discPng } = require('./helpers.cjs');
 
 const CLI = path.join(__dirname, '..', 'src', 'cli.cjs');
-const electron = electronPath();
 
 const dir = tmp('justicons-contract');
 process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
 
 function run(args, opts = {}) {
-  const env = { ...process.env, ...(electron ? { JUSTICONS_ELECTRON: electron } : {}) };
+  const env = { ...process.env, };
   const r = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', cwd: dir, timeout: 60000, env, ...opts });
   const lines = args.includes('--json') ? (r.stdout || '').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
   return { ...r, lines };
@@ -59,7 +58,7 @@ test('--describe is the shared schema and matches --help', () => {
   assert.equal(d.version, require('../package.json').version);
   assert.equal(d.network, false);
   assert.equal(d.kit, JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'kit.lock'), 'utf8')).kit);
-  assert.ok(Array.isArray(d.needs) && d.needs.some((n) => n.id === 'electron' && n.optional === true), 'Electron is named, and is optional (a PNG needs none)');
+  assert.ok(Array.isArray(d.needs) && !d.needs.some((n) => /electron/i.test(n.id)), 'nothing outside the install is needed to draw an SVG');
   assert.ok(d.accepts && d.emits && d.result && d.result.fields && d.guarantees.length);
   assert.deepEqual(d.accepts.extensions, ['.svg', '.png']);
   const help = run(['--help']).stdout;
@@ -67,7 +66,7 @@ test('--describe is the shared schema and matches --help', () => {
   assert.deepEqual(d.exitCodes.map((e) => e.code), [0, 1, 2, 3, 129, 130, 143]);
   assert.ok(!d.options.some((o) => o.flags.includes('-q')));
   assert.ok(!/(^|\s)-q[,\s]/.test(help));
-  for (const code of ['usage', 'exists', 'not-a-logo', 'svg-unsafe', 'bad-preset', 'no-targets', 'no-renderer', 'render-failed', 'cancelled']) {
+  for (const code of ['usage', 'exists', 'not-a-logo', 'svg-unsafe', 'bad-preset', 'no-targets', 'render-failed', 'cancelled']) {
     assert.ok(code in d.result.errors, `error ${code} is described`);
   }
 });

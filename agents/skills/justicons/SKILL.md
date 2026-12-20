@@ -20,8 +20,8 @@ picture, the Apple icon is never transparent, and nothing leaves the machine.
     command -v justicons && justicons --version
 
 If not, the command line installs with `npm install -g @ponderdev/justicons`
-(Node 22 or newer). An SVG logo needs Electron to be drawn, which the install
-brings with it; a PNG logo needs nothing more. Ask before installing anything.
+(Node 22 or newer). An SVG logo is drawn with resvg, which the install
+brings with it; nothing else is needed. Ask before installing anything.
 
 `justicons --help`, `--describe` and `--list-targets` only print, so they are
 safe to run.
@@ -75,7 +75,7 @@ padding).
 
 Exit codes: 0 done; 3 partly done, some targets could not be drawn (each named
 in an `error` line); 2 a usage mistake or a file already there, nothing started;
-1 failed (not an SVG or PNG, an unsafe SVG, a bad preset, no Electron for an SVG);
+1 failed (not an SVG or PNG, an unsafe SVG, a bad preset, an SVG that could not be drawn);
 129, 130 or 143 stopped by a signal, part files removed. An SVG with a script or
 a link to anything outside itself is refused; say so rather than working around it.
 

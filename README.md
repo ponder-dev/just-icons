@@ -78,9 +78,11 @@ tick **A simpler mark for the smallest icons** and choose it.
     justicons --list-targets                what the built-in preset makes
     justicons --write-preset mine.json      write it out to edit, then --preset mine.json
 
-An SVG logo is drawn afresh at every size, from the vector, with Electron
-(the app has it built in; from a checkout or an npm install it comes as a
-dependency). A PNG logo is scaled in plain JavaScript and needs nothing more.
+An SVG logo is drawn afresh at every size, from the vector, with resvg
+(a small SVG drawing library that comes with the app and with the npm install,
+and runs in the same process). A PNG logo is scaled in plain JavaScript. What
+resvg cannot draw the way a browser does (a font that is not installed, some
+newer CSS, a picture format it lacks) is said as a warning, never left out silently.
 A folder given with `-o` may already exist; a file in it that would be written
 stops the run unless you say `--replace`, and the logo is never written over.
 

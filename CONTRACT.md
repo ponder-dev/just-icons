@@ -81,7 +81,7 @@ const engine = require('./engine.cjs');
   (width and height for images only). `skipped` is `[{ id, reason: 'disabled' | 'not-asked' | 'needs-svg', detail }]` (`needs-svg`: an SVG target with a PNG logo).
   Warnings are `[{ id|null, kind, detail }]`; kinds: `heavy-svg` (a heavy SVG that is copied as a tab icon), `small-source` (a PNG smaller than a target, so it
   would be scaled up), `not-square` (the logo is centred in a square, shape kept), `safe-zone` (engine only: part of a
-  maskable icon's logo is outside the 40% circle), `nothing-asked`. `plan.planIcons` also returns `unknownOnly`, the
+  maskable icon's logo is outside the 40% circle), `nothing-asked`; and, from the logo's own text, `font-missing`, `css-differs`, `image-left-out`. `plan.planIcons` also returns `unknownOnly`, the
   `--only` names that matched no target or group.
 - `plan.toManifest(preset, outputs)` and `plan.toHead(preset, outputs)` return the text of `site.webmanifest`
   and `head.html`.
@@ -104,8 +104,8 @@ const engine = require('./engine.cjs');
   written. `dryRun` resolves to the same shape with `bytes: null` per file and nothing on disk.
   Throws errors with `code`: `exists` (destination clash; the error carries `clashes: [file names]`), `not-a-logo`,
   `unreadable`, `too-big`, `svg-unsafe`, `usage` (an `--only` name that matches nothing), `bad-preset`, `no-targets`,
-  `no-renderer`, `write-failed` (the folder or a file could not be written: the message is one plain sentence naming it,
-  with the reason in words and no path; anything with no words is shown as `(CODE)`), `failed` (no icon could be made at all), `cancelled`. Calls yield to the event loop between targets, so
+  `write-failed` (the folder or a file could not be written: the message is one plain sentence naming it,
+  with the reason in words and no path; anything with no words is shown as `(CODE)`), `failed` (no icon could be made at all, or resvg could not draw the logo: the logo fails whole), `cancelled`. Calls yield to the event loop between targets, so
   `ctl.cancel()` takes effect within one target; a cancelled run removes the files it made and the folder if it made it
   (a file that `replace` replaced stays, whole, as the new version).
 - `await engine.preview(logoFile, opts)`: one small PNG of the logo at a size, for the window's own picture.
@@ -118,8 +118,7 @@ const engine = require('./engine.cjs');
 
 ### The rasteriser
 
-Drawing an SVG at a size needs a browser engine, and the engine takes it as a function so the window and the
-command line can each bring the one they have:
+The engine takes the function that draws an SVG at a size, so a test or another host can bring its own:
 
 ```js
 rasteriser = async ({ id, svg, width, height }) => ({ id, width, height, rgba: Buffer })  // straight alpha, row by row
@@ -127,90 +126,23 @@ rasteriser.batch = async (jobs, { ctl }) => [ ...same shape, same order ]       
 ```
 
 `svg` is already prepared (`plan.prepareSvg`) to be exactly `width` by `height`; the rasteriser only draws it.
-The engine sends every size of a run in one `batch` call, so Electron starts once.
+The engine sends every size of a run in one `batch` call.
 
-If `opts.rasteriser` is absent the engine uses `engine.defaultRasteriser()`. Inside Electron's main process (the
-window) that draws in-process with hidden windows of a private session (`partition: 'justicons-render'`, so its
-request rule can never touch the window's own). From plain node (the command line) it starts the binary the
-`electron` package names, or `$JUSTICONS_ELECTRON`, on `scripts/render.cjs`, once per run. Each picture is drawn to a
-canvas and read back, so colours are plain sRGB and the size is exact on any screen. From `main.cjs` pass nothing: the
-default is right. A PNG logo needs no
-rasteriser: it is read and scaled in plain JavaScript. If an SVG is given and no Electron is found, `generate`
-throws `no-renderer` before writing anything.
+If `opts.rasteriser` is absent the engine uses `engine.defaultRasteriser()`: resvg (`@resvg/resvg-js`, used
+unmodified), in the same process, in the window and on the command line alike, with the system fonts loaded
+(`font: { loadSystemFonts: true }`, plus an installed font for serif, sans-serif and monospace, found by
+`src/svgnotes.cjs`). It is given no folder to read pictures from and no network, so an `<image>` that points outside the
+file draws nothing (and such a logo is refused earlier, `svg-unsafe`). A PNG logo needs no rasteriser: it is read and scaled
+in plain JavaScript. If resvg itself fails on a logo, `generate` throws `failed` with one plain sentence, before writing anything.
 
-### Progress events
+What resvg does not draw the way Chromium does is never silent. `src/svgnotes.cjs` reads the logo's text before it is
+drawn and `inspectLogo` (and so `generate`, and the window) returns a warning for each difference:
 
-`onProgress({ stage, fraction, id, done, total })` where `stage` is `read`, `render`, `write` or `sheet`,
-`fraction` runs 0 to 1 across the whole run, `id` is the target being worked on, `done` and `total` count
-targets. They arrive in order and `fraction` never goes down.
-
-## 4. The command line
-
-```
-justicons <logo | folder> [--pick a.svg,b.png | all] [-o folder] [--preset file.json] [--only a,b] [--background #hex]
-          [--padding 0-0.3] [--name text] [--theme-color #hex]
-          [--small-logo file.svg] [--sheet] [--replace] [--dry-run] [--json] [--progress] [--quiet]
-justicons --list-targets [--preset file.json] [--json]
-justicons --write-preset file.json          (writes the built-in preset to edit; never over a file)
-justicons --describe | --help | --version
-```
-
-- `-o` is a folder. Default: a new folder beside the logo named `<logo name> (icons)`, then `<name> (icons) 2`, and so
-  on. A folder given with `-o` may already exist (people drop icons into `public/`); then any file the run would
-  write that is already there refuses the whole run, exit 2, naming them, unless `--replace`. `--replace` only
-  replaces the files this run writes, and never the logo itself. `-o -` is refused.
-- A folder in place of a logo: its SVGs and PNGs (top level only) are the choices. `--pick` names them by file name,
-  or `all` for every usable one (an unusable one is left out and said so, in the result's `warnings` as
-  `logo-left-out`); a name that is not in the folder is exit 2 listing what is. Naming an unsafe SVG fails (exit 1,
-  `svg-unsafe`) before anything is written. Without `--pick`, exactly one usable logo is used and several are exit 2
-  listing them and saying to use `--pick`; none is exit 2. Each logo makes its own `<name> (icons)` folder beside it
-  (free names, never two the same); `-o` is then the folder that holds them. The run is one: a stop or a failure takes
-  back the folders already made. `--json` gives one `result` for each logo, with its `logo` (the file name).
-- `--only` is a comma list of target ids or group names. `--background` is a hex colour for targets whose
-  background is `auto`. `--sheet` also writes `preview.html`.
-- `--padding` is a number from 0 to 0.3, a fraction of the size, used by every target in place of its own; `0` means
-  the logo is already a finished icon (no space, no shape, no added background). `--name` is the site or app name
-  (the short name is the name cut to 12 characters at a space) and `--theme-color` a hex colour; both go into
-  `site.webmanifest` and `head.html`.
-- Order of the output: the flat folder holds the images, `site.webmanifest` and `head.html` (when at least one
-  target asks for them), and `preview.html` with `--sheet`.
-- Stdout: the folder path (non JSON). Stderr: messages and progress for people.
-
-### JSON lines (`--json`)
-
-Stdout is JSON lines and nothing else: one `result` (or an `error`), then `done`, always.
-
-generate:
-```json
-{"type":"result","ok":true,"tool":"justicons","version":"1.0.0","fetched":[],"action":"generate","input":"/abs/logo.svg","output":"/abs/logo (icons)","folder":"/abs/logo (icons)",
- "files":12,"bytes":48211,"outputs":[{"id":"icon-192","file":"icon-192.png","path":"/abs/logo (icons)/icon-192.png","kind":"image","format":"png","width":192,"height":192,"bytes":3120}],
- "skipped":[{"id":"app-1024","reason":"disabled","detail":"switched off in the preset"}],"warnings":[{"code":"not-square","message":"...","id":null}]}
-{"type":"done","ok":true,"results":1,"skipped":0,"failed":0,"exit":0}
-```
-The top keys every site tool's result shares are `tool`, `version`, `input`, `fetched` (an array of `{url, bytes, status}`, always empty here: nothing is fetched), `outputs`, `warnings` (`{code, message}`) and `ok`. `--dry-run` adds `"dryRun":true` and gives each output without `bytes`; `bytes` on the result is null.
-
-list-targets: `{"type":"result","ok":true,"action":"list-targets","input":null,"output":null,"preset":"...","targets":[{...section 2 fields, all defaults filled...}]}`.
-
-write-preset: `{"action":"write-preset","input":null,"output":"/abs/file.json","bytes":N}`.
-
-error: `{"type":"error","ok":false,"code":"...","message":"..."}` with extras: `exists` carries `clashes`;
-a failed target is `{"type":"error","code":"render-failed","id":"icon-48","message":"..."}` and makes the run exit 3.
-
-Error codes: `usage`, `not-a-logo`, `svg-unsafe`, `bad-preset`, `exists` (usage class, exit 2), `no-targets`,
-`no-renderer` (also what a failed start of Electron is: the logo fails whole, nothing is written for it, exit 1),
-`render-failed`, `unreadable`, `too-big`, `write-failed`, `cancelled`, `failed`.
-
-Warning codes (the `code` of an entry in `warnings`): the planner's kinds `small-source`, `not-square`,
-`safe-zone`, `nothing-asked`, `heavy-svg` (the logo is a heavy SVG, copied into a tab icon), and the command
-line's own `option-unused` (`--name` or `--theme-color` given but no file written holds it) and `logo-left-out`
-(a logo in a folder that was left out, with its reason).
-
-### Exit codes
-
-`0` done. `1` failed, nothing usable written (not a logo, no renderer, bad preset file, a folder that cannot be written, every target failed).
-`2` usage: a bad option, a missing input, a name clash without `--replace`, `-o -`. Nothing was started.
-`3` partly done: some targets written, some failed or could not be read (each named). `129`, `130`, `143` stopped
-by a hang-up, Ctrl-C, terminate; part files and files this run created are removed.
+- `font-missing`: a `font-family` the logo names (the first non-generic name of each list) is not installed, so its text is drawn in another font.
+- `css-differs`: the logo's styles use something resvg does not do: variables (`var()`), `@media` and the like, CSS animation,
+  `@font-face`, selectors such as `:not()` or `:nth-child()`, `calc()`, modern colour notation (`oklch()`, `color-mix()`, `rgb(0 0 0 / 50%)`), `context-fill`.
+  The message names what was found.
+- `image-left-out`: a picture inside the logo is not a PNG, JPEG or GIF (a WebP, for one) or cannot be read, so it is left out.
 
 ## 5. Safety promises (each has a test in `test/safety.test.cjs`)
 
@@ -221,8 +153,7 @@ by a hang-up, Ctrl-C, terminate; part files and files this run created are remov
 4. Target file names are plain names: a preset cannot write outside the output folder (`..`, a slash, a drive letter,
    an absolute path, a Windows device name are refused).
 5. A preset or logo is only read. An SVG carrying a script, an event handler, `foreignObject` or a reference to
-   anything outside the file is refused (`svg-unsafe`) before it reaches the renderer; the renderer also runs with
-   no network, no preload and no node integration.
+   anything outside the file is refused (`svg-unsafe`) before it reaches the drawer; the drawer is given no folder to read and no network.
 6. Sizes are bounded (8 to 2048; ICO entries up to 256; an icns always the same seven pictures), logos over 64 MB are refused, so a hostile preset or
    file cannot ask for a gigabyte canvas.
 7. No network connection of any kind. Nothing is prompted. Nothing outside the output folder is touched.
@@ -255,9 +186,6 @@ is not whole is ignored and the window starts as it always does.
 
 (Both sides add questions here and carry on.)
 
-- (window side) `render-electron.cjs` puts a `webRequest.onBeforeRequest` rule on `win.webContents.session`, which is the app's default session when it runs inside the window. After the first SVG render every other request in the app (the window's own media scheme) is cancelled. main.cjs clears the rule after each run as a workaround. Suggest a private session for the drawing windows (`webPreferences.partition: 'justicons-render'`), then the workaround can go.
-  **Engine, done:** the drawing windows now use `partition: 'justicons-render'` (in memory, its own session), so the rule
-  never touches the window's default session. The workaround in main.cjs can go.
-- (engine side) A screen with a scale factor above 1 no longer matters: SVGs are drawn to a canvas and read back, not
+- (engine side) A screen with a scale factor above 1 no longer matters: SVGs are drawn to exact pixels by resvg, not
   screenshotted, so sizes and colours are exact in the window as well as from the command line.
 - (engine side) The ICO holds PNG pictures (Vista and later, every browser). A classic BMP entry for old Windows is not written.
