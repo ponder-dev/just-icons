@@ -1,0 +1,238 @@
+/* Just Icons's own styles. Everything else, from the page to the run part, is
+   the kit's (kit/kit.css); what is here is only what Just Icons alone has, and
+   uses the kit's tokens. Colours that belong to the logo's own preview (the
+   light and dark pages, the icon's background) are set from the page as
+   custom properties, never written here. */
+
+/* ====== RULES FOR Just Icons GO BELOW THIS LINE ===== */
+
+/* --- the workspace -------------------------------------------------------- */
+
+/* Two panes, built here for now and listed as a kit ask (the site tools share
+   it): the left column (420 wide) holds the input, the
+   choices and, at its foot, the main button; the right pane is the results
+   and takes the rest. Under 900 wide it stacks, and the foot sticks to the
+   window's foot so the button stays in reach. */
+.ws { display: grid; grid-template-columns: 420px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--space-6); height: 100%; }
+.ws.fresh { display: block; }
+.ws-left { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.ws.fresh .ws-left { height: 100%; }
+.ws-left > #start { flex: none; }
+.ws.fresh .ws-left > #start { flex: 1 1 auto; min-height: 100%; }
+#start.landed .sub { display: none; }
+#start.landed { margin-bottom: var(--space-4); }
+/* the choices are settings: they never scroll, so what does not fit goes in another tab */
+.ws-choices { flex: 1 1 0; min-height: 0; }
+.ws-choices > section:last-of-type { margin-bottom: 0; }
+/* On a short window, while the run's card shows (working, done, failed), the choices keep a usable
+   height and the left column scrolls instead of the panel shrinking to nothing; the tool scrolls the
+   card into view. */
+@media (max-height: 700px) {
+  .ws-left:has(#run:not([data-state="idle"])) { overflow-y: auto; }
+  .ws-left:has(#run:not([data-state="idle"])) .ws-choices { flex: none; min-height: 150px; }
+}
+.ws-choices #side-tabs { gap: 0; }
+#side-tabs button { padding: 6px 8px; }
+.ws-foot { flex: none; position: relative; z-index: 1; padding-top: var(--space-4); background: var(--bg); box-shadow: 0 -14px 14px -14px var(--bg); }
+.ws-right { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.ws-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: 10px; }
+.ws-head h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ws-tools { display: flex; align-items: center; gap: var(--space-3); flex: none; }
+.ws-sheet { flex: 1 1 auto; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--pane); color: var(--pane-text); padding: var(--space-5); }
+#done-notes { flex: none; }
+#run:not(:empty), #family-hint:not(:empty) { margin-top: var(--space-3); }
+#results-say { flex: none; margin: var(--space-3) 0 0; text-align: left; }
+
+@media (max-width: 900px) {
+  .ws { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; gap: 0; }
+  .ws-left { display: contents; }
+  .ws-choices { flex: none; }
+  .ws-right { order: 1; margin: var(--space-4) 0 var(--space-6); }
+  .ws-sheet { flex: none; overflow: visible; }
+  .ws-foot { order: 2; position: sticky; bottom: calc(-1 * var(--space-5)); padding-bottom: var(--space-5); }
+}
+@media (max-height: 800px) {
+  .ws-foot { padding-top: var(--space-3); }
+  #note { margin: 8px 0 6px; }
+  .ws-choices > section { padding: 2px var(--space-4); }
+  .ws-choices .t-f { padding: var(--space-3) 0; }
+  .ws-choices .t-f > label { margin-bottom: 6px; }
+  /* After a save the card sits under the button and the settings must still fit whole above it, so the
+     hint to Just Preview steps aside (it is kept for tall windows). The card's own lines are cut down by
+     the window's script (see compactCard in app.js), not restyled here. */
+  .ws-foot:has(#run[data-state="done"], #run[data-state="failed"]) #family-hint { display: none; }
+  #run:not(:empty) { margin-top: var(--space-2); }
+  /* the list of targets of your own is a scrolling list: it gives room to the card while one shows */
+  .ws-left:has(#run:not([data-state="idle"])) #targets-yours { max-height: 110px; }
+  /* the preset buttons stand on their own, and a refused preset's line is a short one */
+  .t-presets > label { display: none; }
+  #preset-error { padding: 3px var(--space-3); margin: var(--space-2) 0 0; font-size: 12px; line-height: 1.3; }
+  .t-presets button, #own-open { padding-top: 4px; padding-bottom: 4px; }
+}
+/* While the run's card shows, a row's note (what it makes) shares the line with its name, as it does at
+   the smallest height, so the longer lists (the app icons) still fit whole above the card. */
+@media (max-height: 800px) {
+  .ws-left:has(#run:not([data-state="idle"])) .ws-choices .t-text { flex-direction: row; align-items: baseline; gap: var(--space-2); }
+  .ws-left:has(#run:not([data-state="idle"])) .ws-choices .t-name { flex: none; max-width: 70%; }
+  .ws-left:has(#run:not([data-state="idle"])) .ws-choices .t-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; min-width: 0; }
+  .ws-left:has(#run:not([data-state="idle"])) .ws-choices .t-actions :is(.t-edit, .t-remove) { padding-top: 2px; padding-bottom: 2px; }
+  /* the app icons have a tab of their own, which already says what they are */
+  #panel-app .t-group { display: none; }
+}
+/* The smallest window (600 high): every tab still fits whole above the button, so the
+   title gives up its line, the file card and the rows get tighter, and a row's note
+   (what it makes) shares the line with its name; the full note stays in its tooltip. */
+@media (max-height: 700px) {
+  #start.landed h1 { display: none; }
+  #start.landed { margin-bottom: var(--space-2); }
+  .ws-choices > section { padding: 0 var(--space-3); }
+  .ws-choices .t-f { padding: var(--space-2) 0; }
+  #side-tabs button { padding: 4px 8px; }
+  .ws-choices .t-group { margin: var(--space-2) 0 0; }
+  .ws-choices .t-actions :is(.t-edit, .t-remove) { padding-top: 2px; padding-bottom: 2px; }
+  .ws-choices .t-row { padding: 0 var(--space-2); }
+  .ws-choices .t-text { flex-direction: row; align-items: baseline; gap: var(--space-2); }
+  .ws-choices .t-name { flex: none; max-width: 70%; }
+  .ws-choices .t-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; min-width: 0; }
+  .ws-choices .hint { margin-top: 4px; }
+  #note { margin: 4px 0; }
+  .ws-foot { padding-top: var(--space-2); }
+  #targets-yours { max-height: 44px; }
+  .t-presets > label { display: none; }   /* the buttons say what they are; the line of text above them stays */
+  .t-presets > .hint { margin: 0 0 var(--space-2); }
+  /* The hint to Just Preview comes with a finished run; on a short window the
+     run's card already fills the foot, so the hint steps aside there and
+     every setting stays in view. */
+  .ws-foot:has(#run[data-state="done"], #run[data-state="failed"]) #family-hint { display: none; }
+  /* and the settings keep their place above the card: its own line of what will be written steps aside */
+  .ws-foot:has(#run[data-state="done"], #run[data-state="failed"]) #note { display: none; }
+  /* The smallest window: once the icons are saved the card takes the button's place (the button comes
+     back with any change, or Start again). #go says it is spent, for the kit's fit check. */
+  .ws-foot:has(#run[data-state="done"]) #go { display: none; }
+  .ws-foot:has(#run[data-state="done"]) { padding-top: 2px; }
+  .ws-foot:has(#run[data-state="done"]) #run { margin-top: 0; }
+  .ws-left:has(#run:not([data-state="idle"])) #targets-yours { max-height: 44px; }
+  .ws-left:has(#run:not([data-state="idle"])) #go { padding-top: 6px; padding-bottom: 6px; }
+  .ws-left:has(#run:not([data-state="idle"])) .t-presets button { font-size: 12px; padding: 4px 8px; }
+  .ws-left:has(#run:not([data-state="idle"])) .t-presets .row { gap: var(--space-2); }
+  .ws-left:has(#run:not([data-state="idle"])) #preset-name { display: none; }   /* which preset is loaded: back with the card gone */
+  #panel-look .hint { font-size: 11px; line-height: 1.3; }
+  #go { padding-top: 8px; padding-bottom: 8px; }
+  .t-presets { margin-top: 0; padding-bottom: 0; }
+  #preset-error { padding: 3px var(--space-3); margin: var(--space-2) 0 0; font-size: 12px; line-height: 1.3; }
+  #targets-yours .hint { display: none; }
+  .t-presets button, #own-open { padding-top: 4px; padding-bottom: 4px; }
+}
+
+/* --- the target list ------------------------------------------------------ */
+
+.t-group { margin: var(--space-3) 0 var(--space-1); font-size: var(--size-sm); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.t-group:first-child { margin-top: 0; }
+.t-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.t-row { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-2); min-height: 26px; border-radius: var(--radius-sm); }
+.t-row:hover, .t-row:focus-within { background: var(--panel-2); }
+.t-pick { flex: 1; min-width: 0; margin: 0; align-items: center; min-height: 24px; }
+/* the name and what it makes share one line where it fits; a longer note (some languages) drops under the name, read whole */
+.t-text { display: flex; flex-flow: row wrap; align-items: baseline; column-gap: var(--space-2); min-width: 0; line-height: 1.25; }
+.t-name { flex: none; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-note { color: var(--muted); font-size: var(--size-xs); overflow-wrap: anywhere; min-width: 0; }
+/* "Logo's edge" and the swatches share a line: one choice between the logo's own colour and a colour picked */
+.t-bgrow { display: flex; align-items: center; gap: var(--space-3); }
+.t-edge { flex: none; padding-top: 4px; padding-bottom: 4px; }
+.t-edge[aria-pressed="true"] { border-color: var(--text); box-shadow: 0 0 0 2px var(--accent); }
+/* the custom colour's hidden input fills its swatch instead of keeping its own 50 px */
+#background input[type="color"], #theme input[type="color"] { width: 100%; height: 100%; }
+.t-row.off .t-name { color: var(--muted); }
+.t-actions { display: flex; gap: 2px; opacity: 0; }
+.t-row:hover .t-actions, .t-row:focus-within .t-actions { opacity: 1; }
+.t-presets { margin-top: var(--space-4); }
+/* the two names side by side, so the Site tab is shorter */
+.t-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-4); border-bottom: 1px solid var(--line); }
+.t-pair .t-f { border: 0; min-width: 0; }
+.t-pair input { width: 100%; box-sizing: border-box; }
+#targets-yours { max-height: 190px; overflow-y: auto; }
+.t-dialog { width: min(560px, 92vw); max-width: none; }
+.t-dialog h2 { margin-bottom: var(--space-3); }
+/* two columns, so the whole form is in view at the smallest window */
+.t-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) var(--space-4); align-items: start; }
+.t-grid .t-f { padding: 0; border: 0; }
+.t-grid .t-f > label, .t-grid .t-nums label { margin-bottom: 4px; }
+.t-grid .t-nums { display: contents; }
+.t-grid input, .t-grid select { width: 100%; box-sizing: border-box; }
+.t-grid #t-colour { margin-top: var(--space-2); }
+#t-error { margin: var(--space-3) 0 0; }
+#own-actions { margin-top: var(--space-3); }
+
+/* --- the sheet: what will be made, then what was made -------------------- */
+
+.pv-pane { min-width: 0; }
+.pv-tiles { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; }
+.pv-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+/* a tile with its Save: the name and the button share the line under the icon */
+.pv-item:has(.pv-save) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); }
+.pv-item:has(.pv-save) > .pv-tile { grid-column: 1 / -1; justify-self: center; }
+.pv-item:has(.pv-save) > .pv-name { text-align: left; }
+.pv-tile { width: var(--box); height: var(--box); border-radius: var(--r); background: var(--fill); overflow: hidden; display: grid; place-items: center; box-sizing: border-box; padding: var(--pad); }
+.pv-tile img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.pv-tile.crop { width: 72px; height: 72px; }
+.pv-name { font-size: var(--size-xs); color: var(--pane-text); opacity: .75; max-width: 110px; text-align: center; overflow-wrap: anywhere; line-height: 1.2; }
+.pv-empty { font-size: var(--size-sm); color: var(--pane-text); opacity: .75; margin: 0; }
+.pv-crops-say { font-size: var(--size-xs); color: var(--pane-text); opacity: .75; margin: 0 0 var(--space-2); }
+.rs-group + .rs-group { margin-top: var(--space-5); }
+.rs-group > .t-group { color: var(--pane-text); opacity: .7; margin: 0 0 var(--space-3); }
+.rs-crops { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+
+/* what will be made is drawn quickly and shown dimmed; what was made is not */
+#sheet-view.plan .pv-tile img { opacity: .6; }
+#sheet-view.plan .pv-name { opacity: .55; }
+
+/* one icon saved on its own: always there, small, under the name */
+.pv-save { padding: 2px 8px; min-height: 24px; font-size: var(--size-xs); }
+.pv-broken { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font-size: var(--size-xs); color: var(--pane-text); opacity: .7; }
+
+/* the finished files, as they are on disk */
+.rs-files { margin: var(--space-5) 0 0; font-size: var(--size-sm); color: var(--pane-text); opacity: .75; }
+.rs-files:empty { display: none; }
+
+#small-name:empty { display: none; }
+#t-colour { margin-top: var(--space-2); width: 120px; }
+.row.wrap { gap: var(--space-2); }
+
+/* --- the picker: a folder of logos, as tiles to choose from ------------------ */
+
+.ws.picking { display: block; }
+.ws.picking > .ws-left, .ws.picking > .ws-right { display: none; }
+.picker { display: flex; flex-direction: column; height: 100%; min-height: 0; max-width: 920px; margin: 0 auto; }
+.picker[hidden] { display: none; }
+.picker h2 { margin: 0 0 var(--space-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker > .hint { margin: 0 0 var(--space-3); }
+.picker-tools { flex: none; align-items: center; margin-bottom: var(--space-3); }
+.picker-scroll { flex: 1 1 0; min-height: 0; overflow: auto; padding: var(--space-1); }
+.picker-actions { flex: none; justify-content: space-between; margin-top: var(--space-4); }
+#picker-error { flex: none; margin: var(--space-3) 0 0; }
+#picker-tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
+/* a logo shown whole (the kit's tile covers its box with a picture; a logo is contained) */
+img.ic-logo { object-fit: contain; padding: 8px; box-sizing: border-box; }
+/* chosen: a check over the picture's corner, besides the kit's selected border */
+.ic-pick { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; border-radius: 50%; display: none; place-items: center; background: var(--accent); color: var(--bg); }
+.ic-tile[aria-selected="true"] .ic-pick { display: grid; }
+/* one that cannot be used: dimmed, not chosen, and the reason is said in words */
+.ic-tile.unusable { cursor: not-allowed; }
+.ic-tile.unusable img.ic-logo { opacity: .45; }
+.ic-why { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.picked-from { margin: 0 0 var(--space-2); font-size: var(--size-sm); color: var(--muted); }
+.picked-from[hidden] { display: none; }
+.logo-step { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--space-3); margin-bottom: 10px; }
+.logo-step[hidden] { display: none; }
+.logo-step-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--size-sm); }
+/* the done screen, one heading for each logo */
+.rs-logo + .rs-logo { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.rs-logo-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-3); }
+.rs-logo-head h3 { margin: 0; font-size: var(--size-md, 1rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--pane-text); }
+.rs-logo-head .hint { color: var(--pane-text); opacity: .65; font-size: var(--size-xs); flex: none; }
+/* with several logos each one's icons run together in one wrapping row, so more than one logo is in view at once */
+.rs-logo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.rs-logo > .rs-logo-head { flex: 1 0 100%; align-items: center; }
+.rs-logo .rs-group, .rs-logo .pv-tiles { display: contents; }
+.rs-logo .rs-group > .t-group, .rs-logo .rs-crops { display: none; }
+.rs-logo > .rs-files { flex: 1 0 100%; margin: 0; }

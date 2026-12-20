@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<!-- Built from the kit (kit/, put here by bin/kit-sync). Leave the policy, the drag strip and the footer alone. -->
+
+<!-- Strict on purpose. Nothing loads from the network, so nothing needs to be
+     allowed from it. style-src has no 'unsafe-inline': that permission is the
+     exact thing this policy exists to refuse, so every visual state here is a
+     class or a custom property set from the stylesheet, never a style
+     attribute. Add justicons-media: to a directive only if this tool genuinely
+     renders local files through it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: justicons-media:; media-src 'self' justicons-media:;">
+
+<title>Just Icons</title>
+<!-- The kit first, then this tool's own rules. kit/ is put here by
+     bin/kit-sync and never edited by hand; kit.lock records what it is. -->
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Space for the mac traffic lights, which sit over the content. The whole
+     strip drags the window. -->
+<div class="titlebar"></div>
+
+<main id="app">
+  <!-- The two-pane workspace of the site tools (styles.css, .ws: a kit ask): the left
+       column holds the input, then the choices, then the main button at its foot; the
+       right pane is the results, live. Before a logo is in, only the start screen shows. -->
+  <div class="ws fresh" id="studio">
+
+    <!-- A folder was dropped or chosen: every logo in it as a tile, and the person chooses which to use.
+         Shown in place of the two panes (the studio is "picking"). -->
+    <section class="picker" id="picker" hidden aria-labelledby="picker-title">
+      <h2 id="picker-title"></h2>
+      <p class="hint" id="picker-say"></p>
+      <div class="row wrap picker-tools">
+        <button type="button" class="btn btn-ghost" id="picker-all" data-t>Select all</button>
+        <button type="button" class="btn btn-ghost" id="picker-none" data-t>Clear</button>
+        <span class="hint" id="picker-count" aria-live="polite"></span>
+      </div>
+      <!-- content, not settings: a folder may hold many logos, so this one scrolls -->
+      <div class="picker-scroll" data-k-scrolls><ul class="k-tiles" id="picker-tiles"></ul></div>
+      <p class="k-error" id="picker-error" hidden></p>
+      <div class="row picker-actions">
+        <button type="button" class="btn btn-ghost" id="picker-back" data-t>Back</button>
+        <button type="button" class="btn btn-primary" id="picker-go" disabled></button>
+      </div>
+    </section>
+
+    <aside class="ws-left">
+      <div id="start"></div>
+
+      <!-- The choices are settings, so none of them sits under a scroll: the targets and
+           the other choices go into tabs (kit 1.2.0), one panel at a time. The list of
+           targets is filled by the script into the first four panels by group. -->
+      <div class="ws-choices" id="choices" hidden>
+        <p class="picked-from" id="picked-from" hidden><span id="picked-from-say"></span> <button type="button" class="linky" id="pick-again" data-t>Choose others from the folder</button></p>
+        <ul class="k-notes" id="logo-notes"></ul>
+        <div id="side-tabs" class="k-settings-tabs"></div>
+
+        <section class="k-section" id="panel-browser">
+          <div id="targets-browser"></div>
+        </section>
+
+        <section class="k-section" id="panel-phone" hidden>
+          <div id="targets-phone"></div>
+        </section>
+
+        <section class="k-section" id="panel-app" hidden>
+          <div id="targets-app"></div>
+        </section>
+
+        <section class="k-section" id="panel-yours" hidden>
+          <!-- your own targets can be any number, so this one list is content and scrolls; the buttons under it never do -->
+          <div id="targets-yours" data-k-scrolls></div>
+          <div class="row wrap">
+            <button type="button" class="btn btn-ghost" id="own-open" data-t>Add a target of your own</button>
+          </div>
+          <div class="k-field t-f t-presets">
+            <label data-t>Presets</label>
+            <p class="hint" id="preset-name"></p>
+            <div class="row wrap">
+              <button type="button" class="btn btn-ghost" id="preset-load" data-t>Load a preset</button>
+              <button type="button" class="btn btn-ghost" id="preset-save" data-t>Save these targets</button>
+              <button type="button" class="btn btn-ghost" id="preset-reset" data-t>Back to the built-in ones</button>
+            </div>
+            <p class="k-error" id="preset-error" hidden></p>
+          </div>
+        </section>
+
+        <section class="k-section" id="panel-look" hidden>
+          <div class="k-field t-f">
+            <label data-t>Colour behind the Apple and Android icons</label>
+            <div class="t-bgrow">
+              <button type="button" class="btn btn-ghost t-edge" id="use-edge" aria-pressed="true" title="The colour the logo has at its own edge, when it is a tile, so a rounded logo gets no white corners. Icons that are drawn transparent stay transparent." data-t data-t-title="The colour the logo has at its own edge, when it is a tile, so a rounded logo gets no white corners. Icons that are drawn transparent stay transparent.">Logo's edge</button>
+              <div id="background"></div>
+            </div>
+            <p class="hint" id="edge-note" hidden></p>
+          </div>
+          <div class="k-field t-f">
+            <label class="k-check"><input type="checkbox" id="small-on"> <span data-t>A simpler mark for the smallest icons</span></label>
+            <p class="hint" id="small-hint" data-t>A logo with fine detail turns to mush at 16 pixels. Pick a plainer SVG and the 16 pixel icons are drawn from that instead.</p>
+            <div class="row" id="small-row" hidden>
+              <button type="button" class="btn btn-ghost" id="small-pick" data-t>Choose a simpler SVG</button>
+              <span class="hint mono" id="small-name"></span>
+            </div>
+          </div>
+          <div class="k-field t-f">
+            <label class="k-check"><input type="checkbox" id="as-is"> <span data-t title="No space is put round it, and no shape or background is added, on any icon. The Apple touch and maskable icons keep a solid background (the logo's edge, else the site background)." data-t-title="No space is put round it, and no shape or background is added, on any icon. The Apple touch and maskable icons keep a solid background (the logo's edge, else the site background).">My logo is already a finished icon</span></label>
+          </div>
+        </section>
+
+        <section class="k-section" id="panel-site" hidden>
+          <div class="t-pair">
+          <div class="k-field t-f">
+            <label for="site-name" data-t>Site or app name</label>
+            <input class="k-input" id="site-name" type="text" autocomplete="off">
+          </div>
+          <div class="k-field t-f">
+            <label for="site-short" data-t>Short name, for under an icon</label>
+            <input class="k-input" id="site-short" type="text" autocomplete="off">
+          </div>
+          </div>
+          <div class="k-field t-f">
+            <label data-t>Theme colour, for the browser bar</label>
+            <div id="theme"></div>
+          </div>
+          <div class="k-field t-f">
+            <label class="k-check"><input type="checkbox" id="sheet" checked> <span data-t>Also write a preview sheet you can open in a browser</span></label>
+          </div>
+        </section>
+      </div>
+
+      <!-- A target of your own, in a dialog so its form never makes a panel scroll. -->
+      <dialog class="k-dialog t-dialog" id="own">
+        <h2 id="own-title" data-t>Add a target of your own</h2>
+        <div class="t-grid">
+        <div class="k-field t-f">
+          <label for="t-file" data-t>File name</label>
+          <input class="k-input" id="t-file" type="text" placeholder="icon-96.png" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="k-field t-f">
+          <label data-t>Format</label>
+          <div id="t-format"></div>
+        </div>
+        <p class="hint" id="t-icns-note" hidden data-t>An ICNS holds every size from 16 to 1024.</p>
+        <div class="k-numbers t-nums">
+          <label id="t-size-box"><span data-t>Size in pixels</span> <input class="k-input k-number" id="t-size" type="number" min="8" max="2048" value="96"></label>
+          <label id="t-sizes-box" hidden><span data-t>Sizes inside, up to 256</span> <input class="k-input" id="t-sizes" type="text" value="16, 32, 48" autocomplete="off"></label>
+          <label><span data-t>Padding, per cent</span> <input class="k-input k-number" id="t-padding" type="number" min="0" max="45" value="0"></label>
+        </div>
+        <div class="k-field t-f">
+          <label data-t>Shape</label>
+          <div id="t-shape"></div>
+        </div>
+        <div class="k-field t-f" id="t-radius-box" hidden>
+          <label for="t-radius" data-t>Corner radius, per cent of the size</label>
+          <input class="k-input k-number" id="t-radius" type="number" min="0" max="50" value="22">
+        </div>
+        <div class="k-field t-f">
+          <label for="t-bg" data-t>Background</label>
+          <select id="t-bg">
+            <option value="transparent" data-t>Transparent</option>
+            <option value="auto" data-t>The background colour</option>
+            <option value="colour" data-t>Another colour</option>
+          </select>
+          <input class="k-input" id="t-colour" type="text" value="#ffffff" hidden autocomplete="off" spellcheck="false" data-t-aria-label="Background colour as hex">
+        </div>
+        </div>
+        <p class="k-error" id="t-error" hidden></p>
+        <div class="k-dialog-actions" id="own-actions">
+          <button type="button" class="btn btn-ghost" id="t-cancel" data-t>Never mind</button>
+          <button type="button" class="btn btn-primary" id="t-add" data-t>Add this target</button>
+        </div>
+      </dialog>
+
+      <div class="ws-foot" id="foot" hidden>
+        <p class="k-note" id="note"></p>
+        <button type="button" class="btn btn-primary btn-wide k-action" id="go" data-k-spent data-t>Save the icons</button>
+        <div id="run"></div><div id="family-hint"></div>
+      </div>
+    </aside>
+    <section class="ws-right" id="results" hidden>
+      <div class="ws-head">
+        <h3 id="results-title" data-t>What will be made</h3>
+        <div class="ws-tools">
+          <button type="button" class="btn btn-ghost" id="open-sheet" hidden data-t>Open the preview sheet</button>
+          <div id="result-mode"></div>
+        </div>
+      </div>
+      <!-- several logos chosen: the quick drawing shows one at a time, and these step through them -->
+      <div class="logo-step" id="logo-step" hidden>
+        <button type="button" class="btn btn-ghost btn-tight" id="step-prev" data-t-aria-label="The previous logo" data-t-title="The previous logo"></button>
+        <span class="logo-step-name" id="step-name" aria-live="polite"></span>
+        <button type="button" class="btn btn-ghost btn-tight" id="step-next" data-t-aria-label="The next logo" data-t-title="The next logo"></button>
+      </div>
+      <!-- content, not settings: the made icons may be many, so this one scrolls -->
+      <div class="ws-sheet" id="sheet-view" data-k-scrolls></div>
+      <ul class="k-notes" id="done-notes"></ul>
+      <p class="k-note" id="results-say"></p>
+    </section>
+
+  </div>
+</main>
+
+<!-- Filled by Kit.footer(): the licences, the family promise, the credit. -->
+<footer></footer>
+
+<script src="../plan.js"></script>
+<script src="../switches.js"></script>
+<script src="strings.js"></script>
+<script src="kit/kit.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

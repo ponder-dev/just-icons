@@ -1,0 +1,2207 @@
+{
+  "--only names {names}, which is not a target or a group in this preset. See --list-targets.": {
+    "where": [
+      "src/engine.cjs:399"
+    ],
+    "context": [
+      "throw fail('usage', say().t('--only names {names}, which is not a target or a group in this preset. See --list-targets.', { names: planned.unknownOnly.join(', ') }));"
+    ]
+  },
+  "--padding has to be a number from 0 to {max}.": {
+    "where": [
+      "src/engine.cjs:391"
+    ],
+    "context": [
+      "throw fail('usage', say().t('--padding has to be a number from 0 to {max}.', { max: plan.MAX_ALL_PADDING }));"
+    ]
+  },
+  "{field} {message}": {
+    "where": [
+      "src/engine.cjs:146",
+      "src/renderer/app.js:810"
+    ],
+    "context": [
+      "if (p.field) return say().t('{field} {message}', { field: p.field, message: p.message });",
+      "if (p.field) return t('{field} {message}', { field: p.field, message: p.message });"
+    ]
+  },
+  "{file} appeared while this ran. Nothing was written over it.": {
+    "where": [
+      "src/engine.cjs:527"
+    ],
+    "context": [
+      "if (!existed && fs.existsSync(finalPath)) throw fail('exists', say().t('{file} appeared while this ran. Nothing was written over it.', { file: out.file }), { clashes: [out.file] });"
+    ]
+  },
+  "{file} could not be drawn.": {
+    "where": [
+      "src/main.cjs:674"
+    ],
+    "context": [
+      "if (!made) throw new Error(words.t('{file} could not be drawn.', { file: target.file }));"
+    ]
+  },
+  "{file} is a copy of the logo and the logo is {size}, which is slow for a tab icon. A simpler SVG, or switching {file} off, keeps pages quick.": {
+    "where": [
+      "src/plan.js:560"
+    ],
+    "context": [
+      "warnings.push({ id: t.id, kind: 'heavy-svg', detail: planWords.t('{file} is a copy of the logo and the logo is {size}, which is slow for a tab icon. A simpler SVG, or switching {file} off, keeps pages quick.', { file: t."
+    ]
+  },
+  "{file} is drawn bigger than the logo ({width} by {height}) and will be soft.": {
+    "where": [
+      "src/plan.js:556"
+    ],
+    "context": [
+      "warnings.push({ id: t.id, kind: 'small-source', detail: planWords.t('{file} is drawn bigger than the logo ({width} by {height}) and will be soft.', { file: t.file, width: logo.width, height: logo.height }) });"
+    ]
+  },
+  "{file} is the logo itself. Nothing here writes over the logo; give another folder with -o.": {
+    "where": [
+      "src/engine.cjs:416"
+    ],
+    "context": [
+      "throw fail('exists', say().t('{file} is the logo itself. Nothing here writes over the logo; give another folder with -o.', { file: out.file }), { clashes: [out.file] });"
+    ]
+  },
+  "{file} is the logo or the simpler mark this icon is drawn from, so nothing is saved over it. Choose another name.": {
+    "where": [
+      "src/engine.cjs:332"
+    ],
+    "context": [
+      "throw fail('exists', say().t('{file} is the logo or the simpler mark this icon is drawn from, so nothing is saved over it. Choose another name.', { file: path.basename(chosen) }), { clashes: [path.basename(chosen)] });"
+    ]
+  },
+  "{file} is the simpler mark itself. Nothing here writes over the simpler mark; give another folder with -o.": {
+    "where": [
+      "src/engine.cjs:419"
+    ],
+    "context": [
+      "throw fail('exists', say().t('{file} is the simpler mark itself. Nothing here writes over the simpler mark; give another folder with -o.', { file: out.file }), { clashes: [out.file] });"
+    ]
+  },
+  "{file}: part of the logo reaches {percent}% of the way from the centre, outside the 40% safe circle phones keep, so a circular crop may cut it. Padding of {need}% on this target would keep it inside.": {
+    "where": [
+      "src/engine.cjs:491"
+    ],
+    "context": [
+      "} else warnings.push({ id: out.id, kind: 'safe-zone', detail: say().t('{file}: part of the logo reaches {percent}% of the way from the centre, outside the 40% safe circle phones keep, so a circular crop may cut it. Paddi"
+    ]
+  },
+  "{file}: the logo is used as it is, and part of it reaches {percent}% of the way from the centre, so a phone that crops icons to a circle may cut it.": {
+    "where": [
+      "src/engine.cjs:490"
+    ],
+    "context": [
+      "warnings.push({ id: out.id, kind: 'safe-zone', detail: say().t('{file}: the logo is used as it is, and part of it reaches {percent}% of the way from the centre, so a phone that crops icons to a circle may cut it.', { fil"
+    ]
+  },
+  "{folder}: {files}": {
+    "where": [
+      "src/renderer/app.js:1287"
+    ],
+    "context": [
+      "where.textContent = t('{folder}: {files}', { folder: g.name, files: tn(g.files, '{n} file', '{n} files') });"
+    ]
+  },
+  "{format}, {width} by {height}": {
+    "where": [
+      "src/renderer/app.js:582"
+    ],
+    "context": [
+      ": t('{format}, {width} by {height}', { format: target.format.toUpperCase(), width: target.size, height: target.size });"
+    ]
+  },
+  "{id} could not be drawn: {detail}": {
+    "where": [
+      "src/renderer/app.js:1246"
+    ],
+    "context": [
+      "for (const f of g.failed) lines.push(prefix + t('{id} could not be drawn: {detail}', { id: f.id, detail: f.detail }));"
+    ]
+  },
+  "{id}: {detail}": {
+    "where": [
+      "src/engine.cjs:502"
+    ],
+    "context": [
+      "if (!buffers.some((b) => b.out.kind === 'image')) throw fail('failed', say().t('no icon could be made: {reasons}', { reasons: failed.map((f) => say().t('{id}: {detail}', { id: f.id, detail: f.detail })).join('; ') }));"
+    ]
+  },
+  "{kind}, {width} by {height}": {
+    "where": [
+      "src/renderer/app.js:218",
+      "src/renderer/app.js:343"
+    ],
+    "context": [
+      "? t('{kind}, {width} by {height}', { kind: logo.kind.toUpperCase(), width: logo.width, height: logo.height })",
+      "sub.textContent = t('{kind}, {width} by {height}', { kind: l.kind.toUpperCase(), width: l.width, height: l.height });"
+    ]
+  },
+  "{kind}, {width} by {height} (drawn at any size)": {
+    "where": [
+      "src/renderer/app.js:219"
+    ],
+    "context": [
+      ": t('{kind}, {width} by {height} (drawn at any size)', { kind: logo.kind.toUpperCase(), width: logo.width, height: logo.height }),"
+    ]
+  },
+  "{n} file already there: {names}. Nothing here writes over a file that exists; use another folder, or --replace to replace just that one.|{n} files already there: {names}. Nothing here writes over a file that exists; use another folder, or --replace to replace just these.": {
+    "where": [
+      "src/engine.cjs:426"
+    ],
+    "context": [
+      ": say().tn(clashes.length, '{n} file already there: {names}. Nothing here writes over a file that exists; use another folder, or --replace to replace just that one.', '{n} files already there: {names}. Nothing here write"
+    ]
+  },
+  "{n} file for each of {logos} logos, each in its own new folder beside it.|{n} files for each of {logos} logos, each in its own new folder beside it.": {
+    "where": [
+      "src/renderer/app.js:1076"
+    ],
+    "context": [
+      ": tn(per, '{n} file for each of {logos} logos, each in its own new folder beside it.', '{n} files for each of {logos} logos, each in its own new folder beside it.', { logos: chosen.length }))"
+    ]
+  },
+  "{n} file for each of {logos} logos, each in its own new folder in the flow's folder.|{n} files for each of {logos} logos, each in its own new folder in the flow's folder.": {
+    "where": [
+      "src/renderer/app.js:1075"
+    ],
+    "context": [
+      "? tn(per, '{n} file for each of {logos} logos, each in its own new folder in the flow\\'s folder.', '{n} files for each of {logos} logos, each in its own new folder in the flow\\'s folder.', { logos: chosen.length })"
+    ]
+  },
+  "{n} file will go into a new folder beside the logo called {folder}.|{n} files will go into a new folder beside the logo called {folder}.": {
+    "where": [
+      "src/renderer/app.js:1079"
+    ],
+    "context": [
+      ": tn(per, '{n} file will go into a new folder beside the logo called {folder}.', '{n} files will go into a new folder beside the logo called {folder}.', { folder: logo.folder }))"
+    ]
+  },
+  "{n} file will go into a new folder in the flow's folder called {folder}.|{n} files will go into a new folder in the flow's folder called {folder}.": {
+    "where": [
+      "src/renderer/app.js:1078"
+    ],
+    "context": [
+      "? tn(per, '{n} file will go into a new folder in the flow\\'s folder called {folder}.', '{n} files will go into a new folder in the flow\\'s folder called {folder}.', { folder: logo.folder })"
+    ]
+  },
+  "{n} files already there: {names}, and more. Nothing here writes over a file that exists; use another folder, or --replace to replace just these.": {
+    "where": [
+      "src/engine.cjs:425"
+    ],
+    "context": [
+      "? say().t('{n} files already there: {names}, and more. Nothing here writes over a file that exists; use another folder, or --replace to replace just these.', { n: clashes.length, names: clashes.slice(0, 5).join(', ') })"
+    ]
+  },
+  "{n} logo chosen|{n} logos chosen": {
+    "where": [
+      "src/renderer/app.js:223",
+      "src/renderer/app.js:366"
+    ],
+    "context": [
+      "name: tn(chosen.length, '{n} logo chosen', '{n} logos chosen'),",
+      "el('picker-count').textContent = n ? tn(n, '{n} logo chosen', '{n} logos chosen') : t('None chosen yet');"
+    ]
+  },
+  "{n} logo in this folder. Choose the ones to make icons from.|{n} logos in this folder. Choose the ones to make icons from.": {
+    "where": [
+      "src/renderer/app.js:288"
+    ],
+    "context": [
+      ": tn(usable, '{n} logo in this folder. Choose the ones to make icons from.', '{n} logos in this folder. Choose the ones to make icons from.');"
+    ]
+  },
+  "{n} other file dropped with it and ignored. Just Icons takes one logo at a time.|{n} other files dropped with it and ignored. Just Icons takes one logo at a time.": {
+    "where": [
+      "src/renderer/app.js:201"
+    ],
+    "context": [
+      "if (seen.extra > 0) lines.push(tn(seen.extra, '{n} other file dropped with it and ignored. Just Icons takes one logo at a time.', '{n} other files dropped with it and ignored. Just Icons takes one logo at a time.'));"
+    ]
+  },
+  "{n} target needs an SVG logo and will be left out.|{n} targets need an SVG logo and will be left out.": {
+    "where": [
+      "src/renderer/app.js:1080"
+    ],
+    "context": [
+      "+ (skippedSvg ? ' ' + tn(skippedSvg, '{n} target needs an SVG logo and will be left out.', '{n} targets need an SVG logo and will be left out.') : '');"
+    ]
+  },
+  "{name} ({n} of {total})": {
+    "where": [
+      "src/renderer/app.js:245"
+    ],
+    "context": [
+      "el('step-name').textContent = t('{name} ({n} of {total})', { name: logo.name, n: shown + 1, total: chosen.length });"
+    ]
+  },
+  "{name} cannot be used: {reason}": {
+    "where": [
+      "src/main.cjs:481",
+      "src/main.cjs:497",
+      "src/main.cjs:506",
+      "src/main.cjs:521"
+    ],
+    "context": [
+      "try { listing = folderListing(inside); } catch (err) { return { mode: 'broken', message: words.t('{name} cannot be used: {reason}', { name: path.basename(inside), reason: err.message }) }; }",
+      "return { mode: 'broken', message: words.t('{name} cannot be used: {reason}', { name: path.basename(file), reason: err.message }) };",
+      "try { return { mode: 'folder', ...folderListing(inside) }; } catch (err) { return { mode: 'broken', message: words.t('{name} cannot be used: {reason}', { name: path.basename(inside), reason: err.message }) }; }"
+    ]
+  },
+  "{name} cannot be used: {reason}.": {
+    "where": [
+      "src/renderer/app.js:820"
+    ],
+    "context": [
+      "bad.textContent = t('{name} cannot be used: {reason}.', { name: got.name, reason: first ? problemText(first) : String(got.message || '').replace(/\\.$/, '') });"
+    ]
+  },
+  "{name} could not be saved: {reason}.": {
+    "where": [
+      "src/engine.cjs:73"
+    ],
+    "context": [
+      ": say().t('{name} could not be saved: {reason}.', { name, reason: whyUnwritable(err) }));"
+    ]
+  },
+  "{name} is {size}; the biggest logo this reads is {biggest}.": {
+    "where": [
+      "src/engine.cjs:106"
+    ],
+    "context": [
+      "if (stat.size > plan.MAX_LOGO_BYTES) throw fail('too-big', say().t('{name} is {size}; the biggest logo this reads is {biggest}.', { name: path.basename(file), size: plan.humanSize(stat.size), biggest: plan.humanSize(plan"
+    ]
+  },
+  "{name} is a folder. Give the logo file itself.": {
+    "where": [
+      "src/engine.cjs:105"
+    ],
+    "context": [
+      "if (stat.isDirectory()) throw fail('not-a-logo', say().t('{name} is a folder. Give the logo file itself.', { name: path.basename(file) }));"
+    ]
+  },
+  "{name} is a JPEG, which has no transparency. Give an SVG, or a PNG.": {
+    "where": [
+      "src/engine.cjs:132"
+    ],
+    "context": [
+      "if (bytes[0] === 0xff && bytes[1] === 0xd8) throw fail('not-a-logo', say().t('{name} is a JPEG, which has no transparency. Give an SVG, or a PNG.', { name }));"
+    ]
+  },
+  "{name} is a PNG with no size.": {
+    "where": [
+      "src/engine.cjs:117"
+    ],
+    "context": [
+      "if (!header.width || !header.height) throw fail('not-a-logo', say().t('{name} is a PNG with no size.', { name }));"
+    ]
+  },
+  "{name} is already there. Nothing here writes over a file.": {
+    "where": [
+      "src/engine.cjs:167"
+    ],
+    "context": [
+      "if (fs.existsSync(file) && !replace) throw fail('exists', say().t('{name} is already there. Nothing here writes over a file.', { name: path.basename(file) }), { clashes: [path.basename(file)] });"
+    ]
+  },
+  "{name} is an SVG with no size. Give its <svg> a viewBox, such as viewBox=\"0 0 64 64\".": {
+    "where": [
+      "src/engine.cjs:126"
+    ],
+    "context": [
+      "if (!shape) throw fail('not-a-logo', say().t('{name} is an SVG with no size. Give its <svg> a viewBox, such as viewBox=\"0 0 64 64\".', { name }));"
+    ]
+  },
+  "{name} is not a folder.": {
+    "where": [
+      "src/engine.cjs:565"
+    ],
+    "context": [
+      "if (!fs.statSync(dirPath).isDirectory()) throw fail('not-a-folder', say().t('{name} is not a folder.', { name: path.basename(dirPath) }));"
+    ]
+  },
+  "{name} is not a usable preset: {first}; and {n} more.": {
+    "where": [
+      "src/engine.cjs:160"
+    ],
+    "context": [
+      "? say().t('{name} is not a usable preset: {first}; and {n} more.', { name: path.basename(file), first, n: more })"
+    ]
+  },
+  "{name} is not a usable preset: {first}.": {
+    "where": [
+      "src/engine.cjs:161"
+    ],
+    "context": [
+      ": say().t('{name} is not a usable preset: {first}.', { name: path.basename(file), first }), { problems: v.problems });"
+    ]
+  },
+  "{name} is not an SVG or a PNG, which are the two this reads.": {
+    "where": [
+      "src/engine.cjs:133"
+    ],
+    "context": [
+      "throw fail('not-a-logo', say().t('{name} is not an SVG or a PNG, which are the two this reads.', { name }));"
+    ]
+  },
+  "{name} is not valid JSON: {reason}.": {
+    "where": [
+      "src/engine.cjs:154"
+    ],
+    "context": [
+      "try { data = JSON.parse(text); } catch (err) { throw fail('bad-preset', say().t('{name} is not valid JSON: {reason}.', { name: path.basename(file), reason: err.message }), { problems: [] }); }"
+    ]
+  },
+  "{name} was left out: {reason}": {
+    "where": [
+      "src/renderer/app.js:202"
+    ],
+    "context": [
+      "for (const left of seen.left || []) lines.push(t('{name} was left out: {reason}', { name: left.name, reason: left.message }));"
+    ]
+  },
+  "{name} was not read: {reason}. A logo has to be plain shapes and paint.": {
+    "where": [
+      "src/engine.cjs:124"
+    ],
+    "context": [
+      "if (!safe.ok) throw fail('svg-unsafe', say().t('{name} was not read: {reason}. A logo has to be plain shapes and paint.', { name, reason: safe.reason }));"
+    ]
+  },
+  "{name}: {reason}.": {
+    "where": [
+      "src/engine.cjs:116",
+      "src/engine.cjs:360"
+    ],
+    "context": [
+      "try { header = png.readHeader(bytes); } catch (err) { throw fail('not-a-logo', say().t('{name}: {reason}.', { name, reason: err.message })); }",
+      "try { decoded = png.decode(bytes); } catch (err) { throw fail('not-a-logo', say().t('{name}: {reason}.', { name: path.basename(info.path), reason: err.message })); }"
+    ]
+  },
+  "{percent}% clear": {
+    "where": [
+      "src/renderer/app.js:591"
+    ],
+    "context": [
+      "if (look.padding) bits.push(t('{percent}% clear', { percent: Math.round(look.padding * 100) }));"
+    ]
+  },
+  "{target}: {field} {message}": {
+    "where": [
+      "src/engine.cjs:144",
+      "src/renderer/app.js:808"
+    ],
+    "context": [
+      "if (p.target && p.field) return say().t('{target}: {field} {message}', { target: p.target, field: p.field, message: p.message });",
+      "if (p.target && p.field) return t('{target}: {field} {message}', { target: p.target, field: p.field, message: p.message });"
+    ]
+  },
+  "{target}: {message}": {
+    "where": [
+      "src/engine.cjs:145",
+      "src/renderer/app.js:809"
+    ],
+    "context": [
+      "if (p.target) return say().t('{target}: {message}', { target: p.target, message: p.message });",
+      "if (p.target) return t('{target}: {message}', { target: p.target, message: p.message });"
+    ]
+  },
+  "A logo with fine detail turns to mush at 16 pixels. Pick a plainer SVG and the 16 pixel icons are drawn from that instead.": {
+    "where": [
+      "src/renderer/index.html:105"
+    ],
+    "context": [
+      "<p class=\"hint\" id=\"small-hint\" data-t>A logo with fine detail turns to mush at 16 pixels. Pick a plainer SVG and the 16 pixel icons are drawn from that instead.</p>"
+    ]
+  },
+  "a preset is a JSON object": {
+    "where": [
+      "src/plan.js:339"
+    ],
+    "context": [
+      "return { ok: false, preset: null, problems: [{ target: null, field: null, message: planWords.t('a preset is a JSON object') }] };"
+    ]
+  },
+  "A quick drawing of each icon. The exact files are made when you save.": {
+    "where": [
+      "src/renderer/app.js:1027"
+    ],
+    "context": [
+      "say.textContent = images.length ? t('A quick drawing of each icon. The exact files are made when you save.') : '';"
+    ]
+  },
+  "A simpler mark for the smallest icons": {
+    "where": [
+      "src/renderer/index.html:104"
+    ],
+    "context": [
+      "<label class=\"k-check\"><input type=\"checkbox\" id=\"small-on\"> <span data-t>A simpler mark for the smallest icons</span></label>"
+    ]
+  },
+  "A simpler version of the logo, for the smallest icons (an SVG)": {
+    "where": [
+      "src/main.cjs:413"
+    ],
+    "context": [
+      "title: words.t('A simpler version of the logo, for the smallest icons (an SVG)'),"
+    ]
+  },
+  "a target is an object": {
+    "where": [
+      "src/plan.js:378"
+    ],
+    "context": [
+      "if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { add(label, null, planWords.t('a target is an object')); return; }"
+    ]
+  },
+  "Add a target of your own": {
+    "where": [
+      "src/renderer/app.js:734",
+      "src/renderer/index.html:80",
+      "src/renderer/index.html:139"
+    ],
+    "context": [
+      "el('own-title').textContent = t('Add a target of your own');",
+      "<button type=\"button\" class=\"btn btn-ghost\" id=\"own-open\" data-t>Add a target of your own</button>",
+      "<h2 id=\"own-title\" data-t>Add a target of your own</h2>"
+    ]
+  },
+  "Add this target": {
+    "where": [
+      "src/renderer/app.js:735",
+      "src/renderer/index.html:176"
+    ],
+    "context": [
+      "el('t-add').textContent = t('Add this target');",
+      "<button type=\"button\" class=\"btn btn-primary\" id=\"t-add\" data-t>Add this target</button>"
+    ]
+  },
+  "Also write a preview sheet you can open in a browser": {
+    "where": [
+      "src/renderer/index.html:132"
+    ],
+    "context": [
+      "<label class=\"k-check\"><input type=\"checkbox\" id=\"sheet\" checked> <span data-t>Also write a preview sheet you can open in a browser</span></label>"
+    ]
+  },
+  "Also written: {files}": {
+    "where": [
+      "src/renderer/app.js:998"
+    ],
+    "context": [
+      "more.textContent = t('Also written: {files}', { files: extra.join(', ') });"
+    ]
+  },
+  "An ICNS holds every size from 16 to 1024.": {
+    "where": [
+      "src/renderer/index.html:149"
+    ],
+    "context": [
+      "<p class=\"hint\" id=\"t-icns-note\" hidden data-t>An ICNS holds every size from 16 to 1024.</p>"
+    ]
+  },
+  "an SVG icon needs an SVG logo, and this logo is a PNG": {
+    "where": [
+      "src/plan.js:528"
+    ],
+    "context": [
+      "skipped.push({ id: t.id, reason: 'needs-svg', detail: planWords.t('an SVG icon needs an SVG logo, and this logo is a PNG') });"
+    ]
+  },
+  "An SVG, or a PNG of 512 pixels or more, or a folder of them. Each logo gets its own icons, made beside it.": {
+    "where": [
+      "src/renderer/app.js:80"
+    ],
+    "context": [
+      "? t('An SVG, or a PNG of 512 pixels or more, or a folder of them. Each logo gets its own icons, made beside it.')"
+    ]
+  },
+  "An SVG, or a PNG of 512 pixels or more. One logo; the icons are made beside it.": {
+    "where": [
+      "src/renderer/app.js:81"
+    ],
+    "context": [
+      ": t('An SVG, or a PNG of 512 pixels or more. One logo; the icons are made beside it.'),"
+    ]
+  },
+  "Android": {
+    "where": [
+      "src/renderer/app.js:568"
+    ],
+    "context": [
+      "android: () => t('Android'),"
+    ]
+  },
+  "another program has it open": {
+    "where": [
+      "src/engine.cjs:41"
+    ],
+    "context": [
+      "if (code === 'EBUSY' || code === 'ETXTBSY') return say().t('another program has it open');"
+    ]
+  },
+  "another program is using it": {
+    "where": [
+      "src/engine.cjs:55"
+    ],
+    "context": [
+      "if (code === 'EBUSY' || code === 'ETXTBSY') return say().t('another program is using it');"
+    ]
+  },
+  "App icon": {
+    "where": [
+      "src/renderer/app.js:549",
+      "src/renderer/app.js:570"
+    ],
+    "context": [
+      "['browser', t('Browser')], ['phone', t('Phone')], ['app', t('App icon')],",
+      "app: () => t('App icon'),"
+    ]
+  },
+  "Apple": {
+    "where": [
+      "src/renderer/app.js:567"
+    ],
+    "context": [
+      "apple: () => t('Apple'),"
+    ]
+  },
+  "at most {max} targets": {
+    "where": [
+      "src/plan.js:369"
+    ],
+    "context": [
+      "if (list.length > MAX_TARGETS) add(null, 'targets', planWords.t('at most {max} targets', { max: MAX_TARGETS }));"
+    ]
+  },
+  "Back": {
+    "where": [
+      "src/renderer/index.html:48"
+    ],
+    "context": [
+      "<button type=\"button\" class=\"btn btn-ghost\" id=\"picker-back\" data-t>Back</button>"
+    ]
+  },
+  "Back to the built-in ones": {
+    "where": [
+      "src/renderer/index.html:88"
+    ],
+    "context": [
+      "<button type=\"button\" class=\"btn btn-ghost\" id=\"preset-reset\" data-t>Back to the built-in ones</button>"
+    ]
+  },
+  "Background": {
+    "where": [
+      "src/renderer/index.html:164"
+    ],
+    "context": [
+      "<label for=\"t-bg\" data-t>Background</label>"
+    ]
+  },
+  "Background colour as hex": {
+    "where": [
+      "src/renderer/index.html:170"
+    ],
+    "context": [
+      "<input class=\"k-input\" id=\"t-colour\" type=\"text\" value=\"#ffffff\" hidden autocomplete=\"off\" spellcheck=\"false\" data-t-aria-label=\"Background colour as hex\">"
+    ]
+  },
+  "Browser": {
+    "where": [
+      "src/renderer/app.js:549"
+    ],
+    "context": [
+      "['browser', t('Browser')], ['phone', t('Phone')], ['app', t('App icon')],"
+    ]
+  },
+  "cannot be transparent when solid is true": {
+    "where": [
+      "src/plan.js:428"
+    ],
+    "context": [
+      "if (t.solid === true && t.background === 'transparent') bad('background', planWords.t('cannot be transparent when solid is true'));"
+    ]
+  },
+  "Cannot be used": {
+    "where": [
+      "src/renderer/app.js:351"
+    ],
+    "context": [
+      "sub.textContent = t('Cannot be used');"
+    ]
+  },
+  "Change {file}": {
+    "where": [
+      "src/renderer/app.js:665"
+    ],
+    "context": [
+      "edit.setAttribute('aria-label', t('Change {file}', { file: target.file }));"
+    ]
+  },
+  "Change this target": {
+    "where": [
+      "src/renderer/app.js:664"
+    ],
+    "context": [
+      "edit.title = t('Change this target');"
+    ]
+  },
+  "Changing {file}": {
+    "where": [
+      "src/renderer/app.js:715"
+    ],
+    "context": [
+      "el('own-title').textContent = t('Changing {file}', { file: target.file });"
+    ]
+  },
+  "Choose a folder of logos": {
+    "where": [
+      "src/renderer/app.js:91"
+    ],
+    "context": [
+      "folderButton.textContent = t('Choose a folder of logos');"
+    ]
+  },
+  "Choose a logo": {
+    "where": [
+      "src/renderer/app.js:78"
+    ],
+    "context": [
+      "choose: t('Choose a logo'),"
+    ]
+  },
+  "Choose a simpler SVG": {
+    "where": [
+      "src/renderer/index.html:107"
+    ],
+    "context": [
+      "<button type=\"button\" class=\"btn btn-ghost\" id=\"small-pick\" data-t>Choose a simpler SVG</button>"
+    ]
+  },
+  "Choose others from the folder": {
+    "where": [
+      "src/renderer/index.html:60"
+    ],
+    "context": [
+      "<p class=\"picked-from\" id=\"picked-from\" hidden><span id=\"picked-from-say\"></span> <button type=\"button\" class=\"linky\" id=\"pick-again\" data-t>Choose others from the folder</button></p>"
+    ]
+  },
+  "circle": {
+    "where": [
+      "src/renderer/app.js:589"
+    ],
+    "context": [
+      "if (look.shape === 'circle') bits.push(t('circle'));"
+    ]
+  },
+  "Circle": {
+    "where": [
+      "src/renderer/app.js:687",
+      "src/renderer/app.js:875"
+    ],
+    "context": [
+      "const shapePicker = Kit.segmented(el('t-shape'), [['square', t('Square')], ['rounded', t('Rounded')], ['circle', t('Circle')]], { value: 'square', onChange: () => syncForm() });",
+      "const CROPS = [['circle', t('Circle'), '50%'], ['squircle', t('Squircle'), '30%'], ['rounded', t('Rounded square'), '14%']];"
+    ]
+  },
+  "Clear": {
+    "where": [
+      "src/renderer/index.html:41"
+    ],
+    "context": [
+      "<button type=\"button\" class=\"btn btn-ghost\" id=\"picker-none\" data-t>Clear</button>"
+    ]
+  },
+  "Colour behind the Apple and Android icons": {
+    "where": [
+      "src/renderer/index.html:96"
+    ],
+    "context": [
+      "<label data-t>Colour behind the Apple and Android icons</label>"
+    ]
+  },
+  "Colours": {
+    "where": [
+      "src/renderer/app.js:550"
+    ],
+    "context": [
+      "['yours', t('Yours')], ['look', t('Colours')], ['site', t('Site')],"
+    ]
+  },
+  "Corner radius, per cent of the size": {
+    "where": [
+      "src/renderer/index.html:160"
+    ],
+    "context": [
+      "<label for=\"t-radius\" data-t>Corner radius, per cent of the size</label>"
+    ]
+  },
+  "drawing an SVG needs Electron, and none was found. A PNG logo works without it.": {
+    "where": [
+      "src/engine.cjs:442"
+    ],
+    "context": [
+      "throw fail('no-renderer', say().t('drawing an SVG needs Electron, and none was found. A PNG logo works without it.'));"
+    ]
+  },
+  "Drawing the icons": {
+    "where": [
+      "src/renderer/app.js:1176",
+      "src/renderer/app.js:1182"
+    ],
+    "context": [
+      "run.working({ what: t('Drawing the icons'), count: percent(0), fraction: 0, file: '' });",
+      "const what = progress.count > 1 ? t('Drawing the icons for {name} ({n} of {total})', { name: progress.logo, n: progress.index + 1, total: progress.count }) : t('Drawing the icons');"
+    ]
+  },
+  "Drawing the icons for {name} ({n} of {total})": {
+    "where": [
+      "src/renderer/app.js:1182"
+    ],
+    "context": [
+      "const what = progress.count > 1 ? t('Drawing the icons for {name} ({n} of {total})', { name: progress.logo, n: progress.index + 1, total: progress.count }) : t('Drawing the icons');"
+    ]
+  },
+  "Drop a logo, an SVG or a PNG": {
+    "where": [
+      "src/renderer/app.js:118"
+    ],
+    "context": [
+      "const veilSay = () => (switches.START_TAKES_FOLDER ? t('Drop a logo, an SVG or a PNG, or a folder of logos') : t('Drop a logo, an SVG or a PNG'));"
+    ]
+  },
+  "Drop a logo, an SVG or a PNG, or a folder of logos": {
+    "where": [
+      "src/renderer/app.js:118"
+    ],
+    "context": [
+      "const veilSay = () => (switches.START_TAKES_FOLDER ? t('Drop a logo, an SVG or a PNG, or a folder of logos') : t('Drop a logo, an SVG or a PNG'));"
+    ]
+  },
+  "Drop your logo, or a folder of logos, here": {
+    "where": [
+      "src/renderer/app.js:77"
+    ],
+    "context": [
+      "say: t('Drop your logo, or a folder of logos, here'),"
+    ]
+  },
+  "Each in its own folder beside its logo": {
+    "where": [
+      "src/renderer/app.js:1231"
+    ],
+    "context": [
+      "? (belt.active ? t('In the flow\\'s folder, one folder for each logo') : t('Each in its own folder beside its logo'))"
+    ]
+  },
+  "ends in a space or a dot, which Windows drops": {
+    "where": [
+      "src/plan.js:148"
+    ],
+    "context": [
+      "if (/[ .]$/.test(name)) return { ok: false, reason: planWords.t('ends in a space or a dot, which Windows drops') };"
+    ]
+  },
+  "File name": {
+    "where": [
+      "src/renderer/index.html:142"
+    ],
+    "context": [
+      "<label for=\"t-file\" data-t>File name</label>"
+    ]
+  },
+  "for Mac": {
+    "where": [
+      "src/renderer/app.js:586"
+    ],
+    "context": [
+      "if (target.group === 'app' && target.format === 'icns') bits.push(t('for Mac'));"
+    ]
+  },
+  "for Windows": {
+    "where": [
+      "src/renderer/app.js:585"
+    ],
+    "context": [
+      "if (target.group === 'app' && target.format === 'ico') bits.push(t('for Windows'));"
+    ]
+  },
+  "Format": {
+    "where": [
+      "src/renderer/index.html:146"
+    ],
+    "context": [
+      "<label data-t>Format</label>"
+    ]
+  },
+  "From the folder {name}.": {
+    "where": [
+      "src/renderer/app.js:230"
+    ],
+    "context": [
+      "el('picked-from-say').textContent = source ? t('From the folder {name}.', { name: source.name }) : '';"
+    ]
+  },
+  "has a character Windows does not allow in a name": {
+    "where": [
+      "src/plan.js:147"
+    ],
+    "context": [
+      "if (/[<>:\"|?*]/.test(name)) return { ok: false, reason: planWords.t('has a character Windows does not allow in a name') };"
+    ]
+  },
+  "has a control character in it": {
+    "where": [
+      "src/plan.js:143"
+    ],
+    "context": [
+      "if (/[\\u0000-\\u001f\\u007f]/.test(name)) return { ok: false, reason: planWords.t('has a control character in it') };"
+    ]
+  },
+  "has to be a colour like #23405e": {
+    "where": [
+      "src/plan.js:355"
+    ],
+    "context": [
+      "if (!hex) { add(null, `site.${key}`, planWords.t('has to be a colour like #23405e')); site[key] = base[key]; } else site[key] = hex;"
+    ]
+  },
+  "has to be a colour like #23405e, \"transparent\" or \"auto\"": {
+    "where": [
+      "src/plan.js:424"
+    ],
+    "context": [
+      "if (!hex) bad('background', planWords.t('has to be a colour like #23405e, \"transparent\" or \"auto\"')); else t.background = hex;"
+    ]
+  },
+  "has to be a file name": {
+    "where": [
+      "src/plan.js:360",
+      "src/plan.js:389"
+    ],
+    "context": [
+      "if (typeof site[key] !== 'string' || !name.ok) { add(null, `site.${key}`, name.reason || planWords.t('has to be a file name')); site[key] = base[key]; }",
+      "if (typeof t.file !== 'string') bad('file', planWords.t('has to be a file name'));"
+    ]
+  },
+  "has to be a list of whole numbers from {min} to {max}": {
+    "where": [
+      "src/plan.js:402"
+    ],
+    "context": [
+      "bad('sizes', planWords.t('has to be a list of whole numbers from {min} to {max}', { min: MIN_SIZE, max: MAX_ICO_SIZE }));"
+    ]
+  },
+  "has to be a number from 0 to 0.45 (a fraction of the size)": {
+    "where": [
+      "src/plan.js:419"
+    ],
+    "context": [
+      "if (typeof t.padding !== 'number' || !(t.padding >= 0 && t.padding <= 0.45)) bad('padding', planWords.t('has to be a number from 0 to 0.45 (a fraction of the size)'));"
+    ]
+  },
+  "has to be a number from 0 to 0.5 (a fraction of the size)": {
+    "where": [
+      "src/plan.js:417"
+    ],
+    "context": [
+      "if (typeof t.radius !== 'number' || !(t.radius >= 0 && t.radius <= 0.5)) bad('radius', planWords.t('has to be a number from 0 to 0.5 (a fraction of the size)'));"
+    ]
+  },
+  "has to be a whole number from {min} to {max}": {
+    "where": [
+      "src/plan.js:410"
+    ],
+    "context": [
+      "if (!intIn(t.size, MIN_SIZE, MAX_SIZE)) bad('size', planWords.t('has to be a whole number from {min} to {max}', { min: MIN_SIZE, max: MAX_SIZE }));"
+    ]
+  },
+  "has to be lower case letters, digits and dashes": {
+    "where": [
+      "src/plan.js:383",
+      "src/plan.js:442"
+    ],
+    "context": [
+      "if (typeof t.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(t.id)) bad('id', planWords.t('has to be lower case letters, digits and dashes'));",
+      "if (typeof t.group !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(t.group)) bad('group', planWords.t('has to be lower case letters, digits and dashes'));"
+    ]
+  },
+  "has to be one of {list}": {
+    "where": [
+      "src/plan.js:387",
+      "src/plan.js:415",
+      "src/plan.js:431",
+      "src/plan.js:434",
+      "src/plan.js:438"
+    ],
+    "context": [
+      "if (!FORMATS.includes(t.format)) bad('format', planWords.t('has to be one of {list}', { list: FORMATS.join(', ') }));",
+      "if (!SHAPES.includes(t.shape)) bad('shape', planWords.t('has to be one of {list}', { list: SHAPES.join(', ') }));",
+      "if (!HINTS.includes(t.hint)) bad('hint', planWords.t('has to be one of {list}', { list: HINTS.join(', ') }));"
+    ]
+  },
+  "has to be text": {
+    "where": [
+      "src/plan.js:351"
+    ],
+    "context": [
+      "if (typeof site[key] !== 'string') { add(null, `site.${key}`, planWords.t('has to be text')); site[key] = base[key]; }"
+    ]
+  },
+  "has to be true or false": {
+    "where": [
+      "src/plan.js:427",
+      "src/plan.js:432",
+      "src/plan.js:436",
+      "src/plan.js:440"
+    ],
+    "context": [
+      "if (typeof t.solid !== 'boolean') bad('solid', planWords.t('has to be true or false'));",
+      "if (t.small !== undefined && typeof t.small !== 'boolean') bad('small', planWords.t('has to be true or false'));",
+      "if (typeof t.manifest !== 'boolean') bad('manifest', planWords.t('has to be true or false'));"
+    ]
+  },
+  "has to end in {ending} for a {format}": {
+    "where": [
+      "src/plan.js:393"
+    ],
+    "context": [
+      "else if (FORMATS.includes(t.format) && !t.file.toLowerCase().endsWith(extensionFor(t.format))) bad('file', planWords.t('has to end in {ending} for a {format}', { ending: extensionFor(t.format), format: t.format }));"
+    ]
+  },
+  "head.html holds the lines to paste into your pages. Just Preview checks a page for them.": {
+    "where": [
+      "src/renderer/app.js:1239"
+    ],
+    "context": [
+      "familyHint.show('justpreview', t('head.html holds the lines to paste into your pages. Just Preview checks a page for them.'));"
+    ]
+  },
+  "ICNS, {first} to {last}": {
+    "where": [
+      "src/renderer/app.js:581"
+    ],
+    "context": [
+      "? t('ICNS, {first} to {last}', { first: sizes[0], last: sizes[sizes.length - 1] })"
+    ]
+  },
+  "ICO, {sizes}": {
+    "where": [
+      "src/renderer/app.js:579"
+    ],
+    "context": [
+      "? t('ICO, {sizes}', { sizes: sizes.join(', ') })"
+    ]
+  },
+  "Icon presets": {
+    "where": [
+      "src/main.cjs:546",
+      "src/main.cjs:566"
+    ],
+    "context": [
+      "filters: [{ name: words.t('Icon presets'), extensions: ['json'] }],",
+      "filters: [{ name: words.t('Icon presets'), extensions: ['json'] }],"
+    ]
+  },
+  "In a flow the icons go into the flow's folder, so one icon cannot be saved on its own.": {
+    "where": [
+      "src/main.cjs:658"
+    ],
+    "context": [
+      "if (beltTurn && beltTurn.active) throw new Error(words.t('In a flow the icons go into the flow\\'s folder, so one icon cannot be saved on its own.'));"
+    ]
+  },
+  "In the browser tab": {
+    "where": [
+      "src/renderer/app.js:566"
+    ],
+    "context": [
+      "web: () => t('In the browser tab'),"
+    ]
+  },
+  "In the flow's folder, in \"{folder}\"": {
+    "where": [
+      "src/renderer/app.js:1232"
+    ],
+    "context": [
+      ": (belt.active ? t('In the flow\\'s folder, in \"{folder}\"', { folder: finished.name }) : t('In the folder \"{folder}\"', { folder: finished.name }))),"
+    ]
+  },
+  "In the flow's folder, one folder for each logo": {
+    "where": [
+      "src/renderer/app.js:1231"
+    ],
+    "context": [
+      "? (belt.active ? t('In the flow\\'s folder, one folder for each logo') : t('Each in its own folder beside its logo'))"
+    ]
+  },
+  "In the folder \"{folder}\"": {
+    "where": [
+      "src/renderer/app.js:1232"
+    ],
+    "context": [
+      ": (belt.active ? t('In the flow\\'s folder, in \"{folder}\"', { folder: finished.name }) : t('In the folder \"{folder}\"', { folder: finished.name }))),"
+    ]
+  },
+  "Installable web app": {
+    "where": [
+      "src/renderer/app.js:569"
+    ],
+    "context": [
+      "pwa: () => t('Installable web app'),"
+    ]
+  },
+  "is a name Windows keeps for a device": {
+    "where": [
+      "src/plan.js:150"
+    ],
+    "context": [
+      "if (WINDOWS_RESERVED.includes(stem)) return { ok: false, reason: planWords.t('is a name Windows keeps for a device') };"
+    ]
+  },
+  "is empty": {
+    "where": [
+      "src/plan.js:140"
+    ],
+    "context": [
+      "if (typeof name !== 'string' || !name) return { ok: false, reason: planWords.t('is empty') };"
+    ]
+  },
+  "is the name of another target or of a file this tool writes": {
+    "where": [
+      "src/plan.js:394"
+    ],
+    "context": [
+      "else if (seenFiles.has(t.file.toLowerCase())) bad('file', planWords.t('is the name of another target or of a file this tool writes'));"
+    ]
+  },
+  "is too long": {
+    "where": [
+      "src/plan.js:141"
+    ],
+    "context": [
+      "if (name.length > 120) return { ok: false, reason: planWords.t('is too long') };"
+    ]
+  },
+  "is used by another target": {
+    "where": [
+      "src/plan.js:384"
+    ],
+    "context": [
+      "else if (seenIds.has(t.id)) bad('id', planWords.t('is used by another target'));"
+    ]
+  },
+  "it contains a script": {
+    "where": [
+      "src/plan.js:209"
+    ],
+    "context": [
+      "if (/<\\s*(?:[^\\s<>/:]+:)?script/i.test(text)) return bad(planWords.t('it contains a script'));"
+    ]
+  },
+  "it could not be opened": {
+    "where": [
+      "src/engine.cjs:46"
+    ],
+    "context": [
+      "return code ? say().t('it could not be opened ({code})', { code }) : say().t('it could not be opened');"
+    ]
+  },
+  "it could not be opened ({code})": {
+    "where": [
+      "src/engine.cjs:46"
+    ],
+    "context": [
+      "return code ? say().t('it could not be opened ({code})', { code }) : say().t('it could not be opened');"
+    ]
+  },
+  "it could not be written": {
+    "where": [
+      "src/engine.cjs:60"
+    ],
+    "context": [
+      "return code ? say().t('it could not be written ({code})', { code }) : say().t('it could not be written');"
+    ]
+  },
+  "it could not be written ({code})": {
+    "where": [
+      "src/engine.cjs:60"
+    ],
+    "context": [
+      "return code ? say().t('it could not be written ({code})', { code }) : say().t('it could not be written');"
+    ]
+  },
+  "it defines an entity": {
+    "where": [
+      "src/plan.js:213"
+    ],
+    "context": [
+      "if (/<!ENTITY/i.test(text)) return bad(planWords.t('it defines an entity'));"
+    ]
+  },
+  "it embeds something other than shapes": {
+    "where": [
+      "src/plan.js:210"
+    ],
+    "context": [
+      "if (/<\\s*(?:[^\\s<>/:]+:)?(foreignObject|iframe|embed|object|link|audio|video|canvas)[\\s>/]/i.test(text)) return bad(planWords.t('it embeds something other than shapes'));"
+    ]
+  },
+  "it has a javascript: address": {
+    "where": [
+      "src/plan.js:212"
+    ],
+    "context": [
+      "if (/javascript:/i.test(text)) return bad(planWords.t('it has a javascript: address'));"
+    ]
+  },
+  "it has an event handler": {
+    "where": [
+      "src/plan.js:211"
+    ],
+    "context": [
+      "if (/[\\s:]on[a-z]+\\s*=/i.test(text)) return bad(planWords.t('it has an event handler'));"
+    ]
+  },
+  "it is a folder": {
+    "where": [
+      "src/engine.cjs:42"
+    ],
+    "context": [
+      "if (code === 'EISDIR') return say().t('it is a folder');"
+    ]
+  },
+  "it is not an SVG": {
+    "where": [
+      "src/plan.js:206"
+    ],
+    "context": [
+      "if (typeof text !== 'string' || !/<svg[\\s>]/i.test(text)) return { ok: false, reason: planWords.t('it is not an SVG') };"
+    ]
+  },
+  "it is not there": {
+    "where": [
+      "src/engine.cjs:40"
+    ],
+    "context": [
+      "if (code === 'ENOENT') return say().t('it is not there');"
+    ]
+  },
+  "it loads a style sheet": {
+    "where": [
+      "src/plan.js:214"
+    ],
+    "context": [
+      "if (/<\\?xml-stylesheet/i.test(text) || /@import/i.test(text)) return bad(planWords.t('it loads a style sheet'));"
+    ]
+  },
+  "it points at something outside the file": {
+    "where": [
+      "src/plan.js:217",
+      "src/plan.js:221"
+    ],
+    "context": [
+      "if (!(value.startsWith('#') || /^data:image\\/(png|jpe?g|gif|webp);/i.test(value))) return bad(planWords.t('it points at something outside the file'));",
+      "if (!(value.startsWith('#') || /^data:image\\/(png|jpe?g|gif|webp);/i.test(value))) return bad(planWords.t('it points at something outside the file'));"
+    ]
+  },
+  "Load": {
+    "where": [
+      "src/main.cjs:543"
+    ],
+    "context": [
+      "buttonLabel: words.t('Load'),"
+    ]
+  },
+  "Load a preset": {
+    "where": [
+      "src/renderer/index.html:86"
+    ],
+    "context": [
+      "<button type=\"button\" class=\"btn btn-ghost\" id=\"preset-load\" data-t>Load a preset</button>"
+    ]
+  },
+  "Loaded from {name}.": {
+    "where": [
+      "src/renderer/app.js:503"
+    ],
+    "context": [
+      "el('preset-name').textContent = presetName ? t('Loaded from {name}.', { name: presetName }) : t('The built-in targets.');"
+    ]
+  },
+  "Logo's edge": {
+    "where": [
+      "src/renderer/index.html:98"
+    ],
+    "context": [
+      "<button type=\"button\" class=\"btn btn-ghost t-edge\" id=\"use-edge\" aria-pressed=\"true\" title=\"The colour the logo has at its own edge, when it is a tile, so a rounded logo gets no white corners. Icons that are drawn transp"
+    ]
+  },
+  "Logos": {
+    "where": [
+      "src/main.cjs:402"
+    ],
+    "context": [
+      "filters: [{ name: words.t('Logos'), extensions: ['svg', 'png'] }],"
+    ]
+  },
+  "Logos in this folder": {
+    "where": [
+      "src/renderer/app.js:308"
+    ],
+    "context": [
+      "list.setAttribute('aria-label', t('Logos in this folder'));"
+    ]
+  },
+  "Made {n} icon in {folder}|Made {n} icons in {folder}": {
+    "where": [
+      "src/renderer/app.js:1228"
+    ],
+    "context": [
+      ": tn(images, 'Made {n} icon in {folder}', 'Made {n} icons in {folder}', { folder: finished.name }),"
+    ]
+  },
+  "Made icons from {n} logo|Made icons from {n} logos": {
+    "where": [
+      "src/renderer/app.js:1227"
+    ],
+    "context": [
+      "? tn(groups.length, 'Made icons from {n} logo', 'Made icons from {n} logos')"
+    ]
+  },
+  "maskable": {
+    "where": [
+      "src/renderer/app.js:593"
+    ],
+    "context": [
+      "if (target.purpose === 'maskable') bits.push(t('maskable'));"
+    ]
+  },
+  "My logo is already a finished icon": {
+    "where": [
+      "src/renderer/index.html:112"
+    ],
+    "context": [
+      "<label class=\"k-check\"><input type=\"checkbox\" id=\"as-is\"> <span data-t title=\"No space is put round it, and no shape or background is added, on any icon. The Apple touch and maskable icons keep a solid background (the lo"
+    ]
+  },
+  "names a folder; it has to be a plain file name": {
+    "where": [
+      "src/plan.js:144"
+    ],
+    "context": [
+      "if (/[\\\\/]/.test(name)) return { ok: false, reason: planWords.t('names a folder; it has to be a plain file name') };"
+    ]
+  },
+  "Never mind": {
+    "where": [
+      "src/renderer/index.html:175"
+    ],
+    "context": [
+      "<button type=\"button\" class=\"btn btn-ghost\" id=\"t-cancel\" data-t>Never mind</button>"
+    ]
+  },
+  "No edge colour in this logo, so {colour} is used; pick a colour.": {
+    "where": [
+      "src/renderer/app.js:488"
+    ],
+    "context": [
+      "note.textContent = none ? t('No edge colour in this logo, so {colour} is used; pick a colour.', { colour: preset.site.backgroundColor }) : '';"
+    ]
+  },
+  "no icon could be made: {reasons}": {
+    "where": [
+      "src/engine.cjs:502"
+    ],
+    "context": [
+      "if (!buffers.some((b) => b.out.kind === 'image')) throw fail('failed', say().t('no icon could be made: {reasons}', { reasons: failed.map((f) => say().t('{id}: {detail}', { id: f.id, detail: f.detail })).join('; ') }));"
+    ]
+  },
+  "No logo was chosen.": {
+    "where": [
+      "src/main.cjs:514",
+      "src/main.cjs:521"
+    ],
+    "context": [
+      "if (!files.length) return { mode: 'broken', message: words.t('No logo was chosen.') };",
+      "if (!logos.length) return { mode: 'broken', message: left.length ? words.t('{name} cannot be used: {reason}', { name: left[0].name, reason: left[0].message }) : words.t('No logo was chosen.') };"
+    ]
+  },
+  "No space is put round it, and no shape or background is added, on any icon. The Apple touch and maskable icons keep a solid background (the logo's edge, else the site background).": {
+    "where": [
+      "src/renderer/index.html:112"
+    ],
+    "context": [
+      "<label class=\"k-check\"><input type=\"checkbox\" id=\"as-is\"> <span data-t title=\"No space is put round it, and no shape or background is added, on any icon. The Apple touch and maskable icons keep a solid background (the lo"
+    ]
+  },
+  "No targets here.": {
+    "where": [
+      "src/renderer/app.js:630"
+    ],
+    "context": [
+      "none.textContent = t('No targets here.');"
+    ]
+  },
+  "None chosen yet": {
+    "where": [
+      "src/renderer/app.js:366"
+    ],
+    "context": [
+      "el('picker-count').textContent = n ? tn(n, '{n} logo chosen', '{n} logos chosen') : t('None chosen yet');"
+    ]
+  },
+  "None of the logos in this folder can be used.": {
+    "where": [
+      "src/renderer/app.js:287"
+    ],
+    "context": [
+      "? t('None of the logos in this folder can be used.')"
+    ]
+  },
+  "not named in --only": {
+    "where": [
+      "src/plan.js:525"
+    ],
+    "context": [
+      "if (only && !named) { skipped.push({ id: t.id, reason: 'not-asked', detail: planWords.t('not named in --only') }); continue; }"
+    ]
+  },
+  "nothing in the preset matched --only": {
+    "where": [
+      "src/plan.js:574"
+    ],
+    "context": [
+      "if (only && !images.length) warnings.push({ id: null, kind: 'nothing-asked', detail: planWords.t('nothing in the preset matched --only') });"
+    ]
+  },
+  "Nothing in this logo can be seen: every pixel is clear, so the icons would be empty.": {
+    "where": [
+      "src/main.cjs:437"
+    ],
+    "context": [
+      "if (look.blank) warnings.push({ id: null, kind: 'blank', detail: words.t('Nothing in this logo can be seen: every pixel is clear, so the icons would be empty.') });"
+    ]
+  },
+  "Nothing is ticked, so there is nothing to make.": {
+    "where": [
+      "src/renderer/app.js:1064"
+    ],
+    "context": [
+      "note.textContent = t('Nothing is ticked, so there is nothing to make.');"
+    ]
+  },
+  "Nothing is ticked.": {
+    "where": [
+      "src/renderer/app.js:969"
+    ],
+    "context": [
+      "none.textContent = t('Nothing is ticked.');"
+    ]
+  },
+  "On a dark page": {
+    "where": [
+      "src/renderer/app.js:1104"
+    ],
+    "context": [
+      "let resultMode = Kit.segmented(el('result-mode'), [['light', t('On a light page')], ['dark', t('On a dark page')]], { value: 'dark', onChange: () => renderPreview() });"
+    ]
+  },
+  "On a light page": {
+    "where": [
+      "src/renderer/app.js:1104"
+    ],
+    "context": [
+      "let resultMode = Kit.segmented(el('result-mode'), [['light', t('On a light page')], ['dark', t('On a dark page')]], { value: 'dark', onChange: () => renderPreview() });"
+    ]
+  },
+  "One of the targets is not right yet, so nothing can be made.": {
+    "where": [
+      "src/renderer/app.js:1058"
+    ],
+    "context": [
+      "note.textContent = t('One of the targets is not right yet, so nothing can be made.');"
+    ]
+  },
+  "Only the first {n} are shown.": {
+    "where": [
+      "src/renderer/app.js:289"
+    ],
+    "context": [
+      "if (found.more) say += ' ' + t('Only the first {n} are shown.', { n: found.logos.length });"
+    ]
+  },
+  "Open the preview sheet": {
+    "where": [
+      "src/renderer/app.js:1293",
+      "src/renderer/index.html:190"
+    ],
+    "context": [
+      "sheet.textContent = t('Open the preview sheet');",
+      "<button type=\"button\" class=\"btn btn-ghost\" id=\"open-sheet\" hidden data-t>Open the preview sheet</button>"
+    ]
+  },
+  "Padding, per cent": {
+    "where": [
+      "src/renderer/index.html:153"
+    ],
+    "context": [
+      "<label><span data-t>Padding, per cent</span> <input class=\"k-input k-number\" id=\"t-padding\" type=\"number\" min=\"0\" max=\"45\" value=\"0\"></label>"
+    ]
+  },
+  "Phone": {
+    "where": [
+      "src/renderer/app.js:549"
+    ],
+    "context": [
+      "['browser', t('Browser')], ['phone', t('Phone')], ['app', t('App icon')],"
+    ]
+  },
+  "Presets": {
+    "where": [
+      "src/renderer/index.html:83"
+    ],
+    "context": [
+      "<label data-t>Presets</label>"
+    ]
+  },
+  "rounded": {
+    "where": [
+      "src/renderer/app.js:590"
+    ],
+    "context": [
+      "if (look.shape === 'rounded') bits.push(t('rounded'));"
+    ]
+  },
+  "Rounded": {
+    "where": [
+      "src/renderer/app.js:687"
+    ],
+    "context": [
+      "const shapePicker = Kit.segmented(el('t-shape'), [['square', t('Square')], ['rounded', t('Rounded')], ['circle', t('Circle')]], { value: 'square', onChange: () => syncForm() });"
+    ]
+  },
+  "Rounded square": {
+    "where": [
+      "src/renderer/app.js:875"
+    ],
+    "context": [
+      "const CROPS = [['circle', t('Circle'), '50%'], ['squircle', t('Squircle'), '30%'], ['rounded', t('Rounded square'), '14%']];"
+    ]
+  },
+  "Save {file} on its own": {
+    "where": [
+      "src/renderer/app.js:920",
+      "src/renderer/app.js:921"
+    ],
+    "context": [
+      "save.title = t('Save {file} on its own', { file: o.file });",
+      "save.setAttribute('aria-label', t('Save {file} on its own', { file: o.file }));"
+    ]
+  },
+  "Save the change": {
+    "where": [
+      "src/renderer/app.js:726"
+    ],
+    "context": [
+      "el('t-add').textContent = t('Save the change');"
+    ]
+  },
+  "Save the icons": {
+    "where": [
+      "src/renderer/index.html:182"
+    ],
+    "context": [
+      "<button type=\"button\" class=\"btn btn-primary btn-wide k-action\" id=\"go\" data-k-spent data-t>Save the icons</button>"
+    ]
+  },
+  "Save these targets": {
+    "where": [
+      "src/renderer/index.html:87"
+    ],
+    "context": [
+      "<button type=\"button\" class=\"btn btn-ghost\" id=\"preset-save\" data-t>Save these targets</button>"
+    ]
+  },
+  "Save these targets as a preset": {
+    "where": [
+      "src/main.cjs:563"
+    ],
+    "context": [
+      "title: words.t('Save these targets as a preset'),"
+    ]
+  },
+  "Save this icon": {
+    "where": [
+      "src/main.cjs:663"
+    ],
+    "context": [
+      "title: words.t('Save this icon'),"
+    ]
+  },
+  "Saved {name} in {folder}.": {
+    "where": [
+      "src/renderer/app.js:1113"
+    ],
+    "context": [
+      "if (got && got.ok) el('results-say').textContent = t('Saved {name} in {folder}.', { name: got.name, folder: got.folder });"
+    ]
+  },
+  "Saved as {name}.": {
+    "where": [
+      "src/renderer/app.js:839"
+    ],
+    "context": [
+      "el('preset-name').textContent = t('Saved as {name}.', { name: got.name });"
+    ]
+  },
+  "Select all": {
+    "where": [
+      "src/renderer/index.html:40"
+    ],
+    "context": [
+      "<button type=\"button\" class=\"btn btn-ghost\" id=\"picker-all\" data-t>Select all</button>"
+    ]
+  },
+  "Shape": {
+    "where": [
+      "src/renderer/index.html:156"
+    ],
+    "context": [
+      "<label data-t>Shape</label>"
+    ]
+  },
+  "Short name, for under an icon": {
+    "where": [
+      "src/renderer/index.html:123"
+    ],
+    "context": [
+      "<label for=\"site-short\" data-t>Short name, for under an icon</label>"
+    ]
+  },
+  "Show me the folders": {
+    "where": [
+      "src/renderer/app.js:1234"
+    ],
+    "context": [
+      "revealLabel: many ? t('Show me the folders') : t('Show me the folder'),"
+    ]
+  },
+  "Site": {
+    "where": [
+      "src/renderer/app.js:550"
+    ],
+    "context": [
+      "['yours', t('Yours')], ['look', t('Colours')], ['site', t('Site')],"
+    ]
+  },
+  "site has to be an object": {
+    "where": [
+      "src/plan.js:348"
+    ],
+    "context": [
+      "if (input.site !== undefined && siteIn !== input.site) add(null, 'site', planWords.t('site has to be an object'));"
+    ]
+  },
+  "Site or app name": {
+    "where": [
+      "src/renderer/index.html:119"
+    ],
+    "context": [
+      "<label for=\"site-name\" data-t>Site or app name</label>"
+    ]
+  },
+  "size has to be a whole number from {min} to {max}.": {
+    "where": [
+      "src/engine.cjs:656"
+    ],
+    "context": [
+      "if (!Number.isInteger(size) || size < plan.MIN_SIZE || size > plan.MAX_SIZE) throw fail('usage', say().t('size has to be a whole number from {min} to {max}.', { min: plan.MIN_SIZE, max: plan.MAX_SIZE }));"
+    ]
+  },
+  "Size in pixels": {
+    "where": [
+      "src/renderer/index.html:151"
+    ],
+    "context": [
+      "<label id=\"t-size-box\"><span data-t>Size in pixels</span> <input class=\"k-input k-number\" id=\"t-size\" type=\"number\" min=\"8\" max=\"2048\" value=\"96\"></label>"
+    ]
+  },
+  "Sizes inside, up to 256": {
+    "where": [
+      "src/renderer/index.html:152"
+    ],
+    "context": [
+      "<label id=\"t-sizes-box\" hidden><span data-t>Sizes inside, up to 256</span> <input class=\"k-input\" id=\"t-sizes\" type=\"text\" value=\"16, 32, 48\" autocomplete=\"off\"></label>"
+    ]
+  },
+  "solid": {
+    "where": [
+      "src/renderer/app.js:594"
+    ],
+    "context": [
+      "if (target.solid) bits.push(t('solid'));"
+    ]
+  },
+  "something is already there under that name": {
+    "where": [
+      "src/engine.cjs:58"
+    ],
+    "context": [
+      "if (code === 'EEXIST') return say().t('something is already there under that name');"
+    ]
+  },
+  "something that is not a folder is in the way": {
+    "where": [
+      "src/engine.cjs:43",
+      "src/engine.cjs:57"
+    ],
+    "context": [
+      "if (code === 'ENOTDIR') return say().t('something that is not a folder is in the way');",
+      "if (code === 'ENOTDIR') return say().t('something that is not a folder is in the way');"
+    ]
+  },
+  "Square": {
+    "where": [
+      "src/renderer/app.js:687"
+    ],
+    "context": [
+      "const shapePicker = Kit.segmented(el('t-shape'), [['square', t('Square')], ['rounded', t('Rounded')], ['circle', t('Circle')]], { value: 'square', onChange: () => syncForm() });"
+    ]
+  },
+  "square, no margin": {
+    "where": [
+      "src/renderer/app.js:587"
+    ],
+    "context": [
+      "if (look.finished) bits.push(t('square, no margin'));"
+    ]
+  },
+  "Squircle": {
+    "where": [
+      "src/renderer/app.js:875"
+    ],
+    "context": [
+      "const CROPS = [['circle', t('Circle'), '50%'], ['squircle', t('Squircle'), '30%'], ['rounded', t('Rounded square'), '14%']];"
+    ]
+  },
+  "starts with a dot": {
+    "where": [
+      "src/plan.js:146"
+    ],
+    "context": [
+      "if (name === '.' || name === '..' || name.startsWith('.')) return { ok: false, reason: planWords.t('starts with a dot') };"
+    ]
+  },
+  "starts with a drive letter": {
+    "where": [
+      "src/plan.js:145"
+    ],
+    "context": [
+      "if (/^[a-zA-Z]:/.test(name)) return { ok: false, reason: planWords.t('starts with a drive letter') };"
+    ]
+  },
+  "SVG": {
+    "where": [
+      "src/main.cjs:417"
+    ],
+    "context": [
+      "filters: [{ name: words.t('SVG'), extensions: ['svg'] }],"
+    ]
+  },
+  "switched off in the preset": {
+    "where": [
+      "src/plan.js:526"
+    ],
+    "context": [
+      "if (!t.enabled && !named) { skipped.push({ id: t.id, reason: 'disabled', detail: planWords.t('switched off in the preset') }); continue; }"
+    ]
+  },
+  "Take {file} off the list": {
+    "where": [
+      "src/renderer/app.js:672"
+    ],
+    "context": [
+      "del.setAttribute('aria-label', t('Take {file} off the list', { file: target.file }));"
+    ]
+  },
+  "Take this target out of the list": {
+    "where": [
+      "src/renderer/app.js:671"
+    ],
+    "context": [
+      "del.title = t('Take this target out of the list');"
+    ]
+  },
+  "targets has to be a list": {
+    "where": [
+      "src/plan.js:366"
+    ],
+    "context": [
+      "add(null, 'targets', planWords.t('targets has to be a list'));"
+    ]
+  },
+  "That is a folder. Drop one logo, an SVG or a PNG.": {
+    "where": [
+      "src/main.cjs:491",
+      "src/main.cjs:505"
+    ],
+    "context": [
+      "return { mode: 'broken', message: words.t('That is a folder. Drop one logo, an SVG or a PNG.') };",
+      "if (!switches.START_TAKES_FOLDER) return { mode: 'broken', message: words.t('That is a folder. Drop one logo, an SVG or a PNG.') };"
+    ]
+  },
+  "that place is read only": {
+    "where": [
+      "src/engine.cjs:53"
+    ],
+    "context": [
+      "if (code === 'EROFS') return say().t('that place is read only');"
+    ]
+  },
+  "That target is not in the list.": {
+    "where": [
+      "src/main.cjs:661"
+    ],
+    "context": [
+      "if (!target) throw new Error(words.t('That target is not in the list.'));"
+    ]
+  },
+  "The {field} {message}.": {
+    "where": [
+      "src/renderer/app.js:791"
+    ],
+    "context": [
+      "el('t-error').textContent = (p.field ? t('The {field} {message}.', { field: p.field, message: p.message }) : t('This target {message}.', { message: p.message })).replace(/\\.\\.$/, '.');"
+    ]
+  },
+  "The Android icon as a phone may crop it": {
+    "where": [
+      "src/renderer/app.js:933"
+    ],
+    "context": [
+      "say.textContent = t('The Android icon as a phone may crop it');"
+    ]
+  },
+  "The background colour": {
+    "where": [
+      "src/renderer/index.html:167"
+    ],
+    "context": [
+      "<option value=\"auto\" data-t>The background colour</option>"
+    ]
+  },
+  "The built-in targets.": {
+    "where": [
+      "src/renderer/app.js:503"
+    ],
+    "context": [
+      "el('preset-name').textContent = presetName ? t('Loaded from {name}.', { name: presetName }) : t('The built-in targets.');"
+    ]
+  },
+  "The colour the logo has at its own edge, when it is a tile, so a rounded logo gets no white corners. Icons that are drawn transparent stay transparent.": {
+    "where": [
+      "src/renderer/index.html:98"
+    ],
+    "context": [
+      "<button type=\"button\" class=\"btn btn-ghost t-edge\" id=\"use-edge\" aria-pressed=\"true\" title=\"The colour the logo has at its own edge, when it is a tile, so a rounded logo gets no white corners. Icons that are drawn transp"
+    ]
+  },
+  "the disk could not be read": {
+    "where": [
+      "src/engine.cjs:45"
+    ],
+    "context": [
+      "if (code === 'EIO') return say().t('the disk could not be read');"
+    ]
+  },
+  "the disk is full": {
+    "where": [
+      "src/engine.cjs:52"
+    ],
+    "context": [
+      "if (code === 'ENOSPC' || code === 'EDQUOT') return say().t('the disk is full');"
+    ]
+  },
+  "The finished files, as they are on disk.": {
+    "where": [
+      "src/renderer/app.js:1302"
+    ],
+    "context": [
+      "el('results-say').textContent = t('The finished files, as they are on disk.');"
+    ]
+  },
+  "The folder {name} could not be made: {reason}.": {
+    "where": [
+      "src/engine.cjs:72"
+    ],
+    "context": [
+      "? say().t('The folder {name} could not be made: {reason}.', { name, reason: whyUnwritable(err) })"
+    ]
+  },
+  "the folder is gone": {
+    "where": [
+      "src/engine.cjs:56"
+    ],
+    "context": [
+      "if (code === 'ENOENT') return say().t('the folder is gone');"
+    ]
+  },
+  "the logo is {width} by {height}, not square, so it is centred inside each icon with its shape kept.": {
+    "where": [
+      "src/plan.js:518"
+    ],
+    "context": [
+      "warnings.push({ id: null, kind: 'not-square', detail: planWords.t('the logo is {width} by {height}, not square, so it is centred inside each icon with its shape kept.', { width: logo.width, height: logo.height }) });"
+    ]
+  },
+  "the logo is {width} by {height}, small for a PNG; bigger icons will be scaled up and soft. An SVG, or a PNG of 1024 or more, gives sharper icons.": {
+    "where": [
+      "src/plan.js:515"
+    ],
+    "context": [
+      "warnings.push({ id: null, kind: 'small-source', detail: planWords.t('the logo is {width} by {height}, small for a PNG; bigger icons will be scaled up and soft. An SVG, or a PNG of 1024 or more, gives sharper icons.', { w"
+    ]
+  },
+  "the name is too long for this disk": {
+    "where": [
+      "src/engine.cjs:44",
+      "src/engine.cjs:54"
+    ],
+    "context": [
+      "if (code === 'ENAMETOOLONG') return say().t('the name is too long for this disk');",
+      "if (code === 'ENAMETOOLONG') return say().t('the name is too long for this disk');"
+    ]
+  },
+  "The next logo": {
+    "where": [
+      "src/renderer/index.html:198"
+    ],
+    "context": [
+      "<button type=\"button\" class=\"btn btn-ghost btn-tight\" id=\"step-next\" data-t-aria-label=\"The next logo\" data-t-title=\"The next logo\"></button>"
+    ]
+  },
+  "the preset is not usable: {reason}.": {
+    "where": [
+      "src/engine.cjs:372"
+    ],
+    "context": [
+      "if (!checked.ok) throw fail('bad-preset', say().t('the preset is not usable: {reason}.', { reason: checked.problems[0].message }), { problems: checked.problems });"
+    ]
+  },
+  "The previous logo": {
+    "where": [
+      "src/renderer/index.html:196"
+    ],
+    "context": [
+      "<button type=\"button\" class=\"btn btn-ghost btn-tight\" id=\"step-prev\" data-t-aria-label=\"The previous logo\" data-t-title=\"The previous logo\"></button>"
+    ]
+  },
+  "the SVG would not draw": {
+    "where": [
+      "src/engine.cjs:233"
+    ],
+    "context": [
+      "if (!logo) throw new Error(drawError || say().t('the SVG would not draw'));"
+    ]
+  },
+  "The targets are not right: {reasons}": {
+    "where": [
+      "src/main.cjs:314"
+    ],
+    "context": [
+      "if (!checked.ok) throw new Error(words.t('The targets are not right: {reasons}', { reasons: checked.problems.map(engine.problemLine).join('; ') }));"
+    ]
+  },
+  "Theme colour, for the browser bar": {
+    "where": [
+      "src/renderer/index.html:128"
+    ],
+    "context": [
+      "<label data-t>Theme colour, for the browser bar</label>"
+    ]
+  },
+  "There is no logo in that folder. Drop a folder with SVGs or PNGs in it, or one logo.": {
+    "where": [
+      "src/main.cjs:482"
+    ],
+    "context": [
+      "if (!listing.logos.length) return { mode: 'broken', message: words.t('There is no logo in that folder. Drop a folder with SVGs or PNGs in it, or one logo.') };"
+    ]
+  },
+  "There is no logo to make icons from.": {
+    "where": [
+      "src/engine.cjs:619"
+    ],
+    "context": [
+      "if (!list.length) throw fail('usage', say().t('There is no logo to make icons from.'));"
+    ]
+  },
+  "there is nothing to make: every target is switched off or left out by --only.": {
+    "where": [
+      "src/engine.cjs:402"
+    ],
+    "context": [
+      "if (!images.length) throw fail('no-targets', say().t('there is nothing to make: every target is switched off or left out by --only.'));"
+    ]
+  },
+  "These are the exact files, drawn as they will be saved.": {
+    "where": [
+      "src/renderer/app.js:1022"
+    ],
+    "context": [
+      "say.textContent = t('These are the exact files, drawn as they will be saved.');"
+    ]
+  },
+  "These targets cannot be saved yet: one of them is not right.": {
+    "where": [
+      "src/renderer/app.js:836"
+    ],
+    "context": [
+      "if (!got.ok) { bad.textContent = t('These targets cannot be saved yet: one of them is not right.'); bad.hidden = false; return; }"
+    ]
+  },
+  "this is not a Just Icons preset (schema is \"{schema}\")": {
+    "where": [
+      "src/plan.js:342"
+    ],
+    "context": [
+      "add(null, 'schema', planWords.t('this is not a Just Icons preset (schema is \"{schema}\")', { schema: input.schema }));"
+    ]
+  },
+  "this is not a PNG": {
+    "where": [
+      "src/png.cjs:42"
+    ],
+    "context": [
+      "if (!isPng(buf)) throw new Error(say().t('this is not a PNG'));"
+    ]
+  },
+  "this is not an ICO": {
+    "where": [
+      "src/png.cjs:250"
+    ],
+    "context": [
+      "if (buf.length < 6 || buf.readUInt16LE(0) !== 0 || buf.readUInt16LE(2) !== 1) throw new Error(say().t('this is not an ICO'));"
+    ]
+  },
+  "this PNG has no palette": {
+    "where": [
+      "src/png.cjs:112"
+    ],
+    "context": [
+      "if (colorType === 3 && !palette) throw new Error(say().t('this PNG has no palette'));"
+    ]
+  },
+  "this PNG has no picture data": {
+    "where": [
+      "src/png.cjs:109"
+    ],
+    "context": [
+      "if (!idat.length) throw new Error(say().t('this PNG has no picture data'));"
+    ]
+  },
+  "this PNG is cut short": {
+    "where": [
+      "src/png.cjs:43",
+      "src/png.cjs:102",
+      "src/png.cjs:154",
+      "src/png.cjs:165"
+    ],
+    "context": [
+      "if (buf.length < 33 || buf.toString('latin1', 12, 16) !== 'IHDR') throw new Error(say().t('this PNG is cut short'));",
+      "if (body.length < len) throw new Error(say().t('this PNG is cut short'));",
+      "if (raw.length < (rowBytes + 1) * height) throw new Error(say().t('this PNG is cut short'));"
+    ]
+  },
+  "this PNG is damaged (an unknown row filter)": {
+    "where": [
+      "src/png.cjs:80"
+    ],
+    "context": [
+      "default: throw new Error(say().t('this PNG is damaged (an unknown row filter)'));"
+    ]
+  },
+  "this PNG is damaged (its picture data does not unpack)": {
+    "where": [
+      "src/png.cjs:111"
+    ],
+    "context": [
+      "try { raw = zlib.inflateSync(Buffer.concat(idat)); } catch (e) { throw new Error(say().t('this PNG is damaged (its picture data does not unpack)')); }"
+    ]
+  },
+  "this PNG is too big to read": {
+    "where": [
+      "src/png.cjs:92"
+    ],
+    "context": [
+      "if (!width || !height || width * height > MAX_PIXELS) throw new Error(say().t('this PNG is too big to read'));"
+    ]
+  },
+  "this PNG points past the end of its palette": {
+    "where": [
+      "src/png.cjs:145"
+    ],
+    "context": [
+      "if (i * 3 + 2 >= palette.length) throw new Error(say().t('this PNG points past the end of its palette'));"
+    ]
+  },
+  "this PNG uses a colour format that is not valid": {
+    "where": [
+      "src/png.cjs:93"
+    ],
+    "context": [
+      "if (!(colorType in CHANNELS) || ![1, 2, 4, 8, 16].includes(depth)) throw new Error(say().t('this PNG uses a colour format that is not valid'));"
+    ]
+  },
+  "this preset is from a newer Just Icons than this one": {
+    "where": [
+      "src/plan.js:344"
+    ],
+    "context": [
+      "add(null, 'schema', planWords.t('this preset is from a newer Just Icons than this one'));"
+    ]
+  },
+  "This target {message}.": {
+    "where": [
+      "src/renderer/app.js:791"
+    ],
+    "context": [
+      "el('t-error').textContent = (p.field ? t('The {field} {message}.', { field: p.field, message: p.message }) : t('This target {message}.', { message: p.message })).replace(/\\.\\.$/, '.');"
+    ]
+  },
+  "too many files are open": {
+    "where": [
+      "src/engine.cjs:59"
+    ],
+    "context": [
+      "if (code === 'EMFILE' || code === 'ENFILE') return say().t('too many files are open');"
+    ]
+  },
+  "Transparent": {
+    "where": [
+      "src/renderer/index.html:166"
+    ],
+    "context": [
+      "<option value=\"transparent\" data-t>Transparent</option>"
+    ]
+  },
+  "Turn one logo into every icon a site or app needs.": {
+    "where": [
+      "src/renderer/app.js:74"
+    ],
+    "context": [
+      "line: t('Turn one logo into every icon a site or app needs.'),"
+    ]
+  },
+  "Use these": {
+    "where": [
+      "src/renderer/app.js:369"
+    ],
+    "context": [
+      "go.textContent = n ? tn(n, 'Use this logo', 'Use these {n} logos') : t('Use these');"
+    ]
+  },
+  "Use this folder": {
+    "where": [
+      "src/main.cjs:529"
+    ],
+    "context": [
+      "buttonLabel: words.t('Use this folder'),"
+    ]
+  },
+  "Use this logo": {
+    "where": [
+      "src/main.cjs:399"
+    ],
+    "context": [
+      "buttonLabel: words.t('Use this logo'),"
+    ]
+  },
+  "Use this logo|Use these {n} logos": {
+    "where": [
+      "src/renderer/app.js:369"
+    ],
+    "context": [
+      "go.textContent = n ? tn(n, 'Use this logo', 'Use these {n} logos') : t('Use these');"
+    ]
+  },
+  "Use this mark": {
+    "where": [
+      "src/main.cjs:414"
+    ],
+    "context": [
+      "buttonLabel: words.t('Use this mark'),"
+    ]
+  },
+  "What was made": {
+    "where": [
+      "src/renderer/app.js:1256"
+    ],
+    "context": [
+      "el('results-title').textContent = t('What was made');"
+    ]
+  },
+  "What will be made": {
+    "where": [
+      "src/renderer/app.js:1015",
+      "src/renderer/index.html:188"
+    ],
+    "context": [
+      "title.textContent = t('What will be made');",
+      "<h3 id=\"results-title\" data-t>What will be made</h3>"
+    ]
+  },
+  "Which folder of logos": {
+    "where": [
+      "src/main.cjs:528"
+    ],
+    "context": [
+      "title: words.t('Which folder of logos'),"
+    ]
+  },
+  "Which logo (an SVG, or a big PNG)": {
+    "where": [
+      "src/main.cjs:398"
+    ],
+    "context": [
+      "title: words.t('Which logo (an SVG, or a big PNG)'),"
+    ]
+  },
+  "Which preset": {
+    "where": [
+      "src/main.cjs:542"
+    ],
+    "context": [
+      "title: words.t('Which preset'),"
+    ]
+  },
+  "you do not have permission to read it": {
+    "where": [
+      "src/engine.cjs:39"
+    ],
+    "context": [
+      "if (code === 'EACCES' || code === 'EPERM') return say().t('you do not have permission to read it');"
+    ]
+  },
+  "you do not have permission to write there": {
+    "where": [
+      "src/engine.cjs:51"
+    ],
+    "context": [
+      "if (code === 'EACCES' || code === 'EPERM') return say().t('you do not have permission to write there');"
+    ]
+  },
+  "Yours": {
+    "where": [
+      "src/renderer/app.js:550",
+      "src/renderer/app.js:571"
+    ],
+    "context": [
+      "['yours', t('Yours')], ['look', t('Colours')], ['site', t('Site')],",
+      "custom: () => t('Yours'),"
+    ]
+  }
+}
