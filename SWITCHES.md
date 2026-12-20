@@ -22,7 +22,7 @@ main requires it, so both sides read one answer.
 
 ## 2. The start screen: "drop your logo", or a folder too?
 
-- **A. One logo.** "Drop your logo here". A dropped folder is refused in words.
+- **A. One logo.** The line under the drop zone says one logo and where the icons go, the drag veil says "Drop a logo, an SVG or a PNG", and there is no folder button. A dropped folder is refused in words. (The big drop line itself is written once, with "a folder of logos" in it, because the kit's folders check reads it as written; it is not switched.)
 - **B. A logo, or a folder of logos (default, on since the owner asked for a picker).** The line says
   so, and "Choose a folder of logos" sits beside "Choose a logo". A dropped or chosen folder
   shows a picker: every SVG and PNG at its top level as a picture tile (name, kind, size), an

@@ -136,7 +136,6 @@
   "Drawing the icons for {name} ({n} of {total})": "Gerando os ícones de {name} ({n} de {total})",
   "Drop a logo, an SVG or a PNG": "Solte um logo, SVG ou PNG",
   "Drop a logo, an SVG or a PNG, or a folder of logos": "Solte um logo (SVG ou PNG) ou uma pasta de logos",
-  "Drop your logo here": "Solte seu logo aqui",
   "Drop your logo, or a folder of logos, here": "Solte aqui seu logo, ou uma pasta de logos",
   "Each in its own folder beside its logo": "Cada um em sua própria pasta, ao lado do logo",
   "Electron could not be started to draw the SVG, so no icons were made. Reinstall Electron, or point JUSTICONS_ELECTRON at it; a PNG logo works without it.": "Não foi possível iniciar o Electron para gerar o SVG, então nenhum ícone foi criado. Reinstale o Electron ou aponte JUSTICONS_ELECTRON para ele; um logo em PNG funciona sem ele.",
