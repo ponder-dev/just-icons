@@ -512,12 +512,15 @@ function registerHandlers({ argv = process.argv } = {}) {
     requireAllowed(list);
     const files = list.filter((p) => { try { return fs.statSync(p).isFile(); } catch (err) { return false; } });
     if (!files.length) return { mode: 'broken', message: words.t('No logo was chosen.') };
-    const names = engine.outFolders(files, { outputFor: beltTurn && beltTurn.active ? (n) => beltTurn.outputFor(n) : null }).map((f) => path.basename(f));
     const logos = [];
     const left = [];
     for (let i = 0; i < files.length; i++) {
-      try { logos.push(await seeLogo(files[i], names[i])); } catch (err) { left.push({ name: path.basename(files[i]), message: err.message }); }
+      try { logos.push(await seeLogo(files[i], '')); } catch (err) { left.push({ name: path.basename(files[i]), message: err.message }); }
     }
+    // The folder names are worked out over the logos that are kept, the same set the make is given, so the
+    // name shown is the name used.
+    const names = engine.outFolders(logos.map((l) => l.path), { outputFor: beltTurn && beltTurn.active ? (n) => beltTurn.outputFor(n) : null }).map((f) => path.basename(f));
+    logos.forEach((l, i) => { l.folder = names[i]; });
     if (!logos.length) return { mode: 'broken', message: left.length ? words.t('{name} cannot be used: {reason}', { name: left[0].name, reason: left[0].message }) : words.t('No logo was chosen.') };
     return { mode: 'logos', logos, left, preset: plan.builtinPreset() };
   });
@@ -627,7 +630,7 @@ function registerHandlers({ argv = process.argv } = {}) {
       // Stopped by the person: not an error, and the window puts the settings
       // back. The engine has already removed what it wrote.
       if ((running && running.cancelled) || err.code === 'cancelled') return { cancelled: true };
-      throw engine.writeFailure(err, path.basename(folders[0]), { folder: true });
+      throw engine.writeFailure(err, path.basename(err.failedFolder || folders[0]), { folder: true });
     } finally {
       running = null;
     }

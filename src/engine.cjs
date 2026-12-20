@@ -633,8 +633,10 @@ async function generateMany(files, opts = {}) {
   for (const file of list) parseLogo(file, readLogoFile(file));
   const folders = given ? given.map((f) => path.resolve(f)) : outFolders(list, { outputFor });
   const made = [];
+  let at = 0;
   try {
     for (let i = 0; i < list.length; i++) {
+      at = i;
       checkCancel(ctl);
       const name = path.basename(list[i]);
       const existed = fs.existsSync(folders[i]);
@@ -645,6 +647,8 @@ async function generateMany(files, opts = {}) {
       made.push({ ...result, name, madeFolder: !existed });
     }
   } catch (err) {
+    // Say which logo's folder it was, for the caller to name in its message.
+    if (err && typeof err === 'object' && err.failedFolder === undefined) err.failedFolder = folders[at];
     for (const m of made.reverse()) {
       if (m.dryRun) continue;
       if (m.madeFolder) fs.rmSync(m.folder, { recursive: true, force: true });

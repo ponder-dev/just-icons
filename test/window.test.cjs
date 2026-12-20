@@ -1005,6 +1005,18 @@ async function checkPicker(win) {
     await js(`document.getElementById('picker-back').click()`);
     if (!(await visible('#start .k-zone'))) problems.push('picker: Back from a fresh picker should return to the start screen');
 
+    // Folder names are worked out over the logos that are kept: a picked file that cannot be used does not
+    // take a name, so the name shown is the name the make will use.
+    try {
+      const mixed = folder('kept-names', { 'a.png': 'not really a png', 'a.svg': PICKER_SVGS['leaf.svg'] });
+      await drop([mixed]);
+      await until(`!document.getElementById('picker').hidden`);
+      const many = await js(`window.justicons.lookAtMany(${JSON.stringify([path.join(mixed, 'a.png'), path.join(mixed, 'a.svg')])})`);
+      if (!many || many.mode !== 'logos' || many.logos.length !== 1 || many.left.length !== 1 || many.logos[0].folder !== 'a (icons)') problems.push('picker: the folder name shown should be worked out over the kept logos only: ' + JSON.stringify(many && { logos: (many.logos || []).map((l) => l.folder), left: many.left }));
+      await js(`document.getElementById('picker-back').click()`);
+      await until(`document.getElementById('picker').hidden`);
+    } catch (e) { problems.push('picker: the kept-names check: ' + e); }
+
     // A folder of three logos is dropped: the picker, three tiles with names and sizes, none chosen.
     const three = three0;
     await drop([three]);

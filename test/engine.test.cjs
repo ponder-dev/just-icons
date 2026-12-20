@@ -752,3 +752,15 @@ test('a rasteriser that cannot run fails the logo cleanly and writes nothing', a
   await assert.rejects(engine.generate(svg, out, { rasteriser: broken }), (e) => e.code === 'no-renderer' && !/EACCES/.test(e.message) && /Electron/.test(e.message));
   assert.equal(fs.existsSync(out), false);
 });
+
+test('a failure part way through several logos says which logo\'s folder failed', async () => {
+  const d = logoFolder('failwhich', { 'a.png': discPng(64), 'b.png': discPng(64) });
+  const blocker = path.join(d, 'blocker');
+  fs.writeFileSync(blocker, 'a file where a folder should go');
+  const folders = [path.join(d, 'a (icons)'), path.join(blocker, 'b (icons)')];
+  await assert.rejects(
+    engine.generateMany([path.join(d, 'a.png'), path.join(d, 'b.png')], { folders, only: ['icon-32'] }),
+    (e) => e.failedFolder === folders[1],
+  );
+  assert.equal(fs.existsSync(folders[0]), false, 'the first logo is taken back');
+});
