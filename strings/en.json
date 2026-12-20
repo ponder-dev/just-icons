@@ -1,7 +1,7 @@
 {
   "--only names {names}, which is not a target or a group in this preset. See --list-targets.": {
     "where": [
-      "src/engine.cjs:399"
+      "src/engine.cjs:400"
     ],
     "context": [
       "throw fail('usage', say().t('--only names {names}, which is not a target or a group in this preset. See --list-targets.', { names: planned.unknownOnly.join(', ') }));"
@@ -9,7 +9,7 @@
   },
   "--padding has to be a number from 0 to {max}.": {
     "where": [
-      "src/engine.cjs:391"
+      "src/engine.cjs:392"
     ],
     "context": [
       "throw fail('usage', say().t('--padding has to be a number from 0 to {max}.', { max: plan.MAX_ALL_PADDING }));"
@@ -17,7 +17,7 @@
   },
   "{field} {message}": {
     "where": [
-      "src/engine.cjs:146",
+      "src/engine.cjs:147",
       "src/renderer/app.js:811"
     ],
     "context": [
@@ -27,7 +27,7 @@
   },
   "{file} appeared while this ran. Nothing was written over it.": {
     "where": [
-      "src/engine.cjs:527"
+      "src/engine.cjs:524"
     ],
     "context": [
       "if (!existed && fs.existsSync(finalPath)) throw fail('exists', say().t('{file} appeared while this ran. Nothing was written over it.', { file: out.file }), { clashes: [out.file] });"
@@ -59,7 +59,7 @@
   },
   "{file} is the logo itself. Nothing here writes over the logo; give another folder with -o.": {
     "where": [
-      "src/engine.cjs:416"
+      "src/engine.cjs:417"
     ],
     "context": [
       "throw fail('exists', say().t('{file} is the logo itself. Nothing here writes over the logo; give another folder with -o.', { file: out.file }), { clashes: [out.file] });"
@@ -67,7 +67,7 @@
   },
   "{file} is the logo or the simpler mark this icon is drawn from, so nothing is saved over it. Choose another name.": {
     "where": [
-      "src/engine.cjs:332"
+      "src/engine.cjs:333"
     ],
     "context": [
       "throw fail('exists', say().t('{file} is the logo or the simpler mark this icon is drawn from, so nothing is saved over it. Choose another name.', { file: path.basename(chosen) }), { clashes: [path.basename(chosen)] });"
@@ -75,7 +75,7 @@
   },
   "{file} is the simpler mark itself. Nothing here writes over the simpler mark; give another folder with -o.": {
     "where": [
-      "src/engine.cjs:419"
+      "src/engine.cjs:420"
     ],
     "context": [
       "throw fail('exists', say().t('{file} is the simpler mark itself. Nothing here writes over the simpler mark; give another folder with -o.', { file: out.file }), { clashes: [out.file] });"
@@ -83,7 +83,7 @@
   },
   "{file}: part of the logo reaches {percent}% of the way from the centre, outside the 40% safe circle phones keep, so a circular crop may cut it. Padding of {need}% on this target would keep it inside.": {
     "where": [
-      "src/engine.cjs:491"
+      "src/engine.cjs:488"
     ],
     "context": [
       "} else warnings.push({ id: out.id, kind: 'safe-zone', detail: say().t('{file}: part of the logo reaches {percent}% of the way from the centre, outside the 40% safe circle phones keep, so a circular crop may cut it. Paddi"
@@ -91,7 +91,7 @@
   },
   "{file}: the logo is used as it is, and part of it reaches {percent}% of the way from the centre, so a phone that crops icons to a circle may cut it.": {
     "where": [
-      "src/engine.cjs:490"
+      "src/engine.cjs:487"
     ],
     "context": [
       "warnings.push({ id: out.id, kind: 'safe-zone', detail: say().t('{file}: the logo is used as it is, and part of it reaches {percent}% of the way from the centre, so a phone that crops icons to a circle may cut it.', { fil"
@@ -123,7 +123,7 @@
   },
   "{id}: {detail}": {
     "where": [
-      "src/engine.cjs:502"
+      "src/engine.cjs:499"
     ],
     "context": [
       "if (!buffers.some((b) => b.out.kind === 'image')) throw fail('failed', say().t('no icon could be made: {reasons}', { reasons: failed.map((f) => say().t('{id}: {detail}', { id: f.id, detail: f.detail })).join('; ') }));"
@@ -149,7 +149,7 @@
   },
   "{n} file already there: {names}. Nothing here writes over a file that exists; use another folder, or --replace to replace just that one.|{n} files already there: {names}. Nothing here writes over a file that exists; use another folder, or --replace to replace just these.": {
     "where": [
-      "src/engine.cjs:426"
+      "src/engine.cjs:427"
     ],
     "context": [
       ": say().tn(clashes.length, '{n} file already there: {names}. Nothing here writes over a file that exists; use another folder, or --replace to replace just that one.', '{n} files already there: {names}. Nothing here write"
@@ -189,7 +189,7 @@
   },
   "{n} files already there: {names}, and more. Nothing here writes over a file that exists; use another folder, or --replace to replace just these.": {
     "where": [
-      "src/engine.cjs:425"
+      "src/engine.cjs:426"
     ],
     "context": [
       "? say().t('{n} files already there: {names}, and more. Nothing here writes over a file that exists; use another folder, or --replace to replace just these.', { n: clashes.length, names: clashes.slice(0, 5).join(', ') })"
@@ -260,7 +260,7 @@
   },
   "{name} could not be saved: {reason}.": {
     "where": [
-      "src/engine.cjs:73"
+      "src/engine.cjs:74"
     ],
     "context": [
       ": say().t('{name} could not be saved: {reason}.', { name, reason: whyUnwritable(err) }));"
@@ -268,7 +268,7 @@
   },
   "{name} is {size}; the biggest logo this reads is {biggest}.": {
     "where": [
-      "src/engine.cjs:106"
+      "src/engine.cjs:107"
     ],
     "context": [
       "if (stat.size > plan.MAX_LOGO_BYTES) throw fail('too-big', say().t('{name} is {size}; the biggest logo this reads is {biggest}.', { name: path.basename(file), size: plan.humanSize(stat.size), biggest: plan.humanSize(plan"
@@ -276,7 +276,7 @@
   },
   "{name} is a folder. Give the logo file itself.": {
     "where": [
-      "src/engine.cjs:105"
+      "src/engine.cjs:106"
     ],
     "context": [
       "if (stat.isDirectory()) throw fail('not-a-logo', say().t('{name} is a folder. Give the logo file itself.', { name: path.basename(file) }));"
@@ -284,7 +284,7 @@
   },
   "{name} is a JPEG, which has no transparency. Give an SVG, or a PNG.": {
     "where": [
-      "src/engine.cjs:132"
+      "src/engine.cjs:133"
     ],
     "context": [
       "if (bytes[0] === 0xff && bytes[1] === 0xd8) throw fail('not-a-logo', say().t('{name} is a JPEG, which has no transparency. Give an SVG, or a PNG.', { name }));"
@@ -292,7 +292,7 @@
   },
   "{name} is a PNG with no size.": {
     "where": [
-      "src/engine.cjs:117"
+      "src/engine.cjs:118"
     ],
     "context": [
       "if (!header.width || !header.height) throw fail('not-a-logo', say().t('{name} is a PNG with no size.', { name }));"
@@ -300,7 +300,7 @@
   },
   "{name} is already there. Nothing here writes over a file.": {
     "where": [
-      "src/engine.cjs:167"
+      "src/engine.cjs:168"
     ],
     "context": [
       "if (fs.existsSync(file) && !replace) throw fail('exists', say().t('{name} is already there. Nothing here writes over a file.', { name: path.basename(file) }), { clashes: [path.basename(file)] });"
@@ -308,7 +308,7 @@
   },
   "{name} is an SVG with no size. Give its <svg> a viewBox, such as viewBox=\"0 0 64 64\".": {
     "where": [
-      "src/engine.cjs:126"
+      "src/engine.cjs:127"
     ],
     "context": [
       "if (!shape) throw fail('not-a-logo', say().t('{name} is an SVG with no size. Give its <svg> a viewBox, such as viewBox=\"0 0 64 64\".', { name }));"
@@ -316,7 +316,7 @@
   },
   "{name} is not a folder.": {
     "where": [
-      "src/engine.cjs:565"
+      "src/engine.cjs:562"
     ],
     "context": [
       "if (!fs.statSync(dirPath).isDirectory()) throw fail('not-a-folder', say().t('{name} is not a folder.', { name: path.basename(dirPath) }));"
@@ -324,7 +324,7 @@
   },
   "{name} is not a usable preset: {first}; and {n} more.": {
     "where": [
-      "src/engine.cjs:160"
+      "src/engine.cjs:161"
     ],
     "context": [
       "? say().t('{name} is not a usable preset: {first}; and {n} more.', { name: path.basename(file), first, n: more })"
@@ -332,7 +332,7 @@
   },
   "{name} is not a usable preset: {first}.": {
     "where": [
-      "src/engine.cjs:161"
+      "src/engine.cjs:162"
     ],
     "context": [
       ": say().t('{name} is not a usable preset: {first}.', { name: path.basename(file), first }), { problems: v.problems });"
@@ -340,7 +340,7 @@
   },
   "{name} is not an SVG or a PNG, which are the two this reads.": {
     "where": [
-      "src/engine.cjs:133"
+      "src/engine.cjs:134"
     ],
     "context": [
       "throw fail('not-a-logo', say().t('{name} is not an SVG or a PNG, which are the two this reads.', { name }));"
@@ -348,7 +348,7 @@
   },
   "{name} is not valid JSON: {reason}.": {
     "where": [
-      "src/engine.cjs:154"
+      "src/engine.cjs:155"
     ],
     "context": [
       "try { data = JSON.parse(text); } catch (err) { throw fail('bad-preset', say().t('{name} is not valid JSON: {reason}.', { name: path.basename(file), reason: err.message }), { problems: [] }); }"
@@ -364,7 +364,7 @@
   },
   "{name} was not read: {reason}. A logo has to be plain shapes and paint.": {
     "where": [
-      "src/engine.cjs:124"
+      "src/engine.cjs:125"
     ],
     "context": [
       "if (!safe.ok) throw fail('svg-unsafe', say().t('{name} was not read: {reason}. A logo has to be plain shapes and paint.', { name, reason: safe.reason }));"
@@ -372,8 +372,8 @@
   },
   "{name}: {reason}.": {
     "where": [
-      "src/engine.cjs:116",
-      "src/engine.cjs:360"
+      "src/engine.cjs:117",
+      "src/engine.cjs:361"
     ],
     "context": [
       "try { header = png.readHeader(bytes); } catch (err) { throw fail('not-a-logo', say().t('{name}: {reason}.', { name, reason: err.message })); }",
@@ -390,7 +390,7 @@
   },
   "{target}: {field} {message}": {
     "where": [
-      "src/engine.cjs:144",
+      "src/engine.cjs:145",
       "src/renderer/app.js:809"
     ],
     "context": [
@@ -400,12 +400,20 @@
   },
   "{target}: {message}": {
     "where": [
-      "src/engine.cjs:145",
+      "src/engine.cjs:146",
       "src/renderer/app.js:810"
     ],
     "context": [
       "if (p.target) return say().t('{target}: {message}', { target: p.target, message: p.message });",
       "if (p.target) return t('{target}: {message}', { target: p.target, message: p.message });"
+    ]
+  },
+  "a font carried inside the logo": {
+    "where": [
+      "src/svgnotes.cjs:164"
+    ],
+    "context": [
+      "if (/@font-face/i.test(styles)) add(words.t('a font carried inside the logo'));"
     ]
   },
   "A logo with fine detail turns to mush at 16 pixels. Pick a plainer SVG and the 16 pixel icons are drawn from that instead.": {
@@ -536,7 +544,7 @@
   },
   "another program has it open": {
     "where": [
-      "src/engine.cjs:41"
+      "src/engine.cjs:42"
     ],
     "context": [
       "if (code === 'EBUSY' || code === 'ETXTBSY') return say().t('another program has it open');"
@@ -544,7 +552,7 @@
   },
   "another program is using it": {
     "where": [
-      "src/engine.cjs:55"
+      "src/engine.cjs:56"
     ],
     "context": [
       "if (code === 'EBUSY' || code === 'ETXTBSY') return say().t('another program is using it');"
@@ -614,6 +622,14 @@
     ],
     "context": [
       "['browser', t('Browser')], ['phone', t('Phone')], ['app', t('App icon')],"
+    ]
+  },
+  "calculated lengths (calc())": {
+    "where": [
+      "src/svgnotes.cjs:166"
+    ],
+    "context": [
+      "if (/\\b(calc|clamp|env)\\(/i.test(text)) add(words.t('calculated lengths (calc())'));"
     ]
   },
   "cannot be transparent when solid is true": {
@@ -730,6 +746,22 @@
       "['yours', t('Yours')], ['look', t('Colours')], ['site', t('Site')],"
     ]
   },
+  "conditional style rules (@media and the like)": {
+    "where": [
+      "src/svgnotes.cjs:162"
+    ],
+    "context": [
+      "if (/@(media|supports|container|layer)\\b/i.test(styles)) add(words.t('conditional style rules (@media and the like)'));"
+    ]
+  },
+  "context-fill or context-stroke": {
+    "where": [
+      "src/svgnotes.cjs:168"
+    ],
+    "context": [
+      "if (/context-(fill|stroke)/i.test(text)) add(words.t('context-fill or context-stroke'));"
+    ]
+  },
   "Corner radius, per cent of the size": {
     "where": [
       "src/renderer/index.html:160"
@@ -738,12 +770,20 @@
       "<label for=\"t-radius\" data-t>Corner radius, per cent of the size</label>"
     ]
   },
-  "drawing an SVG needs Electron, and none was found. A PNG logo works without it.": {
+  "CSS animation": {
     "where": [
-      "src/engine.cjs:442"
+      "src/svgnotes.cjs:163"
     ],
     "context": [
-      "throw fail('no-renderer', say().t('drawing an SVG needs Electron, and none was found. A PNG logo works without it.'));"
+      "if (/@keyframes/i.test(styles) || /\\banimation(-name)?\\s*:/i.test(css)) add(words.t('CSS animation'));"
+    ]
+  },
+  "CSS variables": {
+    "where": [
+      "src/svgnotes.cjs:161"
+    ],
+    "context": [
+      "if (/var\\(/i.test(text)) add(words.t('CSS variables'));"
     ]
   },
   "Drawing the icons": {
@@ -794,14 +834,6 @@
     ],
     "context": [
       "? (belt.active ? t('In the flow\\'s folder, one folder for each logo') : t('Each in its own folder beside its logo'))"
-    ]
-  },
-  "Electron could not be started to draw the SVG, so no icons were made. Reinstall Electron, or point JUSTICONS_ELECTRON at it; a PNG logo works without it.": {
-    "where": [
-      "src/engine.cjs:213"
-    ],
-    "context": [
-      "throw fail('no-renderer', say().t('Electron could not be started to draw the SVG, so no icons were made. Reinstall Electron, or point JUSTICONS_ELECTRON at it; a PNG logo works without it.'), { detail: err.message || Str"
     ]
   },
   "ends in a space or a dot, which Windows drops": {
@@ -1111,7 +1143,7 @@
   },
   "it could not be opened": {
     "where": [
-      "src/engine.cjs:46"
+      "src/engine.cjs:47"
     ],
     "context": [
       "return code ? say().t('it could not be opened ({code})', { code }) : say().t('it could not be opened');"
@@ -1119,7 +1151,7 @@
   },
   "it could not be opened ({code})": {
     "where": [
-      "src/engine.cjs:46"
+      "src/engine.cjs:47"
     ],
     "context": [
       "return code ? say().t('it could not be opened ({code})', { code }) : say().t('it could not be opened');"
@@ -1127,7 +1159,7 @@
   },
   "it could not be written": {
     "where": [
-      "src/engine.cjs:60"
+      "src/engine.cjs:61"
     ],
     "context": [
       "return code ? say().t('it could not be written ({code})', { code }) : say().t('it could not be written');"
@@ -1135,7 +1167,7 @@
   },
   "it could not be written ({code})": {
     "where": [
-      "src/engine.cjs:60"
+      "src/engine.cjs:61"
     ],
     "context": [
       "return code ? say().t('it could not be written ({code})', { code }) : say().t('it could not be written');"
@@ -1175,7 +1207,7 @@
   },
   "it is a folder": {
     "where": [
-      "src/engine.cjs:42"
+      "src/engine.cjs:43"
     ],
     "context": [
       "if (code === 'EISDIR') return say().t('it is a folder');"
@@ -1191,7 +1223,7 @@
   },
   "it is not there": {
     "where": [
-      "src/engine.cjs:40"
+      "src/engine.cjs:41"
     ],
     "context": [
       "if (code === 'ENOENT') return say().t('it is not there');"
@@ -1287,6 +1319,14 @@
       "if (target.purpose === 'maskable') bits.push(t('maskable'));"
     ]
   },
+  "modern colour notation": {
+    "where": [
+      "src/svgnotes.cjs:167"
+    ],
+    "context": [
+      "if (/\\b(oklch|oklab|lab|lch|hwb|color-mix|light-dark|color)\\(/i.test(text.replace(/<!--[\\s\\S]*?-->/g, '')) || /\\b(rgb|rgba|hsl|hsla)\\([^)]*\\//i.test(text)) add(words.t('modern colour notation'));"
+    ]
+  },
   "My logo is already a finished icon": {
     "where": [
       "src/renderer/index.html:112"
@@ -1321,7 +1361,7 @@
   },
   "no icon could be made: {reasons}": {
     "where": [
-      "src/engine.cjs:502"
+      "src/engine.cjs:499"
     ],
     "context": [
       "if (!buffers.some((b) => b.out.kind === 'image')) throw fail('failed', say().t('no icon could be made: {reasons}', { reasons: failed.map((f) => say().t('{id}: {detail}', { id: f.id, detail: f.detail })).join('; ') }));"
@@ -1623,7 +1663,7 @@
   },
   "size has to be a whole number from {min} to {max}.": {
     "where": [
-      "src/engine.cjs:672"
+      "src/engine.cjs:669"
     ],
     "context": [
       "if (!Number.isInteger(size) || size < plan.MIN_SIZE || size > plan.MAX_SIZE) throw fail('usage', say().t('size has to be a whole number from {min} to {max}.', { min: plan.MIN_SIZE, max: plan.MAX_SIZE }));"
@@ -1655,7 +1695,7 @@
   },
   "something is already there under that name": {
     "where": [
-      "src/engine.cjs:58"
+      "src/engine.cjs:59"
     ],
     "context": [
       "if (code === 'EEXIST') return say().t('something is already there under that name');"
@@ -1663,8 +1703,8 @@
   },
   "something that is not a folder is in the way": {
     "where": [
-      "src/engine.cjs:43",
-      "src/engine.cjs:57"
+      "src/engine.cjs:44",
+      "src/engine.cjs:58"
     ],
     "context": [
       "if (code === 'ENOTDIR') return say().t('something that is not a folder is in the way');",
@@ -1709,6 +1749,14 @@
     ],
     "context": [
       "if (/^[a-zA-Z]:/.test(name)) return { ok: false, reason: planWords.t('starts with a drive letter') };"
+    ]
+  },
+  "style selectors this tool does not know": {
+    "where": [
+      "src/svgnotes.cjs:165"
+    ],
+    "context": [
+      "if (/:(not|is|where|has|root|nth-[a-z-]+|last-child|only-child|first-of-type|last-of-type|only-of-type|empty|target|checked|disabled|enabled)\\b/i.test(styles.replace(/\\{[^}]*\\}/g, '{}'))) add(words.t('style selectors thi"
     ]
   },
   "SVG": {
@@ -1763,7 +1811,7 @@
   },
   "that place is read only": {
     "where": [
-      "src/engine.cjs:53"
+      "src/engine.cjs:54"
     ],
     "context": [
       "if (code === 'EROFS') return say().t('that place is read only');"
@@ -1819,7 +1867,7 @@
   },
   "the disk could not be read": {
     "where": [
-      "src/engine.cjs:45"
+      "src/engine.cjs:46"
     ],
     "context": [
       "if (code === 'EIO') return say().t('the disk could not be read');"
@@ -1827,7 +1875,7 @@
   },
   "the disk is full": {
     "where": [
-      "src/engine.cjs:52"
+      "src/engine.cjs:53"
     ],
     "context": [
       "if (code === 'ENOSPC' || code === 'EDQUOT') return say().t('the disk is full');"
@@ -1843,7 +1891,7 @@
   },
   "The folder {name} could not be made: {reason}.": {
     "where": [
-      "src/engine.cjs:72"
+      "src/engine.cjs:73"
     ],
     "context": [
       "? say().t('The folder {name} could not be made: {reason}.', { name, reason: whyUnwritable(err) })"
@@ -1851,10 +1899,26 @@
   },
   "the folder is gone": {
     "where": [
-      "src/engine.cjs:56"
+      "src/engine.cjs:57"
     ],
     "context": [
       "if (code === 'ENOENT') return say().t('the folder is gone');"
+    ]
+  },
+  "The logo could not be drawn, so no icons were made: {reason}": {
+    "where": [
+      "src/engine.cjs:214"
+    ],
+    "context": [
+      "throw fail('failed', say().t('The logo could not be drawn, so no icons were made: {reason}', { reason: err.message || String(err) }));"
+    ]
+  },
+  "The logo has a picture inside it that is not a PNG, JPEG or GIF, or cannot be read, so it is left out of the icons.": {
+    "where": [
+      "src/svgnotes.cjs:207"
+    ],
+    "context": [
+      "if (pictures) out.push({ id: null, kind: 'image-left-out', detail: words.t('The logo has a picture inside it that is not a PNG, JPEG or GIF, or cannot be read, so it is left out of the icons.') });"
     ]
   },
   "the logo is {width} by {height}, not square, so it is centred inside each icon with its shape kept.": {
@@ -1873,10 +1937,26 @@
       "warnings.push({ id: null, kind: 'small-source', detail: planWords.t('the logo is {width} by {height}, small for a PNG; bigger icons will be scaled up and soft. An SVG, or a PNG of 1024 or more, gives sharper icons.', { w"
     ]
   },
+  "The logo uses {things}, which this tool does not draw the way a browser does, so the icons may look different from the logo.": {
+    "where": [
+      "src/svgnotes.cjs:205"
+    ],
+    "context": [
+      "if (things.length) out.push({ id: null, kind: 'css-differs', detail: words.t('The logo uses {things}, which this tool does not draw the way a browser does, so the icons may look different from the logo.', { things: thing"
+    ]
+  },
+  "The logo uses the font \"{font}\", which isn't installed, so its text is drawn in another font.": {
+    "where": [
+      "src/svgnotes.cjs:201"
+    ],
+    "context": [
+      "out.push({ id: null, kind: 'font-missing', detail: words.t('The logo uses the font \"{font}\", which isn\\'t installed, so its text is drawn in another font.', { font }) });"
+    ]
+  },
   "the name is too long for this disk": {
     "where": [
-      "src/engine.cjs:44",
-      "src/engine.cjs:54"
+      "src/engine.cjs:45",
+      "src/engine.cjs:55"
     ],
     "context": [
       "if (code === 'ENAMETOOLONG') return say().t('the name is too long for this disk');",
@@ -1893,7 +1973,7 @@
   },
   "the preset is not usable: {reason}.": {
     "where": [
-      "src/engine.cjs:372"
+      "src/engine.cjs:373"
     ],
     "context": [
       "if (!checked.ok) throw fail('bad-preset', say().t('the preset is not usable: {reason}.', { reason: checked.problems[0].message }), { problems: checked.problems });"
@@ -1909,7 +1989,7 @@
   },
   "the SVG would not draw": {
     "where": [
-      "src/engine.cjs:233"
+      "src/engine.cjs:234"
     ],
     "context": [
       "if (!logo) throw new Error(say().t('the SVG would not draw'));"
@@ -1941,7 +2021,7 @@
   },
   "There is no logo to make icons from.": {
     "where": [
-      "src/engine.cjs:631"
+      "src/engine.cjs:628"
     ],
     "context": [
       "if (!list.length) throw fail('usage', say().t('There is no logo to make icons from.'));"
@@ -1949,7 +2029,7 @@
   },
   "there is nothing to make: every target is switched off or left out by --only.": {
     "where": [
-      "src/engine.cjs:402"
+      "src/engine.cjs:403"
     ],
     "context": [
       "if (!images.length) throw fail('no-targets', say().t('there is nothing to make: every target is switched off or left out by --only.'));"
@@ -2082,7 +2162,7 @@
   },
   "too many files are open": {
     "where": [
-      "src/engine.cjs:59"
+      "src/engine.cjs:60"
     ],
     "context": [
       "if (code === 'EMFILE' || code === 'ENFILE') return say().t('too many files are open');"
@@ -2188,7 +2268,7 @@
   },
   "you do not have permission to read it": {
     "where": [
-      "src/engine.cjs:39"
+      "src/engine.cjs:40"
     ],
     "context": [
       "if (code === 'EACCES' || code === 'EPERM') return say().t('you do not have permission to read it');"
@@ -2196,7 +2276,7 @@
   },
   "you do not have permission to write there": {
     "where": [
-      "src/engine.cjs:51"
+      "src/engine.cjs:52"
     ],
     "context": [
       "if (code === 'EACCES' || code === 'EPERM') return say().t('you do not have permission to write there');"
