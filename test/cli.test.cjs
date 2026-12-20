@@ -153,17 +153,18 @@ test('an SVG logo through the command line', needsElectron, () => {
   assert.equal(png.readHeader(fs.readFileSync(path.join(dir, 'svg-out', 'icon-16.png'))).width, 16);
 });
 
-test('a renderer that fails leaves the targets it could not draw named, and exits 3', { skip: process.platform === 'win32' }, () => {
+test('a renderer that fails to run fails the logo with one plain sentence, writes nothing, exits 1', { skip: process.platform === 'win32' }, () => {
   const fake = path.join(dir, 'fake-electron');
   fs.writeFileSync(fake, '#!/usr/bin/env node\nprocess.stderr.write("the drawing engine fell over\\n");process.exit(1);\n', { mode: 0o755 });
   const r = run(['logo.svg', '-o', 'half', '--json'], { env: { JUSTICONS_ELECTRON: fake } });
-  assert.equal(r.status, 3, r.stderr);
-  assert.equal(r.lines[0].type, 'result');
-  assert.deepEqual(r.lines[0].outputs.filter((o) => o.kind === 'image').map((o) => o.file), ['favicon.svg']);
+  assert.equal(r.status, 1, r.stderr);
+  assert.equal(r.lines.some((l) => l.type === 'result'), false, 'never a result with targets missing');
   const errors = r.lines.filter((l) => l.type === 'error');
-  assert.ok(errors.length >= 5);
-  assert.ok(errors.every((e) => e.code === 'render-failed' && e.id && /fell over/.test(e.message)));
-  assert.equal(r.lines.at(-1).exit, 3);
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0].code, 'no-renderer');
+  assert.ok(!errors[0].message.includes('\n') && /Electron/.test(errors[0].message));
+  assert.equal(r.lines.at(-1).exit, 1);
+  assert.equal(fs.existsSync(path.join(dir, 'half')), false, 'nothing written');
   const none = run(['logo.svg', '-o', 'none', '--only', 'icon-32', '--json'], { env: { JUSTICONS_ELECTRON: fake } });
   assert.equal(none.status, 1);
   assert.equal(fs.existsSync(path.join(dir, 'none')), false, 'nothing usable, nothing written');

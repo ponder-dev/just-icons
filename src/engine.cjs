@@ -201,7 +201,6 @@ async function drawAll(outputs, sources, { rasteriser, ctl, onProgress }) {
     }
   }
   const drawn = new Map();
-  let drawError = null;
   if (jobs.size) {
     const r = rasteriser || rasteriserModule.defaultRasteriser();
     const list = [...jobs.values()];
@@ -210,7 +209,8 @@ async function drawAll(outputs, sources, { rasteriser, ctl, onProgress }) {
       results = r.batch ? await r.batch(list, { ctl }) : await Promise.all(list.map((j) => r(j)));
     } catch (err) {
       if (err.cancelled || err.code === 'no-renderer' || (ctl && ctl.cancelled)) throw err;
-      drawError = err.message || String(err);
+      // The drawing could not be run at all: the logo fails, whole, rather than most of its targets.
+      throw fail('no-renderer', say().t('Electron could not be started to draw the SVG, so no icons were made. Reinstall Electron, or point JUSTICONS_ELECTRON at it; a PNG logo works without it.'), { detail: err.message || String(err) });
     }
     checkCancel(ctl);
     if (results) results.forEach((res, i) => drawn.set(list[i].id, res));
@@ -230,7 +230,7 @@ async function drawAll(outputs, sources, { rasteriser, ctl, onProgress }) {
         let logo;
         if (src.kind === 'svg') {
           logo = drawn.get(svgKey(src === sources.small, lay.width, lay.height, out.hint));
-          if (!logo) throw new Error(drawError || say().t('the SVG would not draw'));
+          if (!logo) throw new Error(say().t('the SVG would not draw'));
         } else {
           const key = `${src === sources.small ? 's' : 'l'}:${lay.width}x${lay.height}`;
           if (!decodedSizes.has(key)) decodedSizes.set(key, raster.resample(src.decoded, lay.width, lay.height));
@@ -582,12 +582,24 @@ function listLogos(folder) {
   return { folder: dirPath, logos, usable: logos.filter((l) => l.ok), more: Math.max(0, wanted.length - MAX_LISTED) };
 }
 
+/** True when something is at `p`, or at a path that differs from it only by letter case. */
+function existsAnyCase(p) {
+  if (fs.existsSync(p)) return true;
+  try {
+    const want = path.basename(p).toLowerCase();
+    return fs.readdirSync(path.dirname(p)).some((n) => n.toLowerCase() === want);
+  } catch (err) { return false; }
+}
+
 /**
  * The folder each logo's icons go into: "<name> (icons)" beside the logo, or in the place
  * `outputFor(name)` gives (a flow's folder), and free: no two logos get the same one, and none
  * is a folder that is already there. In the order the logos are given.
  */
 function outFolders(files, { outputFor = null } = {}) {
+  // Names are compared without regard to case on every platform: a folder made on Linux stays valid
+  // when it is copied to Windows or a Mac, where Mark and mark are the same name.
+  const key = (p) => path.resolve(p).toLowerCase();
   const taken = new Set();
   const out = [];
   for (const file of files) {
@@ -597,11 +609,11 @@ function outFolders(files, { outputFor = null } = {}) {
     if (outputFor) {
       for (let n = 1; n < 1000; n++) {
         const candidate = outputFor(n === 1 ? name : `${name} ${n}`);
-        if (candidate && !taken.has(path.resolve(candidate))) { folder = path.resolve(candidate); break; }
+        if (candidate && !taken.has(key(candidate))) { folder = path.resolve(candidate); break; }
       }
     }
-    if (!folder) folder = path.resolve(plan.freeName(path.join(path.dirname(file), name), (p) => fs.existsSync(p) || taken.has(path.resolve(p))));
-    taken.add(folder);
+    if (!folder) folder = path.resolve(plan.freeName(path.join(path.dirname(file), name), (p) => existsAnyCase(p) || taken.has(key(p))));
+    taken.add(key(folder));
     out.push(folder);
   }
   return out;
@@ -689,6 +701,6 @@ async function sheet(result, opts = {}) {
 }
 
 module.exports = {
-  control, sameFile, writeFailure, whyUnwritable, whyUnreadable, isSystemError, saveOneDefault, checkSaveOnePath, inspectLogo, loadPreset, savePreset, generate, generateMany, listLogos, outFolders, preview, sheet, maskCrops, problemLine, logoEdge, logoLook, edgeOf,
+  control, sameFile, writeFailure, whyUnwritable, whyUnreadable, isSystemError, saveOneDefault, checkSaveOnePath, inspectLogo, loadPreset, savePreset, generate, generateMany, listLogos, outFolders, existsAnyCase, preview, sheet, maskCrops, problemLine, logoEdge, logoLook, edgeOf,
   defaultRasteriser: rasteriserModule.defaultRasteriser, rendererAvailable: rasteriserModule.available,
 };

@@ -268,7 +268,7 @@ let lastSheets = [];   // the preview sheet each logo of the last run wrote, or 
 function freeFolderFor(logoFile) {
   const dir = path.dirname(logoFile);
   const base = path.basename(logoFile, path.extname(logoFile));
-  return plan.freeName(path.join(dir, plan.outputFolderName(base)), (p) => fs.existsSync(p));
+  return plan.freeName(path.join(dir, plan.outputFolderName(base)), (p) => engine.existsAnyCase(p));
 }
 
 /**

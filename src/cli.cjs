@@ -131,7 +131,7 @@ const report = {
   on: false,
   counts: { results: 0, skipped: 0, failed: 0 },
   line(object) { if (this.on) process.stdout.write(`${JSON.stringify(object)}\n`); },
-  result(object) { this.counts.results++; this.line({ type: 'result', ok: true, tool: 'justicons', version: VERSION, ...object }); },
+  result(object) { this.counts.results++; this.line({ type: 'result', ok: !(object.failed && object.failed.length), tool: 'justicons', version: VERSION, ...object }); },
   error(code, message, extra = {}) { this.counts.failed++; this.line({ type: 'error', ok: false, code, message, ...extra }); },
   done(exit) { this.line({ type: 'done', ok: exit === 0, ...this.counts, exit }); },
 };
@@ -284,10 +284,10 @@ async function generate(parsed) {
   // One logo given as a file: -o is its folder. A folder of logos: -o is the folder that holds each logo's own.
   let folders;
   if (!chosen.folderMode) {
-    folders = [path.resolve(parsed.output || plan.freeName(path.join(path.dirname(input), plan.outputFolderName(path.basename(input, path.extname(input)))), (p) => fs.existsSync(p)))];
+    folders = [path.resolve(parsed.output || plan.freeName(path.join(path.dirname(input), plan.outputFolderName(path.basename(input, path.extname(input)))), (p) => engine.existsAnyCase(p)))];
   } else {
     const parent = parsed.output ? path.resolve(parsed.output) : null;
-    folders = engine.outFolders(chosen.files, parent ? { outputFor: (name) => { const p = path.join(parent, name); return fs.existsSync(p) ? null : p; } } : {});
+    folders = engine.outFolders(chosen.files, parent ? { outputFor: (name) => { const p = path.join(parent, name); return engine.existsAnyCase(p) ? null : p; } } : {});
   }
   const names = chosen.files.map((f) => path.basename(f));
   if (chosen.files.length === 1) say(parsed, `${parsed.dryRun ? 'Would make' : 'Making'} icons from ${names[0]} in ${path.basename(folders[0])}.`);

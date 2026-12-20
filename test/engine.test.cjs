@@ -730,3 +730,25 @@ test('several logos, SVG among them, drawn in one run', needsElectron, async () 
   assert.deepEqual(listing(got.logos[0].folder), ['favicon.svg', 'head.html', 'icon-32.png']);
   assert.ok(fs.existsSync(path.join(got.logos[1].folder, 'icon-32.png')));
 });
+
+test('outFolders compares names without regard to case, so Mark.svg and mark.png never share a folder', () => {
+  const d = path.join(dir, 'case-pair');
+  fs.mkdirSync(d, { recursive: true });
+  const got = engine.outFolders([path.join(d, 'Mark.svg'), path.join(d, 'mark.png')]).map((f) => path.basename(f));
+  assert.deepEqual(got, ['Mark (icons)', 'mark (icons) 2']);
+  // A folder already there under another case counts as taken too, on every platform.
+  fs.mkdirSync(path.join(d, 'Logo (icons)'));
+  const next = engine.outFolders([path.join(d, 'logo.png')]).map((f) => path.basename(f));
+  assert.deepEqual(next, ['logo (icons) 2']);
+  const flow = engine.outFolders([path.join(d, 'Mark.svg'), path.join(d, 'mark.png')], { outputFor: (name) => path.join(d, 'flow', name) }).map((f) => path.basename(f));
+  assert.deepEqual(flow, ['Mark (icons)', 'mark (icons) 2']);
+});
+
+test('a rasteriser that cannot run fails the logo cleanly and writes nothing', async () => {
+  const svg = path.join(dir, 'norun.svg');
+  fs.writeFileSync(svg, SVG);
+  const out = path.join(dir, 'norun-out');
+  const broken = Object.assign(async () => { throw new Error('spawn EACCES'); }, { batch: async () => { throw new Error('spawn EACCES'); } });
+  await assert.rejects(engine.generate(svg, out, { rasteriser: broken }), (e) => e.code === 'no-renderer' && !/EACCES/.test(e.message) && /Electron/.test(e.message));
+  assert.equal(fs.existsSync(out), false);
+});
