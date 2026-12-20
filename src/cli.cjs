@@ -20,7 +20,7 @@ const engine = require('./engine.cjs');
 const VERSION = require('../package.json').version;
 
 const OPTIONS = [
-  { flags: ['-o', '--output'], name: 'output', metavar: 'folder', type: 'path', default: null, help: 'the folder for the icons. Defaults to a new folder beside the logo, named after it with (icons) on the end ("name (icons)", then "name (icons) 2"). A folder that already exists is fine: any file this would write that is already in it stops the run, unless --replace. "-" is refused.' },
+  { flags: ['-o', '--output'], name: 'output', metavar: 'folder', type: 'path', default: null, help: 'the folder for the icons. Defaults to a new folder beside the logo, named after it with (icons) on the end ("name (icons)", then "name (icons) 2"). A folder that already exists is fine: any file this would write that is already in it stops the run, unless --replace. With a folder of logos, -o is the folder that holds one "name (icons)" folder for each logo, not the icons folder itself. "-" is refused.' },
   { flags: ['--preset'], name: 'preset', metavar: 'file.json', type: 'path', default: null, help: 'a preset file of targets and site facts, in place of the built-in one. Write the built-in one out to edit with --write-preset.' },
   { flags: ['--only'], name: 'only', metavar: 'a,b', type: 'string', default: null, help: 'make only these targets, by id or by group (web, apple, pwa, android, app). Naming a target that is switched off in the preset makes it anyway: --only app makes the optional app icon group.' },
   { flags: ['--background'], name: 'background', metavar: '#hex', type: 'string', default: null, help: 'the colour behind the icons whose background is "auto" (the Apple touch icon and the maskable icon). Left out, it is the logo\'s own edge colour when the logo is a tile that has one (so a rounded tile gets no white corners), else the preset\'s site background colour.' },
@@ -448,7 +448,7 @@ function describe() {
         'write-failed': 'the folder or a file could not be written (permission, disk full, read only, name too long, in use, gone); the message names it, without its path',
         'bad-preset': 'the preset file is not valid; carries problems',
         'no-targets': 'every target is off or left out by --only',
-        'no-renderer': 'an SVG needs Electron to draw and none was found',
+        'no-renderer': 'an SVG needs Electron to draw and none was found, or it could not be started; nothing is written for that logo (exit 1)',
         'render-failed': 'one target could not be drawn (exit 3)',
         cancelled: 'stopped by a signal',
         failed: 'anything else',

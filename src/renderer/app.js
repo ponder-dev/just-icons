@@ -73,8 +73,8 @@ const start = Kit.start(el('start'), {
   version: api.version,
   line: t('Turn one logo into every icon a site or app needs.'),
   icon: 'photo',
-  // Every tool in the family takes a folder (START_TAKES_FOLDER is on): a folder opens the picker.
-  say: t('Drop your logo, or a folder of logos, here'),
+  // With START_TAKES_FOLDER on, a folder opens the picker; off, the start screen speaks of one logo only.
+  say: switches.START_TAKES_FOLDER ? t('Drop your logo, or a folder of logos, here') : t('Drop your logo here'),
   choose: t('Choose a logo'),
   takes: switches.START_TAKES_FOLDER
     ? t('An SVG, or a PNG of 512 pixels or more, or a folder of them. Each logo gets its own icons, made beside it.')

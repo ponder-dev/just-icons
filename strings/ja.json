@@ -3,10 +3,9 @@
     "language": "Japanese",
     "machine": true,
     "date": "2026-12-20",
-    "run": 109,
+    "run": 112,
     "glossary": 2,
-    "note": "Machine translated, checked back by a second reading. Corrections welcome.",
-    "reused": 2
+    "note": "Machine translated, checked back by a second reading. Corrections welcome."
   },
   "--only names {names}, which is not a target or a group in this preset. See --list-targets.": "--onlyで指定された{names}は、このプリセットのターゲットでもグループでもありません。--list-targetsを確認してください。",
   "--padding has to be a number from 0 to {max}.": "--paddingには0から{max}までの数値を指定してください。",
@@ -120,8 +119,10 @@
   "Drawing the icons for {name} ({n} of {total})": "{name}のアイコンを描画中（{n}/{total}）",
   "Drop a logo, an SVG or a PNG": "ロゴ（SVGまたはPNG）をドロップ",
   "Drop a logo, an SVG or a PNG, or a folder of logos": "ロゴ（SVGまたはPNG）か、ロゴのフォルダをドロップ",
+  "Drop your logo here": "ここにロゴをドロップ",
   "Drop your logo, or a folder of logos, here": "ロゴ、またはロゴのフォルダをここにドロップ",
   "Each in its own folder beside its logo": "ロゴごとに、ロゴと同じ場所の専用フォルダへ",
+  "Electron could not be started to draw the SVG, so no icons were made. Reinstall Electron, or point JUSTICONS_ELECTRON at it; a PNG logo works without it.": "SVGを描画するためのElectronを起動できなかったため、アイコンは作成されませんでした。Electronを再インストールするか、JUSTICONS_ELECTRONでその場所を指定してください。PNGのロゴならElectronなしで使えます。",
   "ends in a space or a dot, which Windows drops": "末尾がスペースかドットになっています（Windowsでは削除されます）",
   "File name": "ファイル名",
   "for Mac": "Mac用",

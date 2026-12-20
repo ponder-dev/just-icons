@@ -3,10 +3,9 @@
     "language": "Portuguese (Brazil)",
     "machine": true,
     "date": "2026-12-20",
-    "run": 109,
+    "run": 112,
     "glossary": 2,
-    "note": "Machine translated, checked back by a second reading. Corrections welcome.",
-    "reused": 2
+    "note": "Machine translated, checked back by a second reading. Corrections welcome."
   },
   "--only names {names}, which is not a target or a group in this preset. See --list-targets.": "--only cita {names}, que não é um alvo nem um grupo desta predefinição. Veja --list-targets.",
   "--padding has to be a number from 0 to {max}.": "--padding precisa ser um número de 0 a {max}.",
@@ -137,8 +136,10 @@
   "Drawing the icons for {name} ({n} of {total})": "Gerando os ícones de {name} ({n} de {total})",
   "Drop a logo, an SVG or a PNG": "Solte um logo, SVG ou PNG",
   "Drop a logo, an SVG or a PNG, or a folder of logos": "Solte um logo (SVG ou PNG) ou uma pasta de logos",
+  "Drop your logo here": "Solte seu logo aqui",
   "Drop your logo, or a folder of logos, here": "Solte aqui seu logo, ou uma pasta de logos",
   "Each in its own folder beside its logo": "Cada um em sua própria pasta, ao lado do logo",
+  "Electron could not be started to draw the SVG, so no icons were made. Reinstall Electron, or point JUSTICONS_ELECTRON at it; a PNG logo works without it.": "Não foi possível iniciar o Electron para gerar o SVG, então nenhum ícone foi criado. Reinstale o Electron ou aponte JUSTICONS_ELECTRON para ele; um logo em PNG funciona sem ele.",
   "ends in a space or a dot, which Windows drops": "termina com espaço ou ponto, que o Windows remove",
   "File name": "Nome do arquivo",
   "for Mac": "para Mac",

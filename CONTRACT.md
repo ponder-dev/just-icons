@@ -79,7 +79,7 @@ const engine = require('./engine.cjs');
   `{ outputs, warnings, skipped }`. Each output is
   `{ id, file, kind: 'image' | 'manifest' | 'head' | 'sheet', format, width, height, sizes, shape, radius, padding, background, group }`
   (width and height for images only). `skipped` is `[{ id, reason: 'disabled' | 'not-asked' | 'needs-svg', detail }]` (`needs-svg`: an SVG target with a PNG logo).
-  Warnings are `[{ id|null, kind, detail }]`; kinds: `small-source` (a PNG smaller than a target, so it
+  Warnings are `[{ id|null, kind, detail }]`; kinds: `heavy-svg` (a heavy SVG that is copied as a tab icon), `small-source` (a PNG smaller than a target, so it
   would be scaled up), `not-square` (the logo is centred in a square, shape kept), `safe-zone` (engine only: part of a
   maskable icon's logo is outside the 40% circle), `nothing-asked`. `plan.planIcons` also returns `unknownOnly`, the
   `--only` names that matched no target or group.
@@ -182,7 +182,7 @@ Stdout is JSON lines and nothing else: one `result` (or an `error`), then `done`
 
 generate:
 ```json
-{"type":"result","ok":true,"tool":"justicons","version":"0.0.1","fetched":[],"action":"generate","input":"/abs/logo.svg","output":"/abs/logo (icons)","folder":"/abs/logo (icons)",
+{"type":"result","ok":true,"tool":"justicons","version":"1.0.0","fetched":[],"action":"generate","input":"/abs/logo.svg","output":"/abs/logo (icons)","folder":"/abs/logo (icons)",
  "files":12,"bytes":48211,"outputs":[{"id":"icon-192","file":"icon-192.png","path":"/abs/logo (icons)/icon-192.png","kind":"image","format":"png","width":192,"height":192,"bytes":3120}],
  "skipped":[{"id":"app-1024","reason":"disabled","detail":"switched off in the preset"}],"warnings":[{"code":"not-square","message":"...","id":null}]}
 {"type":"done","ok":true,"results":1,"skipped":0,"failed":0,"exit":0}
@@ -197,7 +197,13 @@ error: `{"type":"error","ok":false,"code":"...","message":"..."}` with extras: `
 a failed target is `{"type":"error","code":"render-failed","id":"icon-48","message":"..."}` and makes the run exit 3.
 
 Error codes: `usage`, `not-a-logo`, `svg-unsafe`, `bad-preset`, `exists` (usage class, exit 2), `no-targets`,
-`no-renderer`, `render-failed`, `unreadable`, `write-failed`, `cancelled`, `failed`.
+`no-renderer` (also what a failed start of Electron is: the logo fails whole, nothing is written for it, exit 1),
+`render-failed`, `unreadable`, `too-big`, `write-failed`, `cancelled`, `failed`.
+
+Warning codes (the `code` of an entry in `warnings`): the planner's kinds `small-source`, `not-square`,
+`safe-zone`, `nothing-asked`, `heavy-svg` (the logo is a heavy SVG, copied into a tab icon), and the command
+line's own `option-unused` (`--name` or `--theme-color` given but no file written holds it) and `logo-left-out`
+(a logo in a folder that was left out, with its reason).
 
 ### Exit codes
 

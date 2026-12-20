@@ -35,7 +35,7 @@
   },
   "{file} could not be drawn.": {
     "where": [
-      "src/main.cjs:674"
+      "src/main.cjs:677"
     ],
     "context": [
       "if (!made) throw new Error(words.t('{file} could not be drawn.', { file: target.file }));"
@@ -242,7 +242,7 @@
       "src/main.cjs:481",
       "src/main.cjs:497",
       "src/main.cjs:506",
-      "src/main.cjs:521"
+      "src/main.cjs:524"
     ],
     "context": [
       "try { listing = folderListing(inside); } catch (err) { return { mode: 'broken', message: words.t('{name} cannot be used: {reason}', { name: path.basename(inside), reason: err.message }) }; }",
@@ -780,12 +780,20 @@
       "const veilSay = () => (switches.START_TAKES_FOLDER ? t('Drop a logo, an SVG or a PNG, or a folder of logos') : t('Drop a logo, an SVG or a PNG'));"
     ]
   },
+  "Drop your logo here": {
+    "where": [
+      "src/renderer/app.js:77"
+    ],
+    "context": [
+      "say: switches.START_TAKES_FOLDER ? t('Drop your logo, or a folder of logos, here') : t('Drop your logo here'),"
+    ]
+  },
   "Drop your logo, or a folder of logos, here": {
     "where": [
       "src/renderer/app.js:77"
     ],
     "context": [
-      "say: t('Drop your logo, or a folder of logos, here'),"
+      "say: switches.START_TAKES_FOLDER ? t('Drop your logo, or a folder of logos, here') : t('Drop your logo here'),"
     ]
   },
   "Each in its own folder beside its logo": {
@@ -794,6 +802,14 @@
     ],
     "context": [
       "? (belt.active ? t('In the flow\\'s folder, one folder for each logo') : t('Each in its own folder beside its logo'))"
+    ]
+  },
+  "Electron could not be started to draw the SVG, so no icons were made. Reinstall Electron, or point JUSTICONS_ELECTRON at it; a PNG logo works without it.": {
+    "where": [
+      "src/engine.cjs:213"
+    ],
+    "context": [
+      "throw fail('no-renderer', say().t('Electron could not be started to draw the SVG, so no icons were made. Reinstall Electron, or point JUSTICONS_ELECTRON at it; a PNG logo works without it.'), { detail: err.message || Str"
     ]
   },
   "ends in a space or a dot, which Windows drops": {
@@ -997,8 +1013,8 @@
   },
   "Icon presets": {
     "where": [
-      "src/main.cjs:546",
-      "src/main.cjs:566"
+      "src/main.cjs:549",
+      "src/main.cjs:569"
     ],
     "context": [
       "filters: [{ name: words.t('Icon presets'), extensions: ['json'] }],",
@@ -1007,7 +1023,7 @@
   },
   "In a flow the icons go into the flow's folder, so one icon cannot be saved on its own.": {
     "where": [
-      "src/main.cjs:658"
+      "src/main.cjs:661"
     ],
     "context": [
       "if (beltTurn && beltTurn.active) throw new Error(words.t('In a flow the icons go into the flow\\'s folder, so one icon cannot be saved on its own.'));"
@@ -1209,7 +1225,7 @@
   },
   "Load": {
     "where": [
-      "src/main.cjs:543"
+      "src/main.cjs:546"
     ],
     "context": [
       "buttonLabel: words.t('Load'),"
@@ -1322,7 +1338,7 @@
   "No logo was chosen.": {
     "where": [
       "src/main.cjs:514",
-      "src/main.cjs:521"
+      "src/main.cjs:524"
     ],
     "context": [
       "if (!files.length) return { mode: 'broken', message: words.t('No logo was chosen.') };",
@@ -1527,7 +1543,7 @@
   },
   "Save these targets as a preset": {
     "where": [
-      "src/main.cjs:563"
+      "src/main.cjs:566"
     ],
     "context": [
       "title: words.t('Save these targets as a preset'),"
@@ -1535,7 +1551,7 @@
   },
   "Save this icon": {
     "where": [
-      "src/main.cjs:663"
+      "src/main.cjs:666"
     ],
     "context": [
       "title: words.t('Save this icon'),"
@@ -1615,7 +1631,7 @@
   },
   "size has to be a whole number from {min} to {max}.": {
     "where": [
-      "src/engine.cjs:656"
+      "src/engine.cjs:672"
     ],
     "context": [
       "if (!Number.isInteger(size) || size < plan.MIN_SIZE || size > plan.MAX_SIZE) throw fail('usage', say().t('size has to be a whole number from {min} to {max}.', { min: plan.MIN_SIZE, max: plan.MAX_SIZE }));"
@@ -1763,7 +1779,7 @@
   },
   "That target is not in the list.": {
     "where": [
-      "src/main.cjs:661"
+      "src/main.cjs:664"
     ],
     "context": [
       "if (!target) throw new Error(words.t('That target is not in the list.'));"
@@ -1904,7 +1920,7 @@
       "src/engine.cjs:233"
     ],
     "context": [
-      "if (!logo) throw new Error(drawError || say().t('the SVG would not draw'));"
+      "if (!logo) throw new Error(say().t('the SVG would not draw'));"
     ]
   },
   "The targets are not right: {reasons}": {
@@ -1933,7 +1949,7 @@
   },
   "There is no logo to make icons from.": {
     "where": [
-      "src/engine.cjs:619"
+      "src/engine.cjs:631"
     ],
     "context": [
       "if (!list.length) throw fail('usage', say().t('There is no logo to make icons from.'));"
@@ -2106,7 +2122,7 @@
   },
   "Use this folder": {
     "where": [
-      "src/main.cjs:529"
+      "src/main.cjs:532"
     ],
     "context": [
       "buttonLabel: words.t('Use this folder'),"
@@ -2156,7 +2172,7 @@
   },
   "Which folder of logos": {
     "where": [
-      "src/main.cjs:528"
+      "src/main.cjs:531"
     ],
     "context": [
       "title: words.t('Which folder of logos'),"
@@ -2172,7 +2188,7 @@
   },
   "Which preset": {
     "where": [
-      "src/main.cjs:542"
+      "src/main.cjs:545"
     ],
     "context": [
       "title: words.t('Which preset'),"

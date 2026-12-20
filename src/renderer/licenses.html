@@ -20,7 +20,9 @@ Just Icons itself is GPL-3.0-or-later. See `LICENSE`.
 ## The short version
 
 **There is one third party component, and the command line carries it only to
-draw an SVG.**
+draw an SVG.** The Linux AppImage also carries a small launcher that
+electron-builder puts in front of the app, described under its own heading
+below.
 
 Just Icons vendors no binaries and has no runtime dependencies. Nothing under
 `node_modules` ships. The PNG reader and writer, the ICO writer, the resampler
@@ -48,6 +50,19 @@ draws the window and draws the SVG at each icon size, Node handles the files.
 - The command line starts an Electron to draw an SVG logo and needs none for a
   PNG logo. It finds the one the `electron` package names, or the one in
   `$JUSTICONS_ELECTRON`.
+
+## The AppImage runtime (Linux AppImage only)
+
+The Linux AppImage is the app and its files in a read-only image, with a small
+launcher program in front of it that mounts the image and starts the app.
+electron-builder packs that launcher in; it is not written here and is not
+changed here. It does not appear in the tar.gz, the Windows or the Mac builds.
+
+- Project: the AppImage type 2 runtime, &lt;https://github.com/AppImage/type2-runtime&gt;
+- **Licence: MIT**, for the runtime itself. It is built with a squashfs reader
+  and a FUSE library linked in, which have their own open source terms,
+  recorded in that project; the source for all of it is there.
+- The `.AppImage` file is the only place it ships.
 
 ## The formats, which are specifications rather than code
 
