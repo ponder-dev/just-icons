@@ -138,6 +138,16 @@ function unquote(name) {
   return name.replace(/!important/i, '').trim().replace(/^["'\s]+|["'\s]+$/g, '').trim();
 }
 
+/** XML character and entity references, decoded, so a quoted name arrives as it reads. */
+function decodeEntities(text) {
+  const named = { quot: '"', apos: "'", amp: '&', lt: '<', gt: '>' };
+  return text.replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));/gi, (all, hex, dec, name) => {
+    if (name) return Object.prototype.hasOwnProperty.call(named, name.toLowerCase()) ? named[name.toLowerCase()] : all;
+    const code = hex ? parseInt(hex, 16) : parseInt(dec, 10);
+    try { return String.fromCodePoint(code); } catch (e) { return all; }
+  });
+}
+
 /** Every font-family list the SVG names, as arrays of names. */
 function familyLists(text) {
   const lists = [];
@@ -147,8 +157,16 @@ function familyLists(text) {
     ...[...text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]),
     ...[...text.matchAll(/\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)].map((m) => (m[1] !== undefined ? m[1] : m[2])),
   ];
-  for (const block of css) for (const m of block.matchAll(/font-family\s*:\s*([^;}]*)/gi)) lists.push(m[1]);
-  return lists.map((l) => l.split(',').map(unquote).filter(Boolean)).filter((l) => l.length);
+  const SIZE = /(?:^|\s)(?:\d*\.?\d+(?:px|pt|pc|em|rem|ex|ch|cm|mm|in|vw|vh|%)|xx-small|x-small|small|medium|large|x-large|xx-large|larger|smaller)(?:\/\S+)?\s+([^;}]*)/i;
+  for (const block of css) {
+    // The `font:` shorthand holds the families after the size; the longhand holds them alone.
+    for (const m of block.matchAll(/(?<![\w-])font\s*:\s*([^;}]*)/gi)) {
+      const family = SIZE.exec(` ${m[1]}`);
+      if (family) lists.push(family[1]);
+    }
+    for (const m of block.matchAll(/font-family\s*:\s*([^;}]*)/gi)) lists.push(m[1]);
+  }
+  return lists.map(decodeEntities).map((l) => l.split(',').map(unquote).filter(Boolean)).filter((l) => l.length);
 }
 
 /** The things in the logo's CSS and colours the drawer does not do the way a browser does. */

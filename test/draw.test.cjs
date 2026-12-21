@@ -173,3 +173,20 @@ test('an embedded picture is checked against what it says it is, and a plain (no
   // And a plain picture is drawn, not blanked.
   assert.deepEqual(at(await draw(wrap(`data:image/png,${pct}`)), 32, 32).slice(0, 3), [200, 30, 30]);
 });
+
+test('fonts: the font shorthand is read, and entities in font-family are decoded before matching', async () => {
+  const miss = async (name, body) => (await engine.inspectLogo(write(name, `<svg ${NS} viewBox="0 0 8 8">${body}</svg>`))).warnings.filter((w) => w.kind === 'font-missing');
+  const a = await miss('f1.svg', '<text style="font: 12px Zzyzx">a</text>');
+  assert.equal(a.length, 1, 'font shorthand in a style attribute');
+  assert.match(a[0].detail, /"Zzyzx"/);
+  const b = await miss('f2.svg', "<style>.t{font: bold 20px 'Zzyzx Display', serif}</style><text class=\"t\">a</text>");
+  assert.equal(b.length, 1, 'font shorthand in a style block');
+  assert.match(b[0].detail, /"Zzyzx Display"/);
+  const c = await miss('f3.svg', '<text font-family="&quot;Zzyzx Display&quot;, serif">a</text>');
+  assert.equal(c.length, 1);
+  assert.match(c[0].detail, /"Zzyzx Display"/, 'the name is not mangled by the entity');
+  assert.ok(!/&quot/.test(c[0].detail));
+  // A shorthand that names only a generic family has no missing font.
+  assert.deepEqual(await miss('f4.svg', '<text style="font: 12px serif">a</text>'), []);
+  assert.deepEqual(await miss('f5.svg', '<text style="font: italic bold 12px/1.5 sans-serif">a</text>'), []);
+});
