@@ -7,14 +7,16 @@
  * vector, so a 16 pixel icon is drawn at 16 pixels rather than shrunk from a
  * bigger picture. A PNG logo needs none of this.
  *
- * resvg reads nothing outside the SVG it is given: it is not told a folder
- * to find pictures in, so an <image> that points at a file or an address draws
+ * resvg has no switch to stop it reading a picture from a file path, so what
+ * it is given is sealed first (sealed below): every address that is not inside
+ * the SVG is blanked, so an <image> that points at a file or an address draws
  * nothing, and nothing is fetched. System fonts are loaded so text in a
  * system font draws. What it cannot draw the way a browser does is said in a
  * plain warning beforehand (src/svgnotes.cjs).
  */
 
 const png = require('./png.cjs');
+const plan = require('./plan.js');
 const svgnotes = require('./svgnotes.cjs');
 
 let resvgModule = null;
@@ -33,10 +35,9 @@ let fonts = null;
  * (#id) or an embedded picture is blanked.
  */
 function sealed(svg) {
-  return svg.replace(/((?:xlink:)?href\s*=\s*)("([^"]*)"|'([^']*)')/gi, (all, head, quoted, a, b) => {
-    const value = (a !== undefined ? a : b || '').trim();
-    return value.startsWith('#') || /^data:image\/(png|jpe?g|gif)[;,]/i.test(value) ? all : `${head}"#"`;
-  });
+  const safe = plan.sealSvg(svg);
+  if (safe === null) throw new Error('the SVG could not be read');
+  return safe;
 }
 
 /** One picture: { id, svg, width, height } to { id, width, height, rgba }, straight alpha. */

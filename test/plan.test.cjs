@@ -392,3 +392,27 @@ test('a finished icon with background "auto" and solid false gets no background'
   p.targets[0].solid = true;
   assert.equal(o({ edge: '#2f9e6e', padding: 0 }).background, '#2f9e6e', 'a solid one keeps its background');
 });
+
+test('checkSvg reads attributes properly: a quoted decoy in another attribute hides nothing, and an encoded or prefixed href is still an href', () => {
+  const refused = [
+    `<svg><image title='href="#' xlink:href='file:///etc/hosts' z='"' width="9" height="9"/></svg>`,
+    `<svg><image title="href='#'" href="file:///etc/hosts" z="'"/></svg>`,
+    '<svg><image href="&#x66;ile:///etc/hosts"/></svg>',
+    '<svg><image href="&#102;ile:///etc/hosts"/></svg>',
+    '<svg xmlns:q="http://www.w3.org/1999/xlink"><image q:href="/etc/hosts"/></svg>',
+    '<svg><image\nhref\n=\n"/etc/hosts"/></svg>',
+    '<svg><rect style="fill:url(file:///etc/hosts)"/></svg>',
+    '<svg><rect style="fill:url(&#x66;ile:///etc/hosts)"/></svg>',
+    '<svg><rect fill="url(file:///etc/hosts)"/></svg>',
+    '<svg><rect filter="url( \'file:///etc/hosts\' )"/></svg>',
+    '<svg><image href="C:\\Windows\\win.ini"/></svg>',
+    '<svg><image href="unterminated/></svg>',
+  ];
+  for (const text of refused) assert.equal(plan.checkSvg(text).ok, false, text);
+  const fine = [
+    `<svg viewBox="0 0 1 1"><rect title='href="http://a"' fill="red"/></svg>`,
+    '<svg viewBox="0 0 1 1"><!-- <image href="http://a"/> --><rect fill="red"/></svg>',
+    '<svg viewBox="0 0 1 1"><use xlink:href="#a"/><rect style="fill:url(#a)"/></svg>',
+  ];
+  for (const text of fine) assert.equal(plan.checkSvg(text).ok, true, text);
+});

@@ -190,3 +190,24 @@ test('fonts: the font shorthand is read, and entities in font-family are decoded
   assert.deepEqual(await miss('f4.svg', '<text style="font: 12px serif">a</text>'), []);
   assert.deepEqual(await miss('f5.svg', '<text style="font: italic bold 12px/1.5 sans-serif">a</text>'), []);
 });
+
+test('the second wall: a href to a local file reads nothing, whatever decoy or encoding surrounds it', async () => {
+  const secret = path.join(dir, 'secret.png');
+  fs.writeFileSync(secret, discPng(16));
+  const url = `file://${secret}`;
+  const variants = [
+    `<image title='href="#' xlink:href='${secret}' z='"' width="16" height="16"/>`,
+    `<image title='href="#' xlink:href='${url}' z='"' width="16" height="16"/>`,
+    `<image xlink:href="&#x2f;${secret.slice(1)}" width="16" height="16"/>`,
+    `<image href="${secret}" width="16" height="16"/>`,
+    `<image q:href="${secret}" width="16" height="16"/>`,
+  ];
+  for (const body of variants) {
+    const img = await draw(`<svg ${NS} xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:q="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">${body}</svg>`, 16);
+    assert.equal(inked(img), 0, body);
+  }
+  // And the control: a real picture inside the file still draws.
+  const data = `data:image/png;base64,${discPng(16).toString('base64')}`;
+  const ok = await draw(`<svg ${NS} xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16"><image xlink:href="${data}" width="16" height="16"/></svg>`, 16);
+  assert.ok(inked(ok) > 0);
+});

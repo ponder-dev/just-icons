@@ -212,15 +212,127 @@ function checkSvg(text) {
   if (/javascript:/i.test(text)) return bad(planWords.t('it has a javascript: address'));
   if (/<!ENTITY/i.test(text)) return bad(planWords.t('it defines an entity'));
   if (/<\?xml-stylesheet/i.test(text) || /@import/i.test(text)) return bad(planWords.t('it loads a style sheet'));
-  for (const m of text.matchAll(/(?:xlink:)?href\s*=\s*("([^"]*)"|'([^']*)')/gi)) {
-    const value = (m[2] !== undefined ? m[2] : m[3]).trim();
-    if (!(value.startsWith('#') || /^data:image\/(png|jpe?g|gif|webp)[;,]/i.test(value))) return bad(planWords.t('it points at something outside the file'));
+  const scan = svgAttributes(text);
+  if (scan.error) return bad(planWords.t('it is not a well-formed SVG'));
+  for (const a of scan.attributes) {
+    if (isHref(a.name) && !allowedAddress(a.value, true)) return bad(planWords.t('it points at something outside the file'));
+    if (hasOutsideUrl(a.value)) return bad(planWords.t('it points at something outside the file'));
   }
-  for (const m of text.matchAll(/url\(\s*(['"]?)([^)'"]*)\1\s*\)/gi)) {
-    const value = m[2].trim();
-    if (!(value.startsWith('#') || /^data:image\/(png|jpe?g|gif|webp)[;,]/i.test(value))) return bad(planWords.t('it points at something outside the file'));
-  }
+  if (hasOutsideUrl(text) || hasOutsideUrl(decodeXml(text))) return bad(planWords.t('it points at something outside the file'));
   return { ok: true };
+}
+
+/*
+ * Attributes are read the way an XML parser reads them, not with a pattern:
+ * a quoted value can hold anything, including the text of another attribute,
+ * so a pattern can be fooled by a decoy. This walks the tags, skipping
+ * comments, CDATA, processing instructions and the DOCTYPE, and returns every
+ * attribute of every start tag with where its value sits. { error: true } when
+ * the text is not well formed enough to walk.
+ */
+function svgAttributes(text) {
+  const attributes = [];
+  const n = text.length;
+  let i = 0;
+  const skipTo = (marker, from) => { const k = text.indexOf(marker, from); return k < 0 ? -1 : k + marker.length; };
+  while (i < n) {
+    const lt = text.indexOf('<', i);
+    if (lt < 0) break;
+    if (text.startsWith('<!--', lt)) { i = skipTo('-->', lt + 4); if (i < 0) return { error: true, attributes }; continue; }
+    if (text.startsWith('<![CDATA[', lt)) { i = skipTo(']]>', lt + 9); if (i < 0) return { error: true, attributes }; continue; }
+    if (text.startsWith('<?', lt)) { i = skipTo('?>', lt + 2); if (i < 0) return { error: true, attributes }; continue; }
+    if (text.startsWith('<!', lt)) {
+      // A DOCTYPE: up to its closing >, past quotes and an internal subset in [ ].
+      let j = lt + 2;
+      let depth = 0;
+      let quote = '';
+      for (; j < n; j++) {
+        const c = text[j];
+        if (quote) { if (c === quote) quote = ''; } else if (c === '"' || c === "'") quote = c;
+        else if (c === '[') depth++;
+        else if (c === ']') depth--;
+        else if (c === '>' && depth <= 0) break;
+      }
+      if (j >= n) return { error: true, attributes };
+      i = j + 1;
+      continue;
+    }
+    if (text[lt + 1] === '/') { i = skipTo('>', lt + 2); if (i < 0) return { error: true, attributes }; continue; }
+    // A start tag: name, then attributes.
+    let j = lt + 1;
+    while (j < n && !/[\s/>]/.test(text[j])) j++;
+    for (;;) {
+      while (j < n && /\s/.test(text[j])) j++;
+      if (j >= n) return { error: true, attributes };
+      if (text[j] === '>') { j++; break; }
+      if (text[j] === '/') { j++; continue; }
+      const nameStart = j;
+      while (j < n && !/[\s=/>]/.test(text[j])) j++;
+      const name = text.slice(nameStart, j);
+      while (j < n && /\s/.test(text[j])) j++;
+      if (text[j] !== '=') { if (!name) return { error: true, attributes }; attributes.push({ name, value: '', start: j, end: j }); continue; }
+      j++;
+      while (j < n && /\s/.test(text[j])) j++;
+      const quote = text[j];
+      if (quote !== '"' && quote !== "'") return { error: true, attributes };
+      const close = text.indexOf(quote, j + 1);
+      if (close < 0) return { error: true, attributes };
+      attributes.push({ name, value: decodeXml(text.slice(j + 1, close)), start: j + 1, end: close });
+      j = close + 1;
+    }
+    i = j;
+  }
+  return { error: false, attributes };
+}
+
+/** XML character and entity references, decoded the way a parser decodes them. */
+function decodeXml(text) {
+  const named = { quot: '"', apos: "'", amp: '&', lt: '<', gt: '>' };
+  return String(text).replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));/gi, (all, hex, dec, name) => {
+    if (name) return Object.prototype.hasOwnProperty.call(named, name.toLowerCase()) ? named[name.toLowerCase()] : all;
+    try { return String.fromCodePoint(hex ? parseInt(hex, 16) : parseInt(dec, 10)); } catch (e) { return all; }
+  });
+}
+
+/** An attribute that is an address whatever namespace prefix it has: href, xlink:href, q:href. */
+function isHref(name) {
+  return /(?:^|:)href$/i.test(name);
+}
+
+const DATA_PICTURE = /^data:image\/(png|jpe?g|gif|webp)[;,]/i;
+
+/** Whether an address stays inside the file: #id, or an embedded picture. */
+function allowedAddress(value) {
+  const v = String(value).trim();
+  return v.startsWith('#') || DATA_PICTURE.test(v);
+}
+
+/** Whether any url(...) in the text points outside the file. */
+function hasOutsideUrl(text) {
+  for (const m of String(text).matchAll(/url\(\s*(['"]?)([^)'"]*)\1\s*\)/gi)) {
+    if (!allowedAddress(m[2])) return true;
+  }
+  return false;
+}
+
+/*
+ * The SVG with every address that is not #id or an embedded picture blanked:
+ * the second wall, for text that reaches the drawer without checkSvg. An
+ * attribute whose url() leaves the file is emptied. A text that cannot be
+ * walked comes back null.
+ */
+function sealSvg(text) {
+  const scan = svgAttributes(text);
+  if (scan.error) return null;
+  let out = text;
+  for (const a of scan.attributes.slice().reverse()) {
+    let replacement = null;
+    if (isHref(a.name) && !allowedAddress(a.value)) replacement = '#';
+    else if (hasOutsideUrl(a.value)) replacement = '';
+    if (replacement !== null) out = out.slice(0, a.start) + replacement + out.slice(a.end);
+  }
+  // Style text between tags: any url() that leaves the file becomes url(#).
+  return out.replace(/url\(\s*(['"]?)([^)'"]*)\1\s*\)/gi, (all, q, v) => (allowedAddress(v) ? all : 'url(#)'));
 }
 
 /*
@@ -630,7 +742,7 @@ const justiconsPlan = {
   many, humanSize, escapeHtml, useWords, words,
   normaliseHex, hexToRgb, shortNameFor,
   safeFileName, freeName, isDeviceName, outputFolderName, logoNames, HEAVY_SVG_BYTES,
-  checkSvg, svgShape, prepareSvg,
+  checkSvg, svgShape, prepareSvg, sealSvg,
   builtinPreset, validatePreset,
   layout, looks, planIcons, toManifest, toHead, mimeFor,
 };
