@@ -592,12 +592,15 @@ function listLogos(folder) {
   return { folder: dirPath, logos, usable: logos.filter((l) => l.ok), more: Math.max(0, wanted.length - MAX_LISTED) };
 }
 
+/** A name as the folders of any system compare it: composed form, case folded. */
+const fold = (name) => name.normalize('NFC').toLowerCase().normalize('NFC');
+
 /** True when something is at `p`, or at a path that differs from it only by letter case. */
 function existsAnyCase(p) {
   if (fs.existsSync(p)) return true;
   try {
-    const want = path.basename(p).toLowerCase();
-    return fs.readdirSync(path.dirname(p)).some((n) => n.toLowerCase() === want);
+    const want = fold(path.basename(p));
+    return fs.readdirSync(path.dirname(p)).some((n) => fold(n) === want);
   } catch (err) { return false; }
 }
 
@@ -609,7 +612,7 @@ function existsAnyCase(p) {
 function outFolders(files, { outputFor = null } = {}) {
   // Names are compared without regard to case on every platform: a folder made on Linux stays valid
   // when it is copied to Windows or a Mac, where Mark and mark are the same name.
-  const key = (p) => path.resolve(p).toLowerCase();
+  const key = (p) => fold(path.resolve(p));
   const taken = new Set();
   const out = [];
   for (const file of files) {

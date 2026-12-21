@@ -788,3 +788,19 @@ test('a batch that succeeds with --replace leaves no backups', async () => {
   assert.notEqual(fs.readFileSync(path.join(mine, 'icon-32.png'), 'utf8'), 'old');
   assert.deepEqual(fs.readdirSync(mine), ['icon-32.png']);
 });
+
+test('output folder names are the same folder whether composed or decomposed, and whatever the case', () => {
+  const d = logoFolder('nfc', {});
+  const composed = path.join(d, 'caf\u00e9.svg');
+  const decomposed = path.join(d, 'cafe\u0301.svg');
+  const [a, b] = engine.outFolders([composed, decomposed]);
+  assert.notEqual(a.normalize('NFC').toLowerCase(), b.normalize('NFC').toLowerCase(), 'two logos never get one folder');
+  const upper = path.join(d, 'CAF\u00c9.svg');
+  const [c, e] = engine.outFolders([composed, upper]);
+  assert.notEqual(c.normalize('NFC').toLowerCase(), e.normalize('NFC').toLowerCase());
+  // A folder already there under the other form of the name is taken.
+  fs.mkdirSync(path.join(d, 'cafe\u0301 (icons)'));
+  const [f] = engine.outFolders([path.join(d, 'caf\u00e9.svg')]);
+  assert.match(path.basename(f).normalize('NFC'), /^caf\u00e9 \(icons\) 2$/);
+  assert.equal(engine.existsAnyCase(path.join(d, 'caf\u00e9 (icons)')), true);
+});
