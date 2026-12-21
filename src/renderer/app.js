@@ -99,7 +99,9 @@ let madeAny = false;     // something was made in this flow turn, so Done may be
 const belt = Kit.turn({ bridge: api.turn, onFiles: (paths) => { madeAny = false; lookAt(paths); } });
 start.buttons.change.id = 'change';
 
-// The Icons -> Peek hint. Kit.FAMILY lists the released tools, Just Peek among them.
+// The Icons -> Peek hint. Kit.FAMILY lists the released tools; Just Peek is added here
+// until the kit's list carries it (the kit's own opener does not yet know its page either).
+if (!Kit.FAMILY.justpeek) Kit.FAMILY.justpeek = 'Just Peek';
 const familyHint = Kit.hint(el('family-hint'), { open: (id) => api.openSibling(id) });
 
 const run = Kit.run(el('run'), {
