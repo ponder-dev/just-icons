@@ -771,8 +771,15 @@ async function checkLanguageSwitch(win) {
     cdp.attach('1.3');
     await js(`window.localStorage.clear()`);
     await js(`window.Kit.chooseLanguage; window.localStorage.setItem('kit.settings', JSON.stringify({ language: 'es' }))`);
+    // Reload only once the page has finished loading, so two loads never overlap.
+    if (win.webContents.isLoading()) await new Promise((r) => win.webContents.once('did-stop-loading', r));
     win.webContents.reload();
-    if (!await reloaded('es')) return problems.push('the window did not come up in the language the footer stored');
+    if (!await reloaded('es')) {
+      // Say what the page did load, so a failure here explains itself.
+      let seen = '';
+      try { seen = await js(`JSON.stringify({ ready: document.readyState, lang: document.documentElement.lang, scripts: [...document.scripts].map((s) => s.src.split('/').pop()), plan: typeof window.justiconsPlan, kit: typeof window.Kit, api: typeof window.justicons })`); } catch (e) { seen = 'the page could not be read: ' + e.message; }
+      return problems.push('the window did not come up in the language the footer stored: ' + seen);
+    }
     // A logo in, a target unticked, a result made: all of it is still there after the switch.
     const logo = path.join(base, 'My Logo.svg');
     fs.writeFileSync(logo, LOGO_SVG);
