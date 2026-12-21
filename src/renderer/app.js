@@ -99,9 +99,7 @@ let madeAny = false;     // something was made in this flow turn, so Done may be
 const belt = Kit.turn({ bridge: api.turn, onFiles: (paths) => { madeAny = false; lookAt(paths); } });
 start.buttons.change.id = 'change';
 
-// The Icons -> Preview hint. Kit.FAMILY lists the released tools; Just Preview is added here
-// until the kit's list carries it (see the report's kit asks).
-if (!Kit.FAMILY.justpreview) Kit.FAMILY.justpreview = 'Just Preview';
+// The Icons -> Peek hint. Kit.FAMILY lists the released tools, Just Peek among them.
 const familyHint = Kit.hint(el('family-hint'), { open: (id) => api.openSibling(id) });
 
 const run = Kit.run(el('run'), {
@@ -1237,7 +1235,7 @@ function showDone() {
 
   // Icons -> Preview: the head lines are in the folder, so say what checks them.
   if (groups.some((g) => g.outputs.some((o) => o.kind === 'head'))) {
-    familyHint.show('justpreview', t('head.html holds the lines to paste into your pages. Just Preview checks a page for them.'));
+    familyHint.show('justpeek', t('head.html holds the lines to paste into your pages. Just Peek checks a page for them.'));
   }
 
   const lines = [];

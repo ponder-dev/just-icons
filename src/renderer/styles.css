@@ -58,7 +58,7 @@
   .ws-choices .t-f { padding: var(--space-3) 0; }
   .ws-choices .t-f > label { margin-bottom: 6px; }
   /* After a save the card sits under the button and the settings must still fit whole above it, so the
-     hint to Just Preview steps aside (it is kept for tall windows). The card's own lines are cut down by
+     hint to Just Peek steps aside (it is kept for tall windows). The card's own lines are cut down by
      the window's script (see compactCard in app.js), not restyled here. */
   .ws-foot:has(#run[data-state="done"], #run[data-state="failed"]) #family-hint { display: none; }
   #run:not(:empty) { margin-top: var(--space-2); }
@@ -100,7 +100,7 @@
   #targets-yours { max-height: 44px; }
   .t-presets > label { display: none; }   /* the buttons say what they are; the line of text above them stays */
   .t-presets > .hint { margin: 0 0 var(--space-2); }
-  /* The hint to Just Preview comes with a finished run; on a short window the
+  /* The hint to Just Peek comes with a finished run; on a short window the
      run's card already fills the foot, so the hint steps aside there and
      every setting stays in view. */
   .ws-foot:has(#run[data-state="done"], #run[data-state="failed"]) #family-hint { display: none; }

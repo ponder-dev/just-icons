@@ -47,12 +47,12 @@ sentence naming the folder or file, never the whole path or the system's own err
 **What it fetches.** Nothing. No network of any kind; nothing is uploaded.
 
 **How it fits with the other two.**
-- Just Preview -> Just Icons: when a page has no favicon, a broken one, no Apple
-  touch icon or no manifest icons, Preview says "Make them with Just Icons".
-- Just Icons -> Just Preview: the done line says `head.html` can be checked
-  against a page with Just Preview. Hints only point; no app launches another
+- Just Peek -> Just Icons: when a page has no favicon, a broken one, no Apple
+  touch icon or no manifest icons, Peek says "Make them with Just Icons".
+- Just Icons -> Just Peek: the done line says `head.html` can be checked
+  against a page with Just Peek. Hints only point; no app launches another
   or passes it anything.
-- Both are about one site: Icons makes the files, Preview reads what a page says.
+- Both are about one site: Icons makes the files, Peek reads what a page says.
 
 **The switches.** Four open choices, each with its default and its tests, are
 in `SWITCHES.md`.

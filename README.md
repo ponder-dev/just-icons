@@ -29,7 +29,7 @@ beside them, and the main button at the foot of the left column.
    line say so in one sentence naming the folder, never the system's raw error.
 
 Done names the folder (not its whole path) and shows the finished files, on a light page or a dark one, can open a
-preview sheet in your browser, and points to Just Preview for checking a page
+preview sheet in your browser, and points to Just Peek for checking a page
 against the `head.html` it wrote.
 
 ### Your own targets, and presets

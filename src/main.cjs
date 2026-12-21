@@ -336,7 +336,7 @@ function registerHandlers({ argv = process.argv } = {}) {
     getWindow: () => win,
     afterAnswer: () => { if (process.env.JUST_TEST_NO_WINDOW !== '1') setTimeout(() => app.quit(), 1500); },
   });
-  // The family hint ("Check a page with Just Preview") asks for a sibling by id; this opens that tool's page and nothing else.
+  // The family hint ("Check a page with Just Peek") asks for a sibling by id; this opens that tool's page and nothing else.
   family({ ipcMain, shell });
   // Nothing in this app navigates and nothing opens a second window of its
   // own, so both are refused rather than filtered. There is no allowlist to

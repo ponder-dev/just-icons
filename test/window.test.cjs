@@ -539,7 +539,7 @@ async function checkTheWindow(win) {
     if (!/^\d+ files?, /.test(madeDetail)) problems.push('a tall window should keep the card\'s size line: ' + madeDetail);
     if (made.where !== '') problems.push('a window 800 high should leave the where line out of the card: ' + made.where);
     if (!/^Made \d+ icons in My Logo \(icons\)$/.test(made.title) || made.reveal !== 'Show me the folder' || made.again !== 'Start again') problems.push('the done line is wrong: ' + JSON.stringify(made));
-    if (made.hint !== 'justpreview' || !/Just Preview/.test(made.hintText)) problems.push('the done line should offer Just Preview as a family hint: ' + JSON.stringify([made.hint, made.hintText]));
+    if (made.hint !== 'justpeek' || !/Just Peek/.test(made.hintText)) problems.push('the done line should offer Just Peek as a family hint: ' + JSON.stringify([made.hint, made.hintText]));
     if (made.dimmed || made.heading !== 'What was made') problems.push('after a run the pane should show the files that were written, not the plan: ' + JSON.stringify(made));
     // No tab for the run: its card is under the main button, wholly in view (the tool scrolled it there).
     for (const [w, h] of [[main.WINDOW_OPTIONS.width, main.WINDOW_OPTIONS.height], [main.WINDOW_OPTIONS.width, main.WINDOW_OPTIONS.minHeight]]) {
@@ -840,7 +840,7 @@ async function checkYourTurn(win) {
     const work = path.join(run, `turn-${n}`);
     fs.mkdirSync(work, { recursive: true });
     const h = { schema: 'ponderdev.turn/1', flow: 'Brand kit', step: n, of: 4, tool: 'justicons', files: [logo], address: null, args: [],
-      workDir: work, done: path.join(run, `turn-${n}.done.json`), rest: [{ tool: 'justpreview', mode: 'auto' }], ...extra };
+      workDir: work, done: path.join(run, `turn-${n}.done.json`), rest: [{ tool: 'justpeek', mode: 'auto' }], ...extra };
     const file = path.join(run, `turn-${n}.json`);
     fs.writeFileSync(file, JSON.stringify(h));
     return { h, file };
@@ -871,7 +871,7 @@ async function checkYourTurn(win) {
     if (!(await until(`/will go into a new folder/.test(document.getElementById('note').textContent)`))) problems.push('turn: the handed logo did not load: ' + await js(`JSON.stringify([document.getElementById('start').hidden, document.getElementById('go').disabled, document.getElementById('note').textContent, document.body.innerText.slice(0,200)])`));
     if (/beside the logo/.test(await js(`document.getElementById('note').textContent`))) problems.push('turn: the note still says the icons go beside the logo');
     let b = await bar();
-    if (!b || b.where !== 'Step 2 of 4 in Brand kit' || b.next !== 'Next: Just Preview') problems.push('turn: the bar says ' + JSON.stringify(b));
+    if (!b || b.where !== 'Step 2 of 4 in Brand kit' || b.next !== 'Next: Just Peek') problems.push('turn: the bar says ' + JSON.stringify(b));
     if (b && (!b.done || !b.actions)) problems.push('turn: Done was awake before there was a result: ' + JSON.stringify(b));
     if (b && b.high > 40) problems.push('turn: the bar is ' + b.high + ' pixels tall, it should be one slim strip');
     problems.push(...(await fitCheck(win, [[main.WINDOW_OPTIONS.width, main.WINDOW_OPTIONS.height], [main.WINDOW_OPTIONS.width, main.WINDOW_OPTIONS.minHeight]])).map((p) => 'fit in a flow: ' + p));
