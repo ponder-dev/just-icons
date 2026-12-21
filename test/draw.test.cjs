@@ -211,3 +211,30 @@ test('the second wall: a href to a local file reads nothing, whatever decoy or e
   const ok = await draw(`<svg ${NS} xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16"><image xlink:href="${data}" width="16" height="16"/></svg>`, 16);
   assert.ok(inked(ok) > 0);
 });
+
+test('CSS that resvg 2.6.2 was seen to draw differently (transform units, transform-origin, transform-box, hue units) is a warning; what it draws like a browser is not', async () => {
+  const R = 'x="5" y="15" width="30" height="8" fill="red"';
+  const warned = {
+    'rotate in deg': `<rect ${R} style="transform:rotate(45deg)"/>`,
+    'rotate in turn': `<style>.a{transform:rotate(0.125turn)}</style><rect ${R} class="a"/>`,
+    'translate in px': `<rect ${R} style="transform:translate(10px,5px)"/>`,
+    'skew in deg': `<rect ${R} style="transform: skewX(20deg)"/>`,
+    'translateX': `<rect ${R} style="transform:translateX(5)"/>`,
+    'attribute with a unit': `<rect ${R} transform="rotate(45deg)"/>`,
+    'transform-origin': `<rect ${R} style="transform:rotate(45);transform-origin:20px 19px"/>`,
+    'transform-origin attribute': `<rect ${R} transform="rotate(45)" transform-origin="20 19"/>`,
+    'transform-box': `<rect ${R} style="transform-box:fill-box"/>`,
+    'hue in deg': '<rect width="64" height="64" fill="hsl(120deg 100% 50%)"/>',
+  };
+  const quiet = {
+    'plain transform': `<rect ${R} style="transform:rotate(45) translate(2,3) scale(1.5)"/>`,
+    'attribute transform': `<rect ${R} transform="rotate(45 20 19)"/>`,
+    'space separated colours': '<rect width="64" height="64" fill="rgb(0 255 0)"/><rect width="9" height="9" style="fill:hsl(0 100% 50%)"/>',
+    'mix-blend-mode': `<rect width="64" height="64" fill="blue"/><rect ${R} style="mix-blend-mode:multiply"/>`,
+    'filter functions': `<rect ${R} style="filter:blur(2px) grayscale(1)"/>`,
+    'a text that only says so': '<text>transform: rotate(45deg); transform-origin</text>',
+  };
+  const things = async (body) => (await engine.inspectLogo(write('css2.svg', `<svg ${NS} viewBox="0 0 64 64">${body}</svg>`))).warnings.filter((x) => x.kind === 'css-differs');
+  for (const [name, body] of Object.entries(warned)) assert.equal((await things(body)).length, 1, name);
+  for (const [name, body] of Object.entries(quiet)) assert.deepEqual(await things(body), [], name);
+});

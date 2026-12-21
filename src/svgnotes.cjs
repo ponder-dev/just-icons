@@ -18,6 +18,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const plan = require('./plan.js');
 
 const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'inherit', 'initial', 'unset']);
 
@@ -169,6 +170,31 @@ function familyLists(text) {
   return lists.map(decodeEntities).map((l) => l.split(',').map(unquote).filter(Boolean)).filter((l) => l.length);
 }
 
+/*
+ * What resvg 2.6.2 was seen to do with transforms (drawn with and without each
+ * and compared with the same shape moved by hand): it reads only the SVG 1
+ * functions (matrix, translate, scale, rotate, skewX, skewY) with plain
+ * numbers, in a transform attribute or in CSS. A unit (45deg, 10px, 0.1turn), any
+ * other function (translateX, rotateZ, translate3d, perspective) or a
+ * transform-origin or transform-box leaves the whole transform undone, where a
+ * browser applies it. Unit-less numbers, space separated colours (rgb(0 0 0)),
+ * mix-blend-mode and the CSS filter functions it draws as a browser does.
+ */
+function transformDiffers(text, css) {
+  const values = [];
+  for (const m of css.matchAll(/(?<![\w-])transform\s*:\s*([^;}]*)/gi)) values.push(m[1]);
+  if (/(?<![\w-])transform-(origin|box)\s*:/i.test(css)) return true;
+  const scan = plan.svgAttributes(text);
+  for (const a of scan.attributes || []) {
+    if (/^transform-(origin|box)$/i.test(a.name)) return true;
+    if (/^transform$/i.test(a.name)) values.push(a.value);
+  }
+  return values.some((v) => {
+    if (/[\d.]\s*(?:deg|rad|grad|turn|px|em|rem|%|pt|pc|cm|mm|in|vw|vh)\b|[\d.]%/i.test(v)) return true;
+    return [...v.matchAll(/([a-z][a-z0-9]*)\s*\(/gi)].some((f) => !/^(matrix|translate|scale|rotate|skewx|skewy)$/i.test(f[1]) && !/^(none|inherit|initial|unset)$/i.test(f[1]));
+  });
+}
+
 /** The things in the logo's CSS and colours the drawer does not do the way a browser does. */
 function cssThings(text, words) {
   const found = [];
@@ -182,7 +208,8 @@ function cssThings(text, words) {
   if (/@font-face/i.test(styles)) add(words.t('a font carried inside the logo'));
   if (/:(not|is|where|has|root|nth-[a-z-]+|last-child|only-child|first-of-type|last-of-type|only-of-type|empty|target|checked|disabled|enabled)\b/i.test(styles.replace(/\{[^}]*\}/g, '{}'))) add(words.t('style selectors this tool does not know'));
   if (/\b(calc|clamp|env)\(/i.test(text)) add(words.t('calculated lengths (calc())'));
-  if (/\b(oklch|oklab|lab|lch|hwb|color-mix|light-dark|color)\(/i.test(text.replace(/<!--[\s\S]*?-->/g, '')) || /\b(rgb|rgba|hsl|hsla)\([^)]*\//i.test(text)) add(words.t('modern colour notation'));
+  if (/\b(oklch|oklab|lab|lch|hwb|color-mix|light-dark|color)\(/i.test(text.replace(/<!--[\s\S]*?-->/g, '')) || /\b(rgb|rgba|hsl|hsla)\([^)]*\//i.test(text) || /\bhsla?\(\s*[-+]?[\d.]+(deg|rad|grad|turn)/i.test(text)) add(words.t('modern colour notation'));
+  if (transformDiffers(text, css)) add(words.t('CSS transforms with units, transform-origin or transform-box'));
   if (/context-(fill|stroke)/i.test(text)) add(words.t('context-fill or context-stroke'));
   return found;
 }

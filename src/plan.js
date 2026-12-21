@@ -742,7 +742,7 @@ const justiconsPlan = {
   many, humanSize, escapeHtml, useWords, words,
   normaliseHex, hexToRgb, shortNameFor,
   safeFileName, freeName, isDeviceName, outputFolderName, logoNames, HEAVY_SVG_BYTES,
-  checkSvg, svgShape, prepareSvg, sealSvg,
+  checkSvg, svgShape, prepareSvg, sealSvg, svgAttributes,
   builtinPreset, validatePreset,
   layout, looks, planIcons, toManifest, toHead, mimeFor,
 };
