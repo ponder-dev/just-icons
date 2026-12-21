@@ -27,7 +27,7 @@
   },
   "{file} appeared while this ran. Nothing was written over it.": {
     "where": [
-      "src/engine.cjs:533"
+      "src/engine.cjs:534"
     ],
     "context": [
       "if (!existed && fs.existsSync(finalPath)) throw fail('exists', say().t('{file} appeared while this ran. Nothing was written over it.', { file: out.file }), { clashes: [out.file] });"
@@ -35,15 +35,17 @@
   },
   "{file} could not be drawn.": {
     "where": [
+      "src/engine.cjs:456",
       "src/main.cjs:677"
     ],
     "context": [
+      "if (smallLook.failed) throw fail('failed', say().t('{file} could not be drawn.', { file: path.basename(opts.smallLogo || '') }));",
       "if (!made) throw new Error(words.t('{file} could not be drawn.', { file: target.file }));"
     ]
   },
   "{file} is a copy of the logo and the logo is {size}, which is slow for a tab icon. A simpler SVG, or switching {file} off, keeps pages quick.": {
     "where": [
-      "src/plan.js:672"
+      "src/plan.js:675"
     ],
     "context": [
       "warnings.push({ id: t.id, kind: 'heavy-svg', detail: planWords.t('{file} is a copy of the logo and the logo is {size}, which is slow for a tab icon. A simpler SVG, or switching {file} off, keeps pages quick.', { file: t."
@@ -51,7 +53,7 @@
   },
   "{file} is drawn bigger than the logo ({width} by {height}) and will be soft.": {
     "where": [
-      "src/plan.js:668"
+      "src/plan.js:671"
     ],
     "context": [
       "warnings.push({ id: t.id, kind: 'small-source', detail: planWords.t('{file} is drawn bigger than the logo ({width} by {height}) and will be soft.', { file: t.file, width: logo.width, height: logo.height }) });"
@@ -83,7 +85,7 @@
   },
   "{file}: part of the logo reaches {percent}% of the way from the centre, outside the 40% safe circle phones keep, so a circular crop may cut it. Padding of {need}% on this target would keep it inside.": {
     "where": [
-      "src/engine.cjs:496"
+      "src/engine.cjs:497"
     ],
     "context": [
       "} else warnings.push({ id: out.id, kind: 'safe-zone', detail: say().t('{file}: part of the logo reaches {percent}% of the way from the centre, outside the 40% safe circle phones keep, so a circular crop may cut it. Paddi"
@@ -91,7 +93,7 @@
   },
   "{file}: the logo is used as it is, and part of it reaches {percent}% of the way from the centre, so a phone that crops icons to a circle may cut it.": {
     "where": [
-      "src/engine.cjs:495"
+      "src/engine.cjs:496"
     ],
     "context": [
       "warnings.push({ id: out.id, kind: 'safe-zone', detail: say().t('{file}: the logo is used as it is, and part of it reaches {percent}% of the way from the centre, so a phone that crops icons to a circle may cut it.', { fil"
@@ -123,7 +125,7 @@
   },
   "{id}: {detail}": {
     "where": [
-      "src/engine.cjs:507"
+      "src/engine.cjs:508"
     ],
     "context": [
       "if (!buffers.some((b) => b.out.kind === 'image')) throw fail('failed', say().t('no icon could be made: {reasons}', { reasons: failed.map((f) => say().t('{id}: {detail}', { id: f.id, detail: f.detail })).join('; ') }));"
@@ -316,7 +318,7 @@
   },
   "{name} is not a folder.": {
     "where": [
-      "src/engine.cjs:580"
+      "src/engine.cjs:581"
     ],
     "context": [
       "if (!fs.statSync(dirPath).isDirectory()) throw fail('not-a-folder', say().t('{name} is not a folder.', { name: path.basename(dirPath) }));"
@@ -426,7 +428,7 @@
   },
   "a preset is a JSON object": {
     "where": [
-      "src/plan.js:451"
+      "src/plan.js:454"
     ],
     "context": [
       "return { ok: false, preset: null, problems: [{ target: null, field: null, message: planWords.t('a preset is a JSON object') }] };"
@@ -458,7 +460,7 @@
   },
   "a target is an object": {
     "where": [
-      "src/plan.js:490"
+      "src/plan.js:493"
     ],
     "context": [
       "if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { add(label, null, planWords.t('a target is an object')); return; }"
@@ -512,7 +514,7 @@
   },
   "an SVG icon needs an SVG logo, and this logo is a PNG": {
     "where": [
-      "src/plan.js:640"
+      "src/plan.js:643"
     ],
     "context": [
       "skipped.push({ id: t.id, reason: 'needs-svg', detail: planWords.t('an SVG icon needs an SVG logo, and this logo is a PNG') });"
@@ -578,7 +580,7 @@
   },
   "at most {max} targets": {
     "where": [
-      "src/plan.js:481"
+      "src/plan.js:484"
     ],
     "context": [
       "if (list.length > MAX_TARGETS) add(null, 'targets', planWords.t('at most {max} targets', { max: MAX_TARGETS }));"
@@ -634,7 +636,7 @@
   },
   "cannot be transparent when solid is true": {
     "where": [
-      "src/plan.js:540"
+      "src/plan.js:543"
     ],
     "context": [
       "if (t.solid === true && t.background === 'transparent') bad('background', planWords.t('cannot be transparent when solid is true'));"
@@ -910,7 +912,7 @@
   },
   "has to be a colour like #23405e": {
     "where": [
-      "src/plan.js:467"
+      "src/plan.js:470"
     ],
     "context": [
       "if (!hex) { add(null, `site.${key}`, planWords.t('has to be a colour like #23405e')); site[key] = base[key]; } else site[key] = hex;"
@@ -918,7 +920,7 @@
   },
   "has to be a colour like #23405e, \"transparent\" or \"auto\"": {
     "where": [
-      "src/plan.js:536"
+      "src/plan.js:539"
     ],
     "context": [
       "if (!hex) bad('background', planWords.t('has to be a colour like #23405e, \"transparent\" or \"auto\"')); else t.background = hex;"
@@ -926,8 +928,8 @@
   },
   "has to be a file name": {
     "where": [
-      "src/plan.js:472",
-      "src/plan.js:501"
+      "src/plan.js:475",
+      "src/plan.js:504"
     ],
     "context": [
       "if (typeof site[key] !== 'string' || !name.ok) { add(null, `site.${key}`, name.reason || planWords.t('has to be a file name')); site[key] = base[key]; }",
@@ -936,7 +938,7 @@
   },
   "has to be a list of whole numbers from {min} to {max}": {
     "where": [
-      "src/plan.js:514"
+      "src/plan.js:517"
     ],
     "context": [
       "bad('sizes', planWords.t('has to be a list of whole numbers from {min} to {max}', { min: MIN_SIZE, max: MAX_ICO_SIZE }));"
@@ -944,7 +946,7 @@
   },
   "has to be a number from 0 to 0.45 (a fraction of the size)": {
     "where": [
-      "src/plan.js:531"
+      "src/plan.js:534"
     ],
     "context": [
       "if (typeof t.padding !== 'number' || !(t.padding >= 0 && t.padding <= 0.45)) bad('padding', planWords.t('has to be a number from 0 to 0.45 (a fraction of the size)'));"
@@ -952,7 +954,7 @@
   },
   "has to be a number from 0 to 0.5 (a fraction of the size)": {
     "where": [
-      "src/plan.js:529"
+      "src/plan.js:532"
     ],
     "context": [
       "if (typeof t.radius !== 'number' || !(t.radius >= 0 && t.radius <= 0.5)) bad('radius', planWords.t('has to be a number from 0 to 0.5 (a fraction of the size)'));"
@@ -960,7 +962,7 @@
   },
   "has to be a whole number from {min} to {max}": {
     "where": [
-      "src/plan.js:522"
+      "src/plan.js:525"
     ],
     "context": [
       "if (!intIn(t.size, MIN_SIZE, MAX_SIZE)) bad('size', planWords.t('has to be a whole number from {min} to {max}', { min: MIN_SIZE, max: MAX_SIZE }));"
@@ -968,8 +970,8 @@
   },
   "has to be lower case letters, digits and dashes": {
     "where": [
-      "src/plan.js:495",
-      "src/plan.js:554"
+      "src/plan.js:498",
+      "src/plan.js:557"
     ],
     "context": [
       "if (typeof t.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(t.id)) bad('id', planWords.t('has to be lower case letters, digits and dashes'));",
@@ -978,11 +980,11 @@
   },
   "has to be one of {list}": {
     "where": [
-      "src/plan.js:499",
-      "src/plan.js:527",
-      "src/plan.js:543",
+      "src/plan.js:502",
+      "src/plan.js:530",
       "src/plan.js:546",
-      "src/plan.js:550"
+      "src/plan.js:549",
+      "src/plan.js:553"
     ],
     "context": [
       "if (!FORMATS.includes(t.format)) bad('format', planWords.t('has to be one of {list}', { list: FORMATS.join(', ') }));",
@@ -992,7 +994,7 @@
   },
   "has to be text": {
     "where": [
-      "src/plan.js:463"
+      "src/plan.js:466"
     ],
     "context": [
       "if (typeof site[key] !== 'string') { add(null, `site.${key}`, planWords.t('has to be text')); site[key] = base[key]; }"
@@ -1000,10 +1002,10 @@
   },
   "has to be true or false": {
     "where": [
-      "src/plan.js:539",
-      "src/plan.js:544",
-      "src/plan.js:548",
-      "src/plan.js:552"
+      "src/plan.js:542",
+      "src/plan.js:547",
+      "src/plan.js:551",
+      "src/plan.js:555"
     ],
     "context": [
       "if (typeof t.solid !== 'boolean') bad('solid', planWords.t('has to be true or false'));",
@@ -1013,7 +1015,7 @@
   },
   "has to end in {ending} for a {format}": {
     "where": [
-      "src/plan.js:505"
+      "src/plan.js:508"
     ],
     "context": [
       "else if (FORMATS.includes(t.format) && !t.file.toLowerCase().endsWith(extensionFor(t.format))) bad('file', planWords.t('has to end in {ending} for a {format}', { ending: extensionFor(t.format), format: t.format }));"
@@ -1119,7 +1121,7 @@
   },
   "is the name of another target or of a file this tool writes": {
     "where": [
-      "src/plan.js:506"
+      "src/plan.js:509"
     ],
     "context": [
       "else if (seenFiles.has(t.file.toLowerCase())) bad('file', planWords.t('is the name of another target or of a file this tool writes'));"
@@ -1135,7 +1137,7 @@
   },
   "is used by another target": {
     "where": [
-      "src/plan.js:496"
+      "src/plan.js:499"
     ],
     "context": [
       "else if (seenIds.has(t.id)) bad('id', planWords.t('is used by another target'));"
@@ -1379,7 +1381,7 @@
   },
   "no icon could be made: {reasons}": {
     "where": [
-      "src/engine.cjs:507"
+      "src/engine.cjs:508"
     ],
     "context": [
       "if (!buffers.some((b) => b.out.kind === 'image')) throw fail('failed', say().t('no icon could be made: {reasons}', { reasons: failed.map((f) => say().t('{id}: {detail}', { id: f.id, detail: f.detail })).join('; ') }));"
@@ -1429,7 +1431,7 @@
   },
   "not named in --only": {
     "where": [
-      "src/plan.js:637"
+      "src/plan.js:640"
     ],
     "context": [
       "if (only && !named) { skipped.push({ id: t.id, reason: 'not-asked', detail: planWords.t('not named in --only') }); continue; }"
@@ -1437,7 +1439,7 @@
   },
   "nothing in the preset matched --only": {
     "where": [
-      "src/plan.js:686"
+      "src/plan.js:689"
     ],
     "context": [
       "if (only && !images.length) warnings.push({ id: null, kind: 'nothing-asked', detail: planWords.t('nothing in the preset matched --only') });"
@@ -1665,7 +1667,7 @@
   },
   "site has to be an object": {
     "where": [
-      "src/plan.js:460"
+      "src/plan.js:463"
     ],
     "context": [
       "if (input.site !== undefined && siteIn !== input.site) add(null, 'site', planWords.t('site has to be an object'));"
@@ -1681,7 +1683,7 @@
   },
   "size has to be a whole number from {min} to {max}.": {
     "where": [
-      "src/engine.cjs:695"
+      "src/engine.cjs:696"
     ],
     "context": [
       "if (!Number.isInteger(size) || size < plan.MIN_SIZE || size > plan.MAX_SIZE) throw fail('usage', say().t('size has to be a whole number from {min} to {max}.', { min: plan.MIN_SIZE, max: plan.MAX_SIZE }));"
@@ -1787,7 +1789,7 @@
   },
   "switched off in the preset": {
     "where": [
-      "src/plan.js:638"
+      "src/plan.js:641"
     ],
     "context": [
       "if (!t.enabled && !named) { skipped.push({ id: t.id, reason: 'disabled', detail: planWords.t('switched off in the preset') }); continue; }"
@@ -1811,7 +1813,7 @@
   },
   "targets has to be a list": {
     "where": [
-      "src/plan.js:478"
+      "src/plan.js:481"
     ],
     "context": [
       "add(null, 'targets', planWords.t('targets has to be a list'));"
@@ -1949,7 +1951,7 @@
   },
   "the logo is {width} by {height}, not square, so it is centred inside each icon with its shape kept.": {
     "where": [
-      "src/plan.js:630"
+      "src/plan.js:633"
     ],
     "context": [
       "warnings.push({ id: null, kind: 'not-square', detail: planWords.t('the logo is {width} by {height}, not square, so it is centred inside each icon with its shape kept.', { width: logo.width, height: logo.height }) });"
@@ -1957,7 +1959,7 @@
   },
   "the logo is {width} by {height}, small for a PNG; bigger icons will be scaled up and soft. An SVG, or a PNG of 1024 or more, gives sharper icons.": {
     "where": [
-      "src/plan.js:627"
+      "src/plan.js:630"
     ],
     "context": [
       "warnings.push({ id: null, kind: 'small-source', detail: planWords.t('the logo is {width} by {height}, small for a PNG; bigger icons will be scaled up and soft. An SVG, or a PNG of 1024 or more, gives sharper icons.', { w"
@@ -2055,7 +2057,7 @@
   },
   "There is no logo to make icons from.": {
     "where": [
-      "src/engine.cjs:649"
+      "src/engine.cjs:650"
     ],
     "context": [
       "if (!list.length) throw fail('usage', say().t('There is no logo to make icons from.'));"
@@ -2087,7 +2089,7 @@
   },
   "this is not a Just Icons preset (schema is \"{schema}\")": {
     "where": [
-      "src/plan.js:454"
+      "src/plan.js:457"
     ],
     "context": [
       "add(null, 'schema', planWords.t('this is not a Just Icons preset (schema is \"{schema}\")', { schema: input.schema }));"
@@ -2180,7 +2182,7 @@
   },
   "this preset is from a newer Just Icons than this one": {
     "where": [
-      "src/plan.js:456"
+      "src/plan.js:459"
     ],
     "context": [
       "add(null, 'schema', planWords.t('this preset is from a newer Just Icons than this one'));"
