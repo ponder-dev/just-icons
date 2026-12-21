@@ -761,3 +761,30 @@ test('a logo that draws nothing visible fails whole: a plain sentence, nothing w
     assert.equal(fs.existsSync(out), false, `${name}: nothing written`);
   }
 });
+
+test('a later logo failing in a batch restores what --replace overwrote and removes only what the run made', async () => {
+  const d = logoFolder('rollreplace', { 'a.png': discPng(64), 'b.png': discPng(64) });
+  const mine = path.join(d, 'a (icons)');
+  fs.mkdirSync(mine);
+  const theirs = Buffer.from('the user\'s own file');
+  fs.writeFileSync(path.join(mine, 'icon-32.png'), theirs);
+  fs.writeFileSync(path.join(mine, 'unrelated.txt'), 'keep');
+  const blocker = path.join(d, 'blocker');
+  fs.writeFileSync(blocker, 'a file where a folder should go');
+  const folders = [mine, path.join(blocker, 'b (icons)')];
+  await assert.rejects(engine.generateMany([path.join(d, 'a.png'), path.join(d, 'b.png')], { folders, only: ['icon-32', 'icon-48'], replace: true }));
+  assert.deepEqual(fs.readFileSync(path.join(mine, 'icon-32.png')), theirs, 'the replaced file is back exactly');
+  assert.equal(fs.existsSync(path.join(mine, 'icon-48.png')), false, 'a file the run created is gone');
+  assert.equal(fs.readFileSync(path.join(mine, 'unrelated.txt'), 'utf8'), 'keep');
+  assert.deepEqual(fs.readdirSync(mine).sort(), ['icon-32.png', 'unrelated.txt'], 'no backup left behind');
+});
+
+test('a batch that succeeds with --replace leaves no backups', async () => {
+  const d = logoFolder('rollok', { 'a.png': discPng(64) });
+  const mine = path.join(d, 'a (icons)');
+  fs.mkdirSync(mine);
+  fs.writeFileSync(path.join(mine, 'icon-32.png'), 'old');
+  await engine.generateMany([path.join(d, 'a.png')], { folders: [mine], only: ['icon-32'], replace: true });
+  assert.notEqual(fs.readFileSync(path.join(mine, 'icon-32.png'), 'utf8'), 'old');
+  assert.deepEqual(fs.readdirSync(mine), ['icon-32.png']);
+});

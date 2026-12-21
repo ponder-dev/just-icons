@@ -508,6 +508,7 @@ async function generate(logoFile, outDir, opts = {}) {
     try { fs.mkdirSync(folder, { recursive: true }); } catch (err) { throw writeFailure(err, path.basename(folder), { folder: true }); }
   }
   const created = [];
+  const replaced = []; // { path, backup }: the user's own files this run replaced, kept aside until the run is safe
   const parts = [];
   const results = [];
   let bytes = 0;
@@ -525,6 +526,11 @@ async function generate(logoFile, outDir, opts = {}) {
       const existed = clashes.includes(out.file);
       // Recheck at the last moment: a file that appeared since the check is not ours to replace.
       if (!existed && fs.existsSync(finalPath)) throw fail('exists', say().t('{file} appeared while this ran. Nothing was written over it.', { file: out.file }), { clashes: [out.file] });
+      if (existed && fs.existsSync(finalPath)) {
+        const backup = path.join(folder, `.${out.file}.was-${process.pid.toString(36)}`);
+        fs.renameSync(finalPath, backup);
+        replaced.push({ path: finalPath, backup });
+      }
       fs.renameSync(part, finalPath);
       parts.pop();
       if (!existed) created.push(finalPath);
@@ -536,10 +542,14 @@ async function generate(logoFile, outDir, opts = {}) {
   } catch (err) {
     for (const p of parts) fs.rmSync(p, { force: true });
     for (const p of created) fs.rmSync(p, { force: true });
+    for (const r of replaced) { fs.rmSync(r.path, { force: true }); try { fs.renameSync(r.backup, r.path); } catch (e) { /* the backup stays beside it */ } }
     if (madeFolder) { try { fs.rmdirSync(folder); } catch (e) { /* not empty: not ours alone */ } }
     throw writeFailure(err, writing || path.basename(folder));
   }
 
+  // Safe: the replaced files' backups go, unless a batch holds them until all its logos are done.
+  if (Array.isArray(opts.keepBackups)) opts.keepBackups.push(...replaced);
+  else for (const r of replaced) fs.rmSync(r.backup, { force: true });
   return {
     folder, input: path.resolve(logoFile), files: results.length, bytes, outputs: results,
     skipped: planned.skipped, warnings, failed,
@@ -633,6 +643,7 @@ async function generateMany(files, opts = {}) {
   for (const file of list) parseLogo(file, readLogoFile(file));
   const folders = given ? given.map((f) => path.resolve(f)) : outFolders(list, { outputFor });
   const made = [];
+  const backups = []; // files this batch replaced, each with the copy of what was there
   let at = 0;
   try {
     for (let i = 0; i < list.length; i++) {
@@ -641,19 +652,23 @@ async function generateMany(files, opts = {}) {
       const name = path.basename(list[i]);
       const existed = fs.existsSync(folders[i]);
       const result = await generate(list[i], folders[i], {
-        ...rest, ctl,
+        ...rest, ctl, keepBackups: backups,
         onProgress: (e) => { if (onProgress) onProgress({ ...e, fraction: (i + Math.min(1, e.fraction || 0)) / list.length, logo: name, index: i, count: list.length }); },
       });
       made.push({ ...result, name, madeFolder: !existed });
     }
+    for (const b of backups) fs.rmSync(b.backup, { force: true });
   } catch (err) {
     // Say which logo's folder it was, for the caller to name in its message.
     if (err && typeof err === 'object' && err.failedFolder === undefined) err.failedFolder = folders[at];
+    const restored = new Set(backups.map((b) => b.path));
     for (const m of made.reverse()) {
       if (m.dryRun) continue;
       if (m.madeFolder) fs.rmSync(m.folder, { recursive: true, force: true });
-      else for (const o of m.outputs) fs.rmSync(o.path, { force: true });
+      // A folder that was already there: only files this run made go; a replaced file is put back below.
+      else for (const o of m.outputs) if (!restored.has(o.path)) fs.rmSync(o.path, { force: true });
     }
+    for (const b of backups) { fs.rmSync(b.path, { force: true }); try { fs.renameSync(b.backup, b.path); } catch (e) { /* the copy stays beside it */ } }
     throw err;
   }
   return {
