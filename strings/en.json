@@ -18,7 +18,7 @@
   "{field} {message}": {
     "where": [
       "src/engine.cjs:147",
-      "src/renderer/app.js:809"
+      "src/renderer/app.js:811"
     ],
     "context": [
       "if (p.field) return say().t('{field} {message}', { field: p.field, message: p.message });",
@@ -99,7 +99,7 @@
   },
   "{folder}: {files}": {
     "where": [
-      "src/renderer/app.js:1286"
+      "src/renderer/app.js:1288"
     ],
     "context": [
       "where.textContent = t('{folder}: {files}', { folder: g.name, files: tn(g.files, '{n} file', '{n} files') });"
@@ -107,7 +107,7 @@
   },
   "{format}, {width} by {height}": {
     "where": [
-      "src/renderer/app.js:581"
+      "src/renderer/app.js:583"
     ],
     "context": [
       ": t('{format}, {width} by {height}', { format: target.format.toUpperCase(), width: target.size, height: target.size });"
@@ -115,7 +115,7 @@
   },
   "{id} could not be drawn: {detail}": {
     "where": [
-      "src/renderer/app.js:1245"
+      "src/renderer/app.js:1247"
     ],
     "context": [
       "for (const f of g.failed) lines.push(prefix + t('{id} could not be drawn: {detail}', { id: f.id, detail: f.detail }));"
@@ -131,8 +131,8 @@
   },
   "{kind}, {width} by {height}": {
     "where": [
-      "src/renderer/app.js:217",
-      "src/renderer/app.js:342"
+      "src/renderer/app.js:219",
+      "src/renderer/app.js:344"
     ],
     "context": [
       "? t('{kind}, {width} by {height}', { kind: logo.kind.toUpperCase(), width: logo.width, height: logo.height })",
@@ -141,7 +141,7 @@
   },
   "{kind}, {width} by {height} (drawn at any size)": {
     "where": [
-      "src/renderer/app.js:218"
+      "src/renderer/app.js:220"
     ],
     "context": [
       ": t('{kind}, {width} by {height} (drawn at any size)', { kind: logo.kind.toUpperCase(), width: logo.width, height: logo.height }),"
@@ -157,7 +157,7 @@
   },
   "{n} file for each of {logos} logos, each in its own new folder beside it.|{n} files for each of {logos} logos, each in its own new folder beside it.": {
     "where": [
-      "src/renderer/app.js:1075"
+      "src/renderer/app.js:1077"
     ],
     "context": [
       ": tn(per, '{n} file for each of {logos} logos, each in its own new folder beside it.', '{n} files for each of {logos} logos, each in its own new folder beside it.', { logos: chosen.length }))"
@@ -165,7 +165,7 @@
   },
   "{n} file for each of {logos} logos, each in its own new folder in the flow's folder.|{n} files for each of {logos} logos, each in its own new folder in the flow's folder.": {
     "where": [
-      "src/renderer/app.js:1074"
+      "src/renderer/app.js:1076"
     ],
     "context": [
       "? tn(per, '{n} file for each of {logos} logos, each in its own new folder in the flow\\'s folder.', '{n} files for each of {logos} logos, each in its own new folder in the flow\\'s folder.', { logos: chosen.length })"
@@ -173,7 +173,7 @@
   },
   "{n} file will go into a new folder beside the logo called {folder}.|{n} files will go into a new folder beside the logo called {folder}.": {
     "where": [
-      "src/renderer/app.js:1078"
+      "src/renderer/app.js:1080"
     ],
     "context": [
       ": tn(per, '{n} file will go into a new folder beside the logo called {folder}.', '{n} files will go into a new folder beside the logo called {folder}.', { folder: logo.folder }))"
@@ -181,7 +181,7 @@
   },
   "{n} file will go into a new folder in the flow's folder called {folder}.|{n} files will go into a new folder in the flow's folder called {folder}.": {
     "where": [
-      "src/renderer/app.js:1077"
+      "src/renderer/app.js:1079"
     ],
     "context": [
       "? tn(per, '{n} file will go into a new folder in the flow\\'s folder called {folder}.', '{n} files will go into a new folder in the flow\\'s folder called {folder}.', { folder: logo.folder })"
@@ -197,8 +197,8 @@
   },
   "{n} logo chosen|{n} logos chosen": {
     "where": [
-      "src/renderer/app.js:222",
-      "src/renderer/app.js:365"
+      "src/renderer/app.js:224",
+      "src/renderer/app.js:367"
     ],
     "context": [
       "name: tn(chosen.length, '{n} logo chosen', '{n} logos chosen'),",
@@ -207,7 +207,7 @@
   },
   "{n} logo in this folder. Choose the ones to make icons from.|{n} logos in this folder. Choose the ones to make icons from.": {
     "where": [
-      "src/renderer/app.js:287"
+      "src/renderer/app.js:289"
     ],
     "context": [
       ": tn(usable, '{n} logo in this folder. Choose the ones to make icons from.', '{n} logos in this folder. Choose the ones to make icons from.');"
@@ -215,7 +215,7 @@
   },
   "{n} other file dropped with it and ignored. Just Icons takes one logo at a time.|{n} other files dropped with it and ignored. Just Icons takes one logo at a time.": {
     "where": [
-      "src/renderer/app.js:200"
+      "src/renderer/app.js:202"
     ],
     "context": [
       "if (seen.extra > 0) lines.push(tn(seen.extra, '{n} other file dropped with it and ignored. Just Icons takes one logo at a time.', '{n} other files dropped with it and ignored. Just Icons takes one logo at a time.'));"
@@ -223,7 +223,7 @@
   },
   "{n} target needs an SVG logo and will be left out.|{n} targets need an SVG logo and will be left out.": {
     "where": [
-      "src/renderer/app.js:1079"
+      "src/renderer/app.js:1081"
     ],
     "context": [
       "+ (skippedSvg ? ' ' + tn(skippedSvg, '{n} target needs an SVG logo and will be left out.', '{n} targets need an SVG logo and will be left out.') : '');"
@@ -231,7 +231,7 @@
   },
   "{name} ({n} of {total})": {
     "where": [
-      "src/renderer/app.js:244"
+      "src/renderer/app.js:246"
     ],
     "context": [
       "el('step-name').textContent = t('{name} ({n} of {total})', { name: logo.name, n: shown + 1, total: chosen.length });"
@@ -252,7 +252,7 @@
   },
   "{name} cannot be used: {reason}.": {
     "where": [
-      "src/renderer/app.js:819"
+      "src/renderer/app.js:821"
     ],
     "context": [
       "bad.textContent = t('{name} cannot be used: {reason}.', { name: got.name, reason: first ? problemText(first) : String(got.message || '').replace(/\\.$/, '') });"
@@ -356,7 +356,7 @@
   },
   "{name} was left out: {reason}": {
     "where": [
-      "src/renderer/app.js:201"
+      "src/renderer/app.js:203"
     ],
     "context": [
       "for (const left of seen.left || []) lines.push(t('{name} was left out: {reason}', { name: left.name, reason: left.message }));"
@@ -382,7 +382,7 @@
   },
   "{percent}% clear": {
     "where": [
-      "src/renderer/app.js:590"
+      "src/renderer/app.js:592"
     ],
     "context": [
       "if (look.padding) bits.push(t('{percent}% clear', { percent: Math.round(look.padding * 100) }));"
@@ -391,7 +391,7 @@
   "{target}: {field} {message}": {
     "where": [
       "src/engine.cjs:145",
-      "src/renderer/app.js:807"
+      "src/renderer/app.js:809"
     ],
     "context": [
       "if (p.target && p.field) return say().t('{target}: {field} {message}', { target: p.target, field: p.field, message: p.message });",
@@ -401,7 +401,7 @@
   "{target}: {message}": {
     "where": [
       "src/engine.cjs:146",
-      "src/renderer/app.js:808"
+      "src/renderer/app.js:810"
     ],
     "context": [
       "if (p.target) return say().t('{target}: {message}', { target: p.target, message: p.message });",
@@ -434,7 +434,7 @@
   },
   "A quick drawing of each icon. The exact files are made when you save.": {
     "where": [
-      "src/renderer/app.js:1026"
+      "src/renderer/app.js:1028"
     ],
     "context": [
       "say.textContent = images.length ? t('A quick drawing of each icon. The exact files are made when you save.') : '';"
@@ -466,7 +466,7 @@
   },
   "Add a target of your own": {
     "where": [
-      "src/renderer/app.js:733",
+      "src/renderer/app.js:735",
       "src/renderer/index.html:80",
       "src/renderer/index.html:139"
     ],
@@ -478,7 +478,7 @@
   },
   "Add this target": {
     "where": [
-      "src/renderer/app.js:734",
+      "src/renderer/app.js:736",
       "src/renderer/index.html:176"
     ],
     "context": [
@@ -496,7 +496,7 @@
   },
   "Also written: {files}": {
     "where": [
-      "src/renderer/app.js:997"
+      "src/renderer/app.js:999"
     ],
     "context": [
       "more.textContent = t('Also written: {files}', { files: extra.join(', ') });"
@@ -536,7 +536,7 @@
   },
   "Android": {
     "where": [
-      "src/renderer/app.js:567"
+      "src/renderer/app.js:569"
     ],
     "context": [
       "android: () => t('Android'),"
@@ -560,8 +560,8 @@
   },
   "App icon": {
     "where": [
-      "src/renderer/app.js:548",
-      "src/renderer/app.js:569"
+      "src/renderer/app.js:550",
+      "src/renderer/app.js:571"
     ],
     "context": [
       "['browser', t('Browser')], ['phone', t('Phone')], ['app', t('App icon')],",
@@ -570,7 +570,7 @@
   },
   "Apple": {
     "where": [
-      "src/renderer/app.js:566"
+      "src/renderer/app.js:568"
     ],
     "context": [
       "apple: () => t('Apple'),"
@@ -618,7 +618,7 @@
   },
   "Browser": {
     "where": [
-      "src/renderer/app.js:548"
+      "src/renderer/app.js:550"
     ],
     "context": [
       "['browser', t('Browser')], ['phone', t('Phone')], ['app', t('App icon')],"
@@ -642,7 +642,7 @@
   },
   "Cannot be used": {
     "where": [
-      "src/renderer/app.js:350"
+      "src/renderer/app.js:352"
     ],
     "context": [
       "sub.textContent = t('Cannot be used');"
@@ -650,7 +650,7 @@
   },
   "Change {file}": {
     "where": [
-      "src/renderer/app.js:664"
+      "src/renderer/app.js:666"
     ],
     "context": [
       "edit.setAttribute('aria-label', t('Change {file}', { file: target.file }));"
@@ -658,7 +658,7 @@
   },
   "Change this target": {
     "where": [
-      "src/renderer/app.js:663"
+      "src/renderer/app.js:665"
     ],
     "context": [
       "edit.title = t('Change this target');"
@@ -666,7 +666,7 @@
   },
   "Changing {file}": {
     "where": [
-      "src/renderer/app.js:714"
+      "src/renderer/app.js:716"
     ],
     "context": [
       "el('own-title').textContent = t('Changing {file}', { file: target.file });"
@@ -706,7 +706,7 @@
   },
   "circle": {
     "where": [
-      "src/renderer/app.js:588"
+      "src/renderer/app.js:590"
     ],
     "context": [
       "if (look.shape === 'circle') bits.push(t('circle'));"
@@ -714,8 +714,8 @@
   },
   "Circle": {
     "where": [
-      "src/renderer/app.js:686",
-      "src/renderer/app.js:874"
+      "src/renderer/app.js:688",
+      "src/renderer/app.js:876"
     ],
     "context": [
       "const shapePicker = Kit.segmented(el('t-shape'), [['square', t('Square')], ['rounded', t('Rounded')], ['circle', t('Circle')]], { value: 'square', onChange: () => syncForm() });",
@@ -740,7 +740,7 @@
   },
   "Colours": {
     "where": [
-      "src/renderer/app.js:549"
+      "src/renderer/app.js:551"
     ],
     "context": [
       "['yours', t('Yours')], ['look', t('Colours')], ['site', t('Site')],"
@@ -788,8 +788,8 @@
   },
   "Drawing the icons": {
     "where": [
-      "src/renderer/app.js:1175",
-      "src/renderer/app.js:1181"
+      "src/renderer/app.js:1177",
+      "src/renderer/app.js:1183"
     ],
     "context": [
       "run.working({ what: t('Drawing the icons'), count: percent(0), fraction: 0, file: '' });",
@@ -798,7 +798,7 @@
   },
   "Drawing the icons for {name} ({n} of {total})": {
     "where": [
-      "src/renderer/app.js:1181"
+      "src/renderer/app.js:1183"
     ],
     "context": [
       "const what = progress.count > 1 ? t('Drawing the icons for {name} ({n} of {total})', { name: progress.logo, n: progress.index + 1, total: progress.count }) : t('Drawing the icons');"
@@ -806,7 +806,7 @@
   },
   "Drop a logo, an SVG or a PNG": {
     "where": [
-      "src/renderer/app.js:117"
+      "src/renderer/app.js:119"
     ],
     "context": [
       "const veilSay = () => (switches.START_TAKES_FOLDER ? t('Drop a logo, an SVG or a PNG, or a folder of logos') : t('Drop a logo, an SVG or a PNG'));"
@@ -814,7 +814,7 @@
   },
   "Drop a logo, an SVG or a PNG, or a folder of logos": {
     "where": [
-      "src/renderer/app.js:117"
+      "src/renderer/app.js:119"
     ],
     "context": [
       "const veilSay = () => (switches.START_TAKES_FOLDER ? t('Drop a logo, an SVG or a PNG, or a folder of logos') : t('Drop a logo, an SVG or a PNG'));"
@@ -830,7 +830,7 @@
   },
   "Each in its own folder beside its logo": {
     "where": [
-      "src/renderer/app.js:1230"
+      "src/renderer/app.js:1232"
     ],
     "context": [
       "? (belt.active ? t('In the flow\\'s folder, one folder for each logo') : t('Each in its own folder beside its logo'))"
@@ -854,7 +854,7 @@
   },
   "for Mac": {
     "where": [
-      "src/renderer/app.js:585"
+      "src/renderer/app.js:587"
     ],
     "context": [
       "if (target.group === 'app' && target.format === 'icns') bits.push(t('for Mac'));"
@@ -862,7 +862,7 @@
   },
   "for Windows": {
     "where": [
-      "src/renderer/app.js:584"
+      "src/renderer/app.js:586"
     ],
     "context": [
       "if (target.group === 'app' && target.format === 'ico') bits.push(t('for Windows'));"
@@ -878,7 +878,7 @@
   },
   "From the folder {name}.": {
     "where": [
-      "src/renderer/app.js:229"
+      "src/renderer/app.js:231"
     ],
     "context": [
       "el('picked-from-say').textContent = source ? t('From the folder {name}.', { name: source.name }) : '';"
@@ -1013,7 +1013,7 @@
   },
   "head.html holds the lines to paste into your pages. Just Peek checks a page for them.": {
     "where": [
-      "src/renderer/app.js:1238"
+      "src/renderer/app.js:1240"
     ],
     "context": [
       "familyHint.show('justpeek', t('head.html holds the lines to paste into your pages. Just Peek checks a page for them.'));"
@@ -1021,7 +1021,7 @@
   },
   "ICNS, {first} to {last}": {
     "where": [
-      "src/renderer/app.js:580"
+      "src/renderer/app.js:582"
     ],
     "context": [
       "? t('ICNS, {first} to {last}', { first: sizes[0], last: sizes[sizes.length - 1] })"
@@ -1029,7 +1029,7 @@
   },
   "ICO, {sizes}": {
     "where": [
-      "src/renderer/app.js:578"
+      "src/renderer/app.js:580"
     ],
     "context": [
       "? t('ICO, {sizes}', { sizes: sizes.join(', ') })"
@@ -1055,7 +1055,7 @@
   },
   "In the browser tab": {
     "where": [
-      "src/renderer/app.js:565"
+      "src/renderer/app.js:567"
     ],
     "context": [
       "web: () => t('In the browser tab'),"
@@ -1063,7 +1063,7 @@
   },
   "In the flow's folder, in \"{folder}\"": {
     "where": [
-      "src/renderer/app.js:1231"
+      "src/renderer/app.js:1233"
     ],
     "context": [
       ": (belt.active ? t('In the flow\\'s folder, in \"{folder}\"', { folder: finished.name }) : t('In the folder \"{folder}\"', { folder: finished.name }))),"
@@ -1071,7 +1071,7 @@
   },
   "In the flow's folder, one folder for each logo": {
     "where": [
-      "src/renderer/app.js:1230"
+      "src/renderer/app.js:1232"
     ],
     "context": [
       "? (belt.active ? t('In the flow\\'s folder, one folder for each logo') : t('Each in its own folder beside its logo'))"
@@ -1079,7 +1079,7 @@
   },
   "In the folder \"{folder}\"": {
     "where": [
-      "src/renderer/app.js:1231"
+      "src/renderer/app.js:1233"
     ],
     "context": [
       ": (belt.active ? t('In the flow\\'s folder, in \"{folder}\"', { folder: finished.name }) : t('In the folder \"{folder}\"', { folder: finished.name }))),"
@@ -1087,7 +1087,7 @@
   },
   "Installable web app": {
     "where": [
-      "src/renderer/app.js:568"
+      "src/renderer/app.js:570"
     ],
     "context": [
       "pwa: () => t('Installable web app'),"
@@ -1265,7 +1265,7 @@
   },
   "Loaded from {name}.": {
     "where": [
-      "src/renderer/app.js:502"
+      "src/renderer/app.js:504"
     ],
     "context": [
       "el('preset-name').textContent = presetName ? t('Loaded from {name}.', { name: presetName }) : t('The built-in targets.');"
@@ -1289,7 +1289,7 @@
   },
   "Logos in this folder": {
     "where": [
-      "src/renderer/app.js:307"
+      "src/renderer/app.js:309"
     ],
     "context": [
       "list.setAttribute('aria-label', t('Logos in this folder'));"
@@ -1297,7 +1297,7 @@
   },
   "Made {n} icon in {folder}|Made {n} icons in {folder}": {
     "where": [
-      "src/renderer/app.js:1227"
+      "src/renderer/app.js:1229"
     ],
     "context": [
       ": tn(images, 'Made {n} icon in {folder}', 'Made {n} icons in {folder}', { folder: finished.name }),"
@@ -1305,7 +1305,7 @@
   },
   "Made icons from {n} logo|Made icons from {n} logos": {
     "where": [
-      "src/renderer/app.js:1226"
+      "src/renderer/app.js:1228"
     ],
     "context": [
       "? tn(groups.length, 'Made icons from {n} logo', 'Made icons from {n} logos')"
@@ -1313,7 +1313,7 @@
   },
   "maskable": {
     "where": [
-      "src/renderer/app.js:592"
+      "src/renderer/app.js:594"
     ],
     "context": [
       "if (target.purpose === 'maskable') bits.push(t('maskable'));"
@@ -1353,7 +1353,7 @@
   },
   "No edge colour in this logo, so {colour} is used; pick a colour.": {
     "where": [
-      "src/renderer/app.js:487"
+      "src/renderer/app.js:489"
     ],
     "context": [
       "note.textContent = none ? t('No edge colour in this logo, so {colour} is used; pick a colour.', { colour: preset.site.backgroundColor }) : '';"
@@ -1387,7 +1387,7 @@
   },
   "No targets here.": {
     "where": [
-      "src/renderer/app.js:629"
+      "src/renderer/app.js:631"
     ],
     "context": [
       "none.textContent = t('No targets here.');"
@@ -1395,7 +1395,7 @@
   },
   "None chosen yet": {
     "where": [
-      "src/renderer/app.js:365"
+      "src/renderer/app.js:367"
     ],
     "context": [
       "el('picker-count').textContent = n ? tn(n, '{n} logo chosen', '{n} logos chosen') : t('None chosen yet');"
@@ -1403,7 +1403,7 @@
   },
   "None of the logos in this folder can be used.": {
     "where": [
-      "src/renderer/app.js:286"
+      "src/renderer/app.js:288"
     ],
     "context": [
       "? t('None of the logos in this folder can be used.')"
@@ -1435,7 +1435,7 @@
   },
   "Nothing is ticked, so there is nothing to make.": {
     "where": [
-      "src/renderer/app.js:1063"
+      "src/renderer/app.js:1065"
     ],
     "context": [
       "note.textContent = t('Nothing is ticked, so there is nothing to make.');"
@@ -1443,7 +1443,7 @@
   },
   "Nothing is ticked.": {
     "where": [
-      "src/renderer/app.js:968"
+      "src/renderer/app.js:970"
     ],
     "context": [
       "none.textContent = t('Nothing is ticked.');"
@@ -1451,7 +1451,7 @@
   },
   "On a dark page": {
     "where": [
-      "src/renderer/app.js:1103"
+      "src/renderer/app.js:1105"
     ],
     "context": [
       "let resultMode = Kit.segmented(el('result-mode'), [['light', t('On a light page')], ['dark', t('On a dark page')]], { value: 'dark', onChange: () => renderPreview() });"
@@ -1459,7 +1459,7 @@
   },
   "On a light page": {
     "where": [
-      "src/renderer/app.js:1103"
+      "src/renderer/app.js:1105"
     ],
     "context": [
       "let resultMode = Kit.segmented(el('result-mode'), [['light', t('On a light page')], ['dark', t('On a dark page')]], { value: 'dark', onChange: () => renderPreview() });"
@@ -1467,7 +1467,7 @@
   },
   "One of the targets is not right yet, so nothing can be made.": {
     "where": [
-      "src/renderer/app.js:1057"
+      "src/renderer/app.js:1059"
     ],
     "context": [
       "note.textContent = t('One of the targets is not right yet, so nothing can be made.');"
@@ -1475,7 +1475,7 @@
   },
   "Only the first {n} are shown.": {
     "where": [
-      "src/renderer/app.js:288"
+      "src/renderer/app.js:290"
     ],
     "context": [
       "if (found.more) say += ' ' + t('Only the first {n} are shown.', { n: found.logos.length });"
@@ -1483,7 +1483,7 @@
   },
   "Open the preview sheet": {
     "where": [
-      "src/renderer/app.js:1292",
+      "src/renderer/app.js:1294",
       "src/renderer/index.html:190"
     ],
     "context": [
@@ -1501,7 +1501,7 @@
   },
   "Phone": {
     "where": [
-      "src/renderer/app.js:548"
+      "src/renderer/app.js:550"
     ],
     "context": [
       "['browser', t('Browser')], ['phone', t('Phone')], ['app', t('App icon')],"
@@ -1517,7 +1517,7 @@
   },
   "rounded": {
     "where": [
-      "src/renderer/app.js:589"
+      "src/renderer/app.js:591"
     ],
     "context": [
       "if (look.shape === 'rounded') bits.push(t('rounded'));"
@@ -1525,7 +1525,7 @@
   },
   "Rounded": {
     "where": [
-      "src/renderer/app.js:686"
+      "src/renderer/app.js:688"
     ],
     "context": [
       "const shapePicker = Kit.segmented(el('t-shape'), [['square', t('Square')], ['rounded', t('Rounded')], ['circle', t('Circle')]], { value: 'square', onChange: () => syncForm() });"
@@ -1533,7 +1533,7 @@
   },
   "Rounded square": {
     "where": [
-      "src/renderer/app.js:874"
+      "src/renderer/app.js:876"
     ],
     "context": [
       "const CROPS = [['circle', t('Circle'), '50%'], ['squircle', t('Squircle'), '30%'], ['rounded', t('Rounded square'), '14%']];"
@@ -1541,8 +1541,8 @@
   },
   "Save {file} on its own": {
     "where": [
-      "src/renderer/app.js:919",
-      "src/renderer/app.js:920"
+      "src/renderer/app.js:921",
+      "src/renderer/app.js:922"
     ],
     "context": [
       "save.title = t('Save {file} on its own', { file: o.file });",
@@ -1551,7 +1551,7 @@
   },
   "Save the change": {
     "where": [
-      "src/renderer/app.js:725"
+      "src/renderer/app.js:727"
     ],
     "context": [
       "el('t-add').textContent = t('Save the change');"
@@ -1591,7 +1591,7 @@
   },
   "Saved {name} in {folder}.": {
     "where": [
-      "src/renderer/app.js:1112"
+      "src/renderer/app.js:1114"
     ],
     "context": [
       "if (got && got.ok) el('results-say').textContent = t('Saved {name} in {folder}.', { name: got.name, folder: got.folder });"
@@ -1599,7 +1599,7 @@
   },
   "Saved as {name}.": {
     "where": [
-      "src/renderer/app.js:838"
+      "src/renderer/app.js:840"
     ],
     "context": [
       "el('preset-name').textContent = t('Saved as {name}.', { name: got.name });"
@@ -1631,7 +1631,7 @@
   },
   "Show me the folders": {
     "where": [
-      "src/renderer/app.js:1233"
+      "src/renderer/app.js:1235"
     ],
     "context": [
       "revealLabel: many ? t('Show me the folders') : t('Show me the folder'),"
@@ -1639,7 +1639,7 @@
   },
   "Site": {
     "where": [
-      "src/renderer/app.js:549"
+      "src/renderer/app.js:551"
     ],
     "context": [
       "['yours', t('Yours')], ['look', t('Colours')], ['site', t('Site')],"
@@ -1687,7 +1687,7 @@
   },
   "solid": {
     "where": [
-      "src/renderer/app.js:593"
+      "src/renderer/app.js:595"
     ],
     "context": [
       "if (target.solid) bits.push(t('solid'));"
@@ -1713,7 +1713,7 @@
   },
   "Square": {
     "where": [
-      "src/renderer/app.js:686"
+      "src/renderer/app.js:688"
     ],
     "context": [
       "const shapePicker = Kit.segmented(el('t-shape'), [['square', t('Square')], ['rounded', t('Rounded')], ['circle', t('Circle')]], { value: 'square', onChange: () => syncForm() });"
@@ -1721,7 +1721,7 @@
   },
   "square, no margin": {
     "where": [
-      "src/renderer/app.js:586"
+      "src/renderer/app.js:588"
     ],
     "context": [
       "if (look.finished) bits.push(t('square, no margin'));"
@@ -1729,7 +1729,7 @@
   },
   "Squircle": {
     "where": [
-      "src/renderer/app.js:874"
+      "src/renderer/app.js:876"
     ],
     "context": [
       "const CROPS = [['circle', t('Circle'), '50%'], ['squircle', t('Squircle'), '30%'], ['rounded', t('Rounded square'), '14%']];"
@@ -1777,7 +1777,7 @@
   },
   "Take {file} off the list": {
     "where": [
-      "src/renderer/app.js:671"
+      "src/renderer/app.js:673"
     ],
     "context": [
       "del.setAttribute('aria-label', t('Take {file} off the list', { file: target.file }));"
@@ -1785,7 +1785,7 @@
   },
   "Take this target out of the list": {
     "where": [
-      "src/renderer/app.js:670"
+      "src/renderer/app.js:672"
     ],
     "context": [
       "del.title = t('Take this target out of the list');"
@@ -1827,7 +1827,7 @@
   },
   "The {field} {message}.": {
     "where": [
-      "src/renderer/app.js:790"
+      "src/renderer/app.js:792"
     ],
     "context": [
       "el('t-error').textContent = (p.field ? t('The {field} {message}.', { field: p.field, message: p.message }) : t('This target {message}.', { message: p.message })).replace(/\\.\\.$/, '.');"
@@ -1835,7 +1835,7 @@
   },
   "The Android icon as a phone may crop it": {
     "where": [
-      "src/renderer/app.js:932"
+      "src/renderer/app.js:934"
     ],
     "context": [
       "say.textContent = t('The Android icon as a phone may crop it');"
@@ -1851,7 +1851,7 @@
   },
   "The built-in targets.": {
     "where": [
-      "src/renderer/app.js:502"
+      "src/renderer/app.js:504"
     ],
     "context": [
       "el('preset-name').textContent = presetName ? t('Loaded from {name}.', { name: presetName }) : t('The built-in targets.');"
@@ -1883,7 +1883,7 @@
   },
   "The finished files, as they are on disk.": {
     "where": [
-      "src/renderer/app.js:1301"
+      "src/renderer/app.js:1303"
     ],
     "context": [
       "el('results-say').textContent = t('The finished files, as they are on disk.');"
@@ -2045,7 +2045,7 @@
   },
   "These are the exact files, drawn as they will be saved.": {
     "where": [
-      "src/renderer/app.js:1021"
+      "src/renderer/app.js:1023"
     ],
     "context": [
       "say.textContent = t('These are the exact files, drawn as they will be saved.');"
@@ -2053,7 +2053,7 @@
   },
   "These targets cannot be saved yet: one of them is not right.": {
     "where": [
-      "src/renderer/app.js:835"
+      "src/renderer/app.js:837"
     ],
     "context": [
       "if (!got.ok) { bad.textContent = t('These targets cannot be saved yet: one of them is not right.'); bad.hidden = false; return; }"
@@ -2162,7 +2162,7 @@
   },
   "This target {message}.": {
     "where": [
-      "src/renderer/app.js:790"
+      "src/renderer/app.js:792"
     ],
     "context": [
       "el('t-error').textContent = (p.field ? t('The {field} {message}.', { field: p.field, message: p.message }) : t('This target {message}.', { message: p.message })).replace(/\\.\\.$/, '.');"
@@ -2194,7 +2194,7 @@
   },
   "Use these": {
     "where": [
-      "src/renderer/app.js:368"
+      "src/renderer/app.js:370"
     ],
     "context": [
       "go.textContent = n ? tn(n, 'Use this logo', 'Use these {n} logos') : t('Use these');"
@@ -2218,7 +2218,7 @@
   },
   "Use this logo|Use these {n} logos": {
     "where": [
-      "src/renderer/app.js:368"
+      "src/renderer/app.js:370"
     ],
     "context": [
       "go.textContent = n ? tn(n, 'Use this logo', 'Use these {n} logos') : t('Use these');"
@@ -2234,7 +2234,7 @@
   },
   "What was made": {
     "where": [
-      "src/renderer/app.js:1255"
+      "src/renderer/app.js:1257"
     ],
     "context": [
       "el('results-title').textContent = t('What was made');"
@@ -2242,7 +2242,7 @@
   },
   "What will be made": {
     "where": [
-      "src/renderer/app.js:1014",
+      "src/renderer/app.js:1016",
       "src/renderer/index.html:188"
     ],
     "context": [
@@ -2292,8 +2292,8 @@
   },
   "Yours": {
     "where": [
-      "src/renderer/app.js:549",
-      "src/renderer/app.js:570"
+      "src/renderer/app.js:551",
+      "src/renderer/app.js:572"
     ],
     "context": [
       "['yours', t('Yours')], ['look', t('Colours')], ['site', t('Site')],",
