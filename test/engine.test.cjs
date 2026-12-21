@@ -748,3 +748,16 @@ test('a failure part way through several logos says which logo\'s folder failed'
   );
   assert.equal(fs.existsSync(folders[0]), false, 'the first logo is taken back');
 });
+
+test('a logo that draws nothing visible fails whole: a plain sentence, nothing written', async () => {
+  const d = logoFolder('blankdraw', {
+    'empty.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"></svg>',
+    'missing.svg': '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64"><use xlink:href="#nope"/></svg>',
+    'clear.png': png.encode(8, 8, Buffer.alloc(8 * 8 * 4)),
+  });
+  for (const name of ['empty.svg', 'missing.svg', 'clear.png']) {
+    const out = path.join(d, `${name} out`);
+    await assert.rejects(engine.generate(path.join(d, name), out, { only: ['icon-32'] }), (e) => e.code === 'failed' && e.message === 'The logo draws nothing visible, so no icons were made.', name);
+    assert.equal(fs.existsSync(out), false, `${name}: nothing written`);
+  }
+});

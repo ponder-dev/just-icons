@@ -445,9 +445,12 @@ async function generate(logoFile, outDir, opts = {}) {
   await breathe();
   checkCancel(ctl);
   // A background of "auto" is the logo's own edge colour, unless a colour was named or the logo has none.
+  // The same look says whether the logo draws anything at all: a logo with every pixel clear makes no icons.
+  const look = await lookOf(sources.logo, { rasteriser: opts.rasteriser, ctl });
+  checkCancel(ctl);
+  if (look.blank) throw fail('failed', say().t('The logo draws nothing visible, so no icons were made.'));
   if (!plan.normaliseHex(opts.background) && images.some((o) => o.auto)) {
-    const edge = await edgeOf(sources.logo, { rasteriser: opts.rasteriser, ctl });
-    checkCancel(ctl);
+    const edge = look.edge;
     if (edge) {
       planned = plan.planIcons(info, preset, planOptions(edge));
       images = planned.outputs.filter((o) => o.kind === 'image');
