@@ -804,3 +804,17 @@ test('output folder names are the same folder whether composed or decomposed, an
   assert.match(path.basename(f).normalize('NFC'), /^caf\u00e9 \(icons\) 2$/);
   assert.equal(engine.existsAnyCase(path.join(d, 'caf\u00e9 (icons)')), true);
 });
+
+test('a simpler mark that draws nothing visible fails whole, and says it is the simpler mark', async () => {
+  const d = logoFolder('blanksmall', {
+    'big.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#ff0000"/></svg>',
+    'empty.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"></svg>',
+    'clear.png': png.encode(8, 8, Buffer.alloc(8 * 8 * 4)),
+  });
+  for (const name of ['empty.svg', 'clear.png']) {
+    const out = path.join(d, `${name} out`);
+    await assert.rejects(engine.generate(path.join(d, 'big.svg'), out, { smallLogo: path.join(d, name), only: ['icon-16', 'icon-32'] }),
+      (e) => e.code === 'failed' && e.message === 'The simpler mark draws nothing visible, so no icons were made.', name);
+    assert.equal(fs.existsSync(out), false, `${name}: nothing written`);
+  }
+});

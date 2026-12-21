@@ -449,6 +449,11 @@ async function generate(logoFile, outDir, opts = {}) {
   const look = await lookOf(sources.logo, { rasteriser: opts.rasteriser, ctl });
   checkCancel(ctl);
   if (look.blank) throw fail('failed', say().t('The logo draws nothing visible, so no icons were made.'));
+  if (sources.small) {
+    const smallLook = await lookOf(sources.small, { rasteriser: opts.rasteriser, ctl });
+    checkCancel(ctl);
+    if (smallLook.blank) throw fail('failed', say().t('The simpler mark draws nothing visible, so no icons were made.'));
+  }
   if (!plan.normaliseHex(opts.background) && images.some((o) => o.auto)) {
     const edge = look.edge;
     if (edge) {
