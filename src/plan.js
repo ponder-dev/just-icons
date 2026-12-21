@@ -249,7 +249,10 @@ function svgAttributes(text) {
       for (; j < n; j++) {
         const c = text[j];
         if (quote) { if (c === quote) quote = ''; } else if (c === '"' || c === "'") quote = c;
-        else if (c === '[') depth++;
+        // An internal subset can declare entities and hide markup from this walk
+        // (a quote inside a comment there runs on into the document). A logo
+        // never needs one, so it is refused.
+        else if (c === '[') return { error: true, attributes };
         else if (c === ']') depth--;
         else if (c === '>' && depth <= 0) break;
       }

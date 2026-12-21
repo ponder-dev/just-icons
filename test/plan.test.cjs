@@ -416,3 +416,11 @@ test('checkSvg reads attributes properly: a quoted decoy in another attribute hi
   ];
   for (const text of fine) assert.equal(plan.checkSvg(text).ok, true, text);
 });
+
+test('checkSvg refuses a DOCTYPE with an internal subset, where a quote in a comment could hide a link from the walk', () => {
+  const hidden = '<?xml version="1.0"?><!DOCTYPE svg [<!-- \' --> ]><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><image href="/etc/hosts" width="8" height="8"/><!-- \' -->]></svg>';
+  const r = plan.checkSvg(hidden);
+  assert.equal(r.ok, false, 'refused');
+  const plain = '<?xml version="1.0"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8"/></svg>';
+  assert.equal(plan.checkSvg(plain).ok, true, 'an ordinary DOCTYPE is still fine');
+});
