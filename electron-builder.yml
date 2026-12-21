@@ -40,8 +40,9 @@ mac:
   # One download that works on both chips, which is the promise the rest of
   # the family makes. It costs a second Electron, which is the price of not
   # asking people what is inside their computer. resvg's native module comes
-  # once for each chip and the merger keeps both (it has two different files,
-  # not one file twice).
+  # once for each chip: both builds carry both files, so the merger is told to
+  # keep them as they are rather than refuse two copies of the same file.
+  x64ArchFiles: "Contents/Resources/app.asar.unpacked/node_modules/@resvg/**"
   target:
     - target: dmg
       arch: [universal]
