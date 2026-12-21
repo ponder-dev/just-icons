@@ -266,11 +266,11 @@ async function lookOf(source, { rasteriser, ctl } = {}) {
       const r = rasteriser || rasteriserModule.defaultRasteriser();
       img = (r.batch ? (await r.batch([job], { ctl }))[0] : await r(job)) || null;
     }
-    if (!img) return { edge: null, blank: false };
+    if (!img) return { edge: null, blank: false, failed: true };
     return { edge: raster.edgeColour(img), blank: raster.isBlank(img) };
   } catch (err) {
     if (err && (err.cancelled || (ctl && ctl.cancelled))) throw err;
-    return { edge: null, blank: false };
+    return { edge: null, blank: false, failed: true };
   }
 }
 async function edgeOf(source, opts = {}) {
@@ -453,6 +453,7 @@ async function generate(logoFile, outDir, opts = {}) {
     const smallLook = await lookOf(sources.small, { rasteriser: opts.rasteriser, ctl });
     checkCancel(ctl);
     if (smallLook.blank) throw fail('failed', say().t('The simpler mark draws nothing visible, so no icons were made.'));
+    if (smallLook.failed) throw fail('failed', say().t('{file} could not be drawn.', { file: path.basename(opts.smallLogo || '') }));
   }
   if (!plan.normaliseHex(opts.background) && images.some((o) => o.auto)) {
     const edge = look.edge;

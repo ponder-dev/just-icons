@@ -805,6 +805,19 @@ test('output folder names are the same folder whether composed or decomposed, an
   assert.equal(engine.existsAnyCase(path.join(d, 'caf\u00e9 (icons)')), true);
 });
 
+test('a simpler mark the drawer cannot draw fails whole, naming it, with nothing written', async () => {
+  const d = logoFolder('brokensmall', {
+    'big.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#ff0000"/></svg>',
+    'small.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#00ff00"/></svg>',
+  });
+  const out = path.join(d, 'out');
+  const real = require('../src/rasteriser.cjs').defaultRasteriser();
+  const rasteriser = async (job) => (job.svg.includes('#00ff00') ? (() => { throw new Error('drawer broke'); })() : real(job));
+  await assert.rejects(engine.generate(path.join(d, 'big.svg'), out, { smallLogo: path.join(d, 'small.svg'), only: ['icon-16', 'icon-32'], rasteriser }),
+    (e) => e.code === 'failed' && e.message === 'small.svg could not be drawn.');
+  assert.equal(fs.existsSync(out), false, 'nothing written');
+});
+
 test('a simpler mark that draws nothing visible fails whole, and says it is the simpler mark', async () => {
   const d = logoFolder('blanksmall', {
     'big.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#ff0000"/></svg>',
