@@ -157,3 +157,19 @@ test('the contract lists every warning code the drawer can give', () => {
   const contract = fs.readFileSync(path.join(__dirname, '..', 'CONTRACT.md'), 'utf8');
   for (const code of ['font-missing', 'css-differs', 'image-left-out']) assert.ok(contract.includes(`\`${code}\``), code);
 });
+
+test('an embedded picture is checked against what it says it is, and a plain (not base64) one only passes when it reads', async () => {
+  const p = discPng(8, [200, 30, 30]);
+  const b64 = p.toString('base64');
+  const pct = [...p].map((b) => `%${b.toString(16).padStart(2, '0')}`).join('');
+  const wrap = (href) => `<svg ${NS} viewBox="0 0 64 64"><rect width="64" height="64" fill="#222"/><image width="64" height="64" href="${href}"/></svg>`;
+  const left = async (name, href) => (await kinds(name, wrap(href))).includes('image-left-out');
+  assert.equal(await left('pic-ok.svg', `data:image/png;base64,${b64}`), false, 'a true PNG');
+  assert.equal(await left('pic-param.svg', `data:image/png;charset=utf-8;base64,${b64}`), false, 'a parameter before base64');
+  assert.equal(await left('pic-plain.svg', `data:image/png,${pct}`), false, 'a plain PNG that resvg reads');
+  assert.equal(await left('pic-as-jpeg.svg', `data:image/jpeg;base64,${b64}`), true, 'a PNG labelled JPEG');
+  assert.equal(await left('pic-as-gif.svg', `data:image/gif;base64,${b64}`), true, 'a PNG labelled GIF');
+  assert.equal(await left('pic-plain-junk.svg', 'data:image/png,not%20a%20picture'), true, 'a plain one resvg cannot read');
+  // And a plain picture is drawn, not blanked.
+  assert.deepEqual(at(await draw(wrap(`data:image/png,${pct}`)), 32, 32).slice(0, 3), [200, 30, 30]);
+});

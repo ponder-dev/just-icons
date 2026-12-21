@@ -169,16 +169,35 @@ function cssThings(text, words) {
   return found;
 }
 
-/** Data pictures inside the logo that the drawer cannot read: a format it lacks, or bytes that are not what they say. */
+const SNIFF = { png: (h) => h.length >= 4 && h[0] === 0x89 && h.toString('latin1', 1, 4) === 'PNG', jpeg: (h) => h.length >= 3 && h[0] === 0xff && h[1] === 0xd8, gif: (h) => h.length >= 3 && h.toString('latin1', 0, 3) === 'GIF' };
+
+/** Whether resvg draws anything from this picture, by drawing it on a small canvas. */
+function resvgReads(href) {
+  try {
+    const { Resvg } = require('@resvg/resvg-js');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><image width="16" height="16" href="${href}"/></svg>`;
+    const px = new Resvg(svg, {}).render().pixels;
+    for (let i = 3; i < px.length; i += 4) if (px[i]) return true;
+    return false;
+  } catch (e) { return false; }
+}
+
+/** Data pictures inside the logo that the drawer cannot read: a format it lacks, bytes that are not what they say, or a plain (not base64) one it cannot draw. */
 function unreadablePictures(text) {
   let n = 0;
-  for (const m of text.matchAll(/data:image\/([a-z0-9.+-]+)\s*;\s*base64\s*,\s*([A-Za-z0-9+/=\s]{8,})/gi)) {
+  for (const m of text.matchAll(/data:image\/([a-z0-9.+-]+)((?:\s*;\s*[^;,"'\s)]*)*)\s*,([^"')<]*)/gi)) {
+    const type = m[1].toLowerCase().replace(/^jpg$/, 'jpeg');
+    const base64 = /;\s*base64\s*$/i.test(m[2]) || /;\s*base64\s*;/i.test(m[2]);
+    const data = m[3].replace(/\s+/g, '');
     let head;
-    try { head = Buffer.from(m[2].replace(/\s+/g, '').slice(0, 24), 'base64'); } catch (e) { head = Buffer.alloc(0); }
-    const png = head.length >= 4 && head[0] === 0x89 && head.toString('latin1', 1, 4) === 'PNG';
-    const jpeg = head.length >= 3 && head[0] === 0xff && head[1] === 0xd8;
-    const gif = head.length >= 3 && head.toString('latin1', 0, 3) === 'GIF';
-    if (!(png || jpeg || gif)) n++;
+    try {
+      head = base64
+        ? Buffer.from(data.slice(0, 24), 'base64')
+        : Buffer.from(data.slice(0, 120).replace(/%([0-9a-f]{2})/gi, (all, h) => String.fromCharCode(parseInt(h, 16))), 'latin1');
+    } catch (e) { head = Buffer.alloc(0); }
+    if (!SNIFF[type] || !SNIFF[type](head)) { n++; continue; }
+    // Not base64: resvg must really draw it, since its reading of the plain form is its own.
+    if (!base64 && !resvgReads(`data:image/${type},${data}`)) n++;
   }
   return n;
 }

@@ -35,7 +35,7 @@ let fonts = null;
 function sealed(svg) {
   return svg.replace(/((?:xlink:)?href\s*=\s*)("([^"]*)"|'([^']*)')/gi, (all, head, quoted, a, b) => {
     const value = (a !== undefined ? a : b || '').trim();
-    return value.startsWith('#') || /^data:image\/(png|jpe?g|gif);/i.test(value) ? all : `${head}"#"`;
+    return value.startsWith('#') || /^data:image\/(png|jpe?g|gif)[;,]/i.test(value) ? all : `${head}"#"`;
   });
 }
 

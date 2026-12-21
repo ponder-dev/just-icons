@@ -214,11 +214,11 @@ function checkSvg(text) {
   if (/<\?xml-stylesheet/i.test(text) || /@import/i.test(text)) return bad(planWords.t('it loads a style sheet'));
   for (const m of text.matchAll(/(?:xlink:)?href\s*=\s*("([^"]*)"|'([^']*)')/gi)) {
     const value = (m[2] !== undefined ? m[2] : m[3]).trim();
-    if (!(value.startsWith('#') || /^data:image\/(png|jpe?g|gif|webp);/i.test(value))) return bad(planWords.t('it points at something outside the file'));
+    if (!(value.startsWith('#') || /^data:image\/(png|jpe?g|gif|webp)[;,]/i.test(value))) return bad(planWords.t('it points at something outside the file'));
   }
   for (const m of text.matchAll(/url\(\s*(['"]?)([^)'"]*)\1\s*\)/gi)) {
     const value = m[2].trim();
-    if (!(value.startsWith('#') || /^data:image\/(png|jpe?g|gif|webp);/i.test(value))) return bad(planWords.t('it points at something outside the file'));
+    if (!(value.startsWith('#') || /^data:image\/(png|jpe?g|gif|webp)[;,]/i.test(value))) return bad(planWords.t('it points at something outside the file'));
   }
   return { ok: true };
 }
