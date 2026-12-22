@@ -424,3 +424,23 @@ test('checkSvg refuses a DOCTYPE with an internal subset, where a quote in a com
   const plain = '<?xml version="1.0"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8"/></svg>';
   assert.equal(plan.checkSvg(plain).ok, true, 'an ordinary DOCTYPE is still fine');
 });
+
+test('a tile fills only a solid, square, unpadded, non-maskable raster icon, and a named colour stops it', () => {
+  const logo = { kind: 'png', width: 512, height: 512 };
+  const tile = { crop: { x: 0.1, y: 0.1, w: 0.8, h: 0.8 } };
+  const by = (opts) => Object.fromEntries(plan.planIcons(logo, plan.validatePreset(plan.builtinPreset()).preset, opts).outputs.filter((o) => o.kind === 'image').map((o) => [o.id, o]));
+  const made = by({ tile });
+  assert.deepEqual(made['apple-touch-icon'].fill, tile.crop);
+  assert.equal(made['apple-touch-icon'].background, 'edge');
+  assert.equal(made['icon-maskable-512'].fill, null);
+  assert.equal(made['icon-maskable-512'].background, 'edge');
+  assert.equal(made['icon-512'].fill, null);
+  assert.equal(made['icon-512'].background, 'transparent');
+  const named = by({ tile, background: '#102030' })['apple-touch-icon'];
+  assert.deepEqual([named.fill, named.background], [null, '#102030']);
+  assert.equal(by({ tile, padding: 0.1 })['apple-touch-icon'].fill, null);
+});
+
+test('the Done screen\'s Just Peek hint has a page to open', () => {
+  assert.equal(require('../src/kit/family.cjs').pageOf('justpeek'), 'https://ponderdev.com/justpeek');
+});

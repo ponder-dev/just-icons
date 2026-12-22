@@ -28,7 +28,7 @@ function sheet(items, { title = 'Icons', site = null } = {}) {
   const esc = plan.escapeHtml;
   const show = (item, bg) => {
     const px = Math.min(item.width, 160);
-    return `<figure class="cell ${bg}"><img src="${dataUri(item)}" width="${px}" height="${px}" alt="${esc(item.file)}"><figcaption>${esc(item.file)}<br>${item.sizes.map((s) => `${s}`).join(', ')} px</figcaption></figure>`;
+    return `<figure class="cell ${bg}"><img src="${dataUri(item)}" width="${px}" height="${px}"${item.ios ? ' style="border-radius:22.37%"' : ''} alt="${esc(item.file)}"><figcaption>${esc(item.file)}<br>${item.sizes.map((s) => `${s}`).join(', ')} px</figcaption></figure>`;
   };
   const rows = items.map((item) => `<section><h3>${esc(item.file)} <small>${esc(item.group || '')}</small></h3>
 <div class="pair">${show(item, 'light')}${show(item, 'dark')}</div></section>`).join('\n');

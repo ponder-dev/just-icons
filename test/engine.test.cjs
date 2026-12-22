@@ -12,7 +12,7 @@ const png = require('../src/png.cjs');
 const raster = require('../src/raster.cjs');
 const engine = require('../src/engine.cjs');
 const plan = require('../src/plan.js');
-const { SVG, tmp, discPng, pixel, listing } = require('./helpers.cjs');
+const { SVG, tmp, discPng, gradientPng, pixel, listing } = require('./helpers.cjs');
 
 
 const dir = tmp('justicons-engine');
@@ -545,6 +545,81 @@ test('a logo that is a tile: the Apple and maskable backgrounds take its edge co
   const named = path.join(dir, 'tile-named');
   await engine.generate(logo, named, { only: ['apple-touch-icon'], background: '#102030' });
   assert.deepEqual(pixel(path.join(named, 'apple-touch-icon.png'), 0, 0), [0x10, 0x20, 0x30, 255], 'a colour named still wins');
+});
+
+const near = (got, want, message) => assert.ok(want.every((v, i) => Math.abs(got[i] - v) <= 12), `${message}: ${got.join(',')} is not near ${want.join(',')}`);
+
+test('a gradient tile has no single edge colour, so its own edge is stretched out: no white corners', async () => {
+  const logo = path.join(dir, 'gradient.png');
+  fs.writeFileSync(logo, gradientPng(512));
+  assert.equal(await engine.logoEdge(logo), null);
+  const out = path.join(dir, 'gradient-out');
+  await engine.generate(logo, out, { only: ['apple-touch-icon', 'icon-maskable-512'] });
+  const top = [0x20, 0x40, 0xc0];
+  const bottom = [0xc0, 0x40, 0x20];
+  for (const [file, last] of [['apple-touch-icon.png', 179], ['icon-maskable-512.png', 511]]) {
+    const at = (x, y) => pixel(path.join(out, file), x, y);
+    near(at(0, 0), top, `${file} top left`);
+    near(at(last, 0), top, `${file} top right`);
+    near(at(0, last), bottom, `${file} bottom left`);
+    near(at(last, last), bottom, `${file} bottom right`);
+    assert.equal(png.readHeader(fs.readFileSync(path.join(out, file))).colorType, 2, 'solid, no alpha');
+  }
+  const named = path.join(dir, 'gradient-named');
+  await engine.generate(logo, named, { only: ['apple-touch-icon'], background: '#102030' });
+  assert.deepEqual(pixel(path.join(named, 'apple-touch-icon.png'), 0, 0), [0x10, 0x20, 0x30, 255], 'a colour named wins');
+});
+
+test('a tile with sides of different colours is stretched too, and so is a round gradient tile', async () => {
+  const half = png.decode(gradientPng(512));
+  for (let y = 0; y < 512; y++) {
+    for (let x = 0; x < 512; x++) {
+      const o = (y * 512 + x) * 4;
+      if (half.rgba[o + 3] && Math.hypot(x - 256, y - 256) > 100) half.rgba.set(x < 256 ? [0, 160, 0] : [0, 0, 160], o);
+    }
+  }
+  const logo = path.join(dir, 'halves.png');
+  fs.writeFileSync(logo, png.encode(512, 512, half.rgba));
+  assert.equal(await engine.logoEdge(logo), null);
+  const out = path.join(dir, 'halves-out');
+  await engine.generate(logo, out, { only: ['icon-maskable-512'] });
+  near(pixel(path.join(out, 'icon-maskable-512.png'), 2, 256), [0, 160, 0], 'left');
+  near(pixel(path.join(out, 'icon-maskable-512.png'), 509, 256), [0, 0, 160], 'right');
+
+  const round = path.join(dir, 'round.png');
+  fs.writeFileSync(round, gradientPng(512, { radius: 0.5 }));
+  const ro = path.join(dir, 'round-out');
+  await engine.generate(round, ro, { only: ['apple-touch-icon'] });
+  assert.notDeepEqual(pixel(path.join(ro, 'apple-touch-icon.png'), 0, 0), [255, 255, 255, 255]);
+  assert.notDeepEqual(pixel(path.join(ro, 'apple-touch-icon.png'), 179, 179), [255, 255, 255, 255]);
+});
+
+test('a bare mark on a clear page still gets the site background', async () => {
+  const logo = path.join(dir, 'mark.png');
+  fs.writeFileSync(logo, discPng(512));
+  const out = path.join(dir, 'mark-out');
+  await engine.generate(logo, out, { only: ['apple-touch-icon', 'icon-maskable-512'] });
+  assert.deepEqual(pixel(path.join(out, 'apple-touch-icon.png'), 0, 0), [255, 255, 255, 255]);
+  assert.deepEqual(pixel(path.join(out, 'icon-maskable-512.png'), 2, 2), [255, 255, 255, 255]);
+});
+
+test('a rounded tile fills the Apple touch icon edge to edge; the maskable icon keeps its space', async () => {
+  const logo = path.join(dir, 'fill.png');
+  fs.writeFileSync(logo, tilePng(512));
+  const out = path.join(dir, 'fill-out');
+  await engine.generate(logo, out, { only: ['apple-touch-icon', 'icon-maskable-512'] });
+  // The white disc is 0.18 of the picture from the centre: 32 px of 180 as it was, about 43 once the tile fills the square.
+  assert.deepEqual(pixel(path.join(out, 'apple-touch-icon.png'), 90 + 39, 90), [255, 255, 255, 255], 'the tile is drawn bigger');
+  assert.deepEqual(pixel(path.join(out, 'apple-touch-icon.png'), 90 + 48, 90), [0x33, 0x66, 0x99, 255]);
+  // 0.18 of 410 px (the maskable's inner box) is 74.
+  assert.deepEqual(pixel(path.join(out, 'icon-maskable-512.png'), 256 + 80, 256), [0x33, 0x66, 0x99, 255], 'the maskable is not scaled up');
+
+  const svg = path.join(dir, 'fill.svg');
+  fs.writeFileSync(svg, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2040c0"/><stop offset="1" stop-color="#c04020"/></linearGradient></defs><rect x="10" y="10" width="80" height="80" rx="18" fill="url(#g)"/><circle cx="50" cy="50" r="18" fill="#ffffff"/></svg>');
+  const so = path.join(dir, 'fill-svg-out');
+  await engine.generate(svg, so, { only: ['apple-touch-icon'] });
+  assert.deepEqual(pixel(path.join(so, 'apple-touch-icon.png'), 90 + 39, 90), [255, 255, 255, 255]);
+  near(pixel(path.join(so, 'apple-touch-icon.png'), 0, 0), [0x2c, 0x40, 0xb4], 'the corner is the tile itself');
 });
 
 test('padding 0: the logo goes edge to edge, with no shape cut and no background, on every target', async () => {

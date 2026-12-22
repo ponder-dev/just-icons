@@ -486,7 +486,9 @@ function renderEdgeNote() {
   const note = el('edge-note');
   const none = useEdge && logo && preset && !logo.edge;
   note.hidden = !none;
-  note.textContent = none ? t('No edge colour in this logo, so {colour} is used; pick a colour.', { colour: preset.site.backgroundColor }) : '';
+  note.textContent = !none ? '' : logo.tile
+    ? t('This logo\'s edge has more than one colour, so the edge itself is stretched to fill the icons that need a background.')
+    : t('No edge colour in this logo, so {colour} is used; pick a colour.', { colour: preset.site.backgroundColor });
 }
 
 function fillSite() {
@@ -869,7 +871,7 @@ function plannedNow() {
   if (!logo || !preset) return null;
   const checked = plan.validatePreset(preset);
   if (!checked.ok) return { problems: checked.problems };
-  const planned = plan.planIcons(logo, checked.preset, { background: backgroundNamed(), edge: logo.edge || null, padding: paddingForAll(), smallLogo: !!small, sheet: el('sheet').checked });
+  const planned = plan.planIcons(logo, checked.preset, { background: backgroundNamed(), edge: logo.edge || null, tile: logo.tile || null, padding: paddingForAll(), smallLogo: !!small, sheet: el('sheet').checked });
   return { planned, preset: checked.preset };
 }
 
@@ -879,6 +881,17 @@ function radiusFor(o) {
   if (o.shape === 'circle') return '50%';
   if (o.shape === 'rounded') return `${Math.round(o.radius * 100)}%`;
   return '0';
+}
+
+// The part of the logo a filling tile shows, scaled up to the whole box (the logo is drawn
+// whole and centred in it first, so a picture that is not square has bars to allow for).
+function fillWith(img, crop) {
+  const aspect = logo.width / logo.height;
+  const w = Math.min(1, aspect);
+  const h = Math.min(1, 1 / aspect);
+  img.style.width = '100%';
+  img.style.height = '100%';
+  img.style.transform = `scale(${1 / (crop.w * w)}) translate(${(0.5 - crop.x - crop.w / 2) * w * 100}%, ${(0.5 - crop.y - crop.h / 2) * h * 100}%)`;
 }
 
 // One tile: a box, filled and rounded as the target says, the logo inside it
@@ -892,9 +905,11 @@ function tile(o, { bare = false, file = null } = {}) {
   const shown = Math.max(32, Math.min(96, o.width));
   box.style.setProperty('--box', `${shown}px`);
   const drawn = !!file;
-  box.style.setProperty('--r', drawn ? '0' : radiusFor(o));
+  // The Apple touch icon's file is square and solid; a phone rounds it, so it is shown rounded.
+  const onIphone = o.head === 'apple-touch-icon';
+  box.style.setProperty('--r', onIphone ? `${plan.DEFAULT_RADIUS * 100}%` : drawn ? '0' : radiusFor(o));
   box.style.setProperty('--pad', drawn ? '0' : `${Math.round(o.padding * shown)}px`);
-  box.style.setProperty('--fill', drawn || o.background === 'transparent' ? 'transparent' : o.background);
+  box.style.setProperty('--fill', drawn || o.background === 'transparent' || o.background === 'edge' ? 'transparent' : o.background);
   const img = document.createElement('img');
   img.alt = o.file || '';
   img.src = api.fileUrl(file || logo.path);
@@ -906,6 +921,7 @@ function tile(o, { bare = false, file = null } = {}) {
     img.replaceWith(plain);
   });
   box.append(img);
+  if (!drawn && o.fill) fillWith(img, o.fill);
   if (bare) { item.append(box); return item; }
   const name = document.createElement('span');
   name.className = 'pv-name';
@@ -1017,7 +1033,7 @@ function renderPreview() {
   const now = plannedNow();
   if (!now || !now.planned) { el('sheet-view').replaceChildren(); say.textContent = ''; return; }
   const images = now.planned.outputs.filter((o) => o.kind === 'image');
-  if (switches.EXACT_PREVIEW && exact && exact.ids.join() === images.map((o) => o.id).join()) {
+  if (exactWanted() && exact && exact.ids.join() === images.map((o) => o.id).join()) {
     const files = new Map(exact.outputs.map((o) => [o.id, o.path]));
     paintSheet(images.filter((o) => files.has(o.id)), { files });
     say.textContent = t('These are the exact files, drawn as they will be saved.');
@@ -1029,10 +1045,15 @@ function renderPreview() {
   say.dataset.view = images.length ? 'quick' : '';
 }
 
-// Switch 1 on: ask for the exact files, a moment after the last change, and
-// only the newest answer is used.
+// A stretched edge cannot be drawn with CSS, so a logo that needs one gets the exact files.
+function exactWanted() {
+  return switches.EXACT_PREVIEW || !!(logo && logo.tile && !logo.edge && useEdge);
+}
+
+// Switch 1 on, or a stretched edge: ask for the exact files, a moment after the
+// last change, and only the newest answer is used.
 function wantExact() {
-  if (!switches.EXACT_PREVIEW || !logo || !preset || busy) return;
+  if (!exactWanted() || !logo || !preset || busy) return;
   clearTimeout(exactTimer);
   exactTimer = setTimeout(async () => {
     const now = plannedNow();
@@ -1263,7 +1284,8 @@ function paintFinished() {
     for (const o of g.outputs) {
       if (o.kind === 'image') {
         files.set(o.id, o.path);
-        images.push({ ...o, group: groupOf(o.id), padding: 0, background: 'transparent', shape: 'square', radius: 0 });
+        const made = preset.targets.find((x) => x.id === o.id);
+        images.push({ ...o, group: groupOf(o.id), head: made && made.head, padding: 0, background: 'transparent', shape: 'square', radius: 0 });
       } else extra.push(o.file);
     }
     // The maskable target keeps its purpose, so the crops show on the real file.

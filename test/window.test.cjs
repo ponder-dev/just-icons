@@ -540,6 +540,16 @@ async function checkTheWindow(win) {
     if (made.where !== '') problems.push('a window 800 high should leave the where line out of the card: ' + made.where);
     if (!/^Made \d+ icons in My Logo \(icons\)$/.test(made.title) || made.reveal !== 'Show me the folder' || made.again !== 'Start again') problems.push('the done line is wrong: ' + JSON.stringify(made));
     if (made.hint !== 'justpeek' || !/Just Peek/.test(made.hintText)) problems.push('the done line should offer Just Peek as a family hint: ' + JSON.stringify([made.hint, made.hintText]));
+    // The Apple touch icon's file is square; the window shows it as a phone will, with rounded corners.
+    const rounded = await js(`(() => [...document.querySelectorAll('#sheet-view .pv-item[data-id="apple-touch-icon"] .pv-tile, #sheet-view .pv-item[data-id="icon-512"] .pv-tile')].map((b) => ({ id: b.parentElement.dataset.id, corner: getComputedStyle(b).borderTopLeftRadius })))()`);
+    const corner = (id) => (rounded.find((r) => r.id === id) || {}).corner;
+    if (corner('apple-touch-icon') !== '22.37%' || corner('icon-512') !== '0px') problems.push('the done screen should round the Apple touch icon and no other: ' + JSON.stringify(rounded));
+    // The hint's button opens Just Peek's page (recorded by the kit's guard, never a real browser).
+    const { externalOpened } = require('../src/kit/window.cjs');
+    const had = externalOpened().length;
+    await js(`document.querySelector('#family-hint .k-hint-go').click()`);
+    await new Promise((r) => setTimeout(r, 300));
+    if (externalOpened().slice(had).join() !== 'https://ponderdev.com/justpeek') problems.push('the Just Peek hint should open its page: ' + JSON.stringify(externalOpened().slice(had)));
     if (made.dimmed || made.heading !== 'What was made') problems.push('after a run the pane should show the files that were written, not the plan: ' + JSON.stringify(made));
     // No tab for the run: its card is under the main button, wholly in view (the tool scrolled it there).
     for (const [w, h] of [[main.WINDOW_OPTIONS.width, main.WINDOW_OPTIONS.height], [main.WINDOW_OPTIONS.width, main.WINDOW_OPTIONS.minHeight]]) {
@@ -668,6 +678,26 @@ async function checkTheWindow(win) {
       await js(`document.getElementById('use-edge').click()`);
       const e2 = await edgeState();
       if (e2.edge !== 'true' || e2.swatch !== null) problems.push("pressing Logo's edge should bring it back: " + JSON.stringify(e2));
+      await js(`document.getElementById('again').click()`);
+      // A gradient tile has no one edge colour: the window says its edge is stretched, and shows the
+      // exact files before a run, since no drawing can stretch an edge.
+      const shaded = path.join(base, 'Shaded.svg');
+      fs.writeFileSync(shaded, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#20c0c0"/><stop offset="1" stop-color="#8020a0"/></linearGradient></defs><rect x="8" y="8" width="84" height="84" rx="20" fill="url(#g)"/><circle cx="50" cy="50" r="20" fill="#ffffff"/></svg>');
+      await drop([shaded]);
+      if (!await until(`document.getElementById('start').classList.contains('landed') && document.getElementById('results-say').dataset.view === 'exact'`, 600)) problems.push('a gradient tile should be shown with the exact files');
+      await until(`[...document.querySelectorAll('#sheet-view img')].every((i) => i.complete)`, 50);
+      const note = await js(`document.getElementById('edge-note').textContent`);
+      if (!/stretched/.test(note)) problems.push('a gradient tile should have its stretched edge said: ' + note);
+      await snap('5-gradient-tile', [[1280, 800]]);
+      await js(`document.getElementById('go').click()`);
+      if (!await until(`document.getElementById('run').dataset.state === 'done'`, 600)) problems.push('the gradient tile was not made: ' + await text('#run .k-error'));
+      await until(`[...document.querySelectorAll('#sheet-view img')].every((i) => i.complete)`, 50);
+      await snap('5-gradient-done', [[1280, 800]]);
+      await js(`document.getElementById('again').click()`);
+      fs.rmSync(path.join(base, 'Shaded (icons)'), { recursive: true, force: true });
+      fs.rmSync(shaded, { force: true });
+      await drop([logo]);
+      await until(`document.getElementById('start').classList.contains('landed')`);
       await js(`document.getElementById('again').click()`);
       fs.rmSync(path.join(base, 'My Logo (icons) 2'), { recursive: true, force: true });
       fs.rmSync(path.join(base, 'My Logo (icons) 3'), { recursive: true, force: true });

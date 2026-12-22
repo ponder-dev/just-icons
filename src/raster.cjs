@@ -94,14 +94,16 @@ function coverage(shape, radius, size, x, y) {
 
 /*
  * One icon. `logo` is { width, height, rgba } already the size it is to be
- * drawn at; it is laid at (x, y). `background` is [r, g, b] or null.
+ * drawn at; it is laid at (x, y). `background` is [r, g, b], 'edge' (the tile's own
+ * edge stretched outward, edgeFill) or null.
  * Returns { width, height, rgba, reach } where reach is how far from the
  * centre, as a fraction of the size, the logo's visible pixels go (0.5 touches
  * the edge midpoints). It is what the maskable safe zone is checked against.
  */
 function compose({ size, logo, x, y, shape, radius, background }) {
-  const px = new Float32Array(size * size * 4);
-  if (background) {
+  const stretched = background === 'edge';
+  const px = stretched && logo ? edgeFill(size, logo, x, y) : new Float32Array(size * size * 4);
+  if (background && !stretched) {
     for (let i = 0; i < size * size; i++) { px[i * 4] = background[0]; px[i * 4 + 1] = background[1]; px[i * 4 + 2] = background[2]; px[i * 4 + 3] = 255; }
   }
   let reach = 0;
@@ -176,10 +178,12 @@ function edgeColour(img) {
   if (count / (w * h) < 0.7) return null;
   const inset = Math.max(2, Math.round(Math.min(w, h) * 0.02));
   const seen = new Map();
+  const taken = [];
   let samples = 0;
   const take = (x, y) => {
     samples++;
     if (!solid(x, y)) return;
+    taken.push((y * width + x) * 4);
     const o = (y * width + x) * 4;
     const key = ((rgba[o] >> 3) << 10) | ((rgba[o + 1] >> 3) << 5) | (rgba[o + 2] >> 3);
     const entry = seen.get(key) || { n: 0, r: 0, g: 0, b: 0 };
@@ -200,6 +204,10 @@ function edgeColour(img) {
   // Most of the four middles have to be solid, or this is not a tile.
   if (!best || best.n < samples * 0.5) return null;
   const edge = [best.r, best.g, best.b].map((v) => Math.round(v / best.n));
+  // One colour has to be nearly all of it: a gradient, or sides of different colours, has no
+  // single edge colour, and filling with one part of it would show a seam along the rest.
+  const near = taken.filter((o) => Math.max(Math.abs(rgba[o] - edge[0]), Math.abs(rgba[o + 1] - edge[1]), Math.abs(rgba[o + 2] - edge[2])) <= 24).length;
+  if (near < samples * 0.85) return null;
   // A tile has something on it. A shape of one plain colour is the whole logo, and filling behind it
   // with its own colour would make it vanish into a square, so it has no edge colour to give.
   let other = 0;
@@ -214,6 +222,118 @@ function edgeColour(img) {
   return `#${edge.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 }
 
+/*
+ * Whether a logo is itself a tile: a solid shape filling most of its own box, solid along the
+ * middle of all four sides, with something on it (a gradient counts; a shape of one plain colour
+ * is a bare mark, and filling behind it with itself would make it vanish). Returns null, or
+ * { crop }. `crop` is the largest centred part of the tile with no clear pixel on its border, as
+ * fractions of the picture: a square or rounded tile shown through it fills an icon edge to edge,
+ * its margin and rounded corners cut off. It is null for a shape too round for that (a circle).
+ */
+function tileOf(img) {
+  const { width, height, rgba } = img;
+  const solid = (x, y) => rgba[(y * width + x) * 4 + 3] >= 250;
+  let minX = width; let minY = height; let maxX = -1; let maxY = -1; let count = 0;
+  const seen = new Map();
+  const key = (o) => ((rgba[o] >> 3) << 10) | ((rgba[o + 1] >> 3) << 5) | (rgba[o + 2] >> 3);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!solid(x, y)) continue;
+      count++;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      const o = (y * width + x) * 4;
+      const e = seen.get(key(o)) || { n: 0, o };
+      e.n++;
+      seen.set(key(o), e);
+    }
+  }
+  if (maxX < 0) return null;
+  const w = maxX - minX + 1;
+  const h = maxY - minY + 1;
+  if (w < 8 || h < 8 || count / (w * h) < 0.7) return null;
+
+  const inset = Math.max(2, Math.round(Math.min(w, h) * 0.02));
+  let samples = 0;
+  let filled = 0;
+  const take = (x, y) => { samples++; if (solid(x, y)) filled++; };
+  for (let x = minX + Math.floor(w * 0.4); x <= minX + Math.ceil(w * 0.6); x++) { take(x, minY + inset); take(x, maxY - inset); }
+  for (let y = minY + Math.floor(h * 0.4); y <= minY + Math.ceil(h * 0.6); y++) { take(minX + inset, y); take(maxX - inset, y); }
+  if (filled < samples * 0.9) return null;
+
+  let main = null;
+  for (const e of seen.values()) if (!main || e.n > main.n) main = e;
+  let other = 0;
+  for (let y = minY; y <= maxY; y++) {
+    for (let x = minX; x <= maxX; x++) {
+      if (!solid(x, y)) continue;
+      const o = (y * width + x) * 4;
+      if (Math.max(Math.abs(rgba[o] - rgba[main.o]), Math.abs(rgba[o + 1] - rgba[main.o + 1]), Math.abs(rgba[o + 2] - rgba[main.o + 2])) > 24) other++;
+    }
+  }
+  if (other < count * 0.005) return null;
+
+  // Cut in from all four sides until the border is solid. A rounded corner needs about a
+  // fifteenth of the side; a circle needs more than a tenth and is left whole.
+  const clear = (d) => {
+    for (let x = minX + d; x <= maxX - d; x++) if (!solid(x, minY + d) || !solid(x, maxY - d)) return true;
+    for (let y = minY + d; y <= maxY - d; y++) if (!solid(minX + d, y) || !solid(maxX - d, y)) return true;
+    return false;
+  };
+  let crop = null;
+  const most = Math.floor(Math.min(w, h) * 0.1);
+  for (let d = 0; d <= most && Math.abs(w - h) <= Math.max(w, h) * 0.02; d++) {
+    if (clear(d)) continue;
+    const cut = d > 0 ? d + 1 : 0; // one more past a soft corner
+    crop = { x: (minX + cut) / width, y: (minY + cut) / height, w: (w - 2 * cut) / width, h: (h - 2 * cut) / height };
+    // A tile that is a small part of its picture would have to be drawn many times over.
+    if (crop.w < 0.25 || crop.h < 0.25) crop = null;
+    break;
+  }
+  return { crop };
+}
+
+/*
+ * A size by size background made from a tile's own edge: each pixel outside the tile takes the
+ * nearest solid pixel along its row and then its column, so the outermost row or column is
+ * stretched to the square's edge. `logo` is laid at (x, y), as compose lays it.
+ */
+function edgeFill(size, logo, x, y) {
+  const { width, height, rgba } = logo;
+  const rows = [];
+  for (let ly = 0; ly < height; ly++) {
+    let a = -1;
+    let b = -1;
+    for (let lx = 0; lx < width; lx++) if (rgba[(ly * width + lx) * 4 + 3] >= 250) { if (a < 0) a = lx; b = lx; }
+    // One pixel in from each end, past the soft edge.
+    if (a >= 0) rows[ly] = b - a >= 2 ? [a + 1, b - 1] : [a, b];
+  }
+  let solidRows = rows.map((r, i) => (r ? i : -1)).filter((i) => i >= 0);
+  if (solidRows.length > 2) solidRows = solidRows.slice(1, -1);
+  const out = new Float32Array(size * size * 4);
+  if (!solidRows.length) return out;
+  const at = (ly, lx, c) => rgba[(ly * width + lx) * 4 + c];
+  let next = 0;
+  for (let cy = 0; cy < size; cy++) {
+    const want = cy - y;
+    while (next + 1 < solidRows.length && Math.abs(solidRows[next + 1] - want) <= Math.abs(solidRows[next] - want)) next++;
+    const ly = solidRows[next];
+    const [a, b] = rows[ly];
+    for (let cx = 0; cx < size; cx++) {
+      const lx = Math.max(a, Math.min(b, cx - x));
+      const o = (cy * size + cx) * 4;
+      // A clear hole inside the tile: between the colours at the two ends of its row.
+      const hole = at(ly, lx, 3) < 250;
+      const t = hole ? (lx - a) / Math.max(1, b - a) : 0;
+      for (let c = 0; c < 3; c++) out[o + c] = hole ? at(ly, a, c) * (1 - t) + at(ly, b, c) * t : at(ly, lx, c);
+      out[o + 3] = 255;
+    }
+  }
+  return out;
+}
+
 /** True when no pixel of the picture can be seen (every pixel is clear, or all but a rounding error of it). */
 function isBlank(img) {
   const { rgba } = img;
@@ -221,4 +341,4 @@ function isBlank(img) {
   return true;
 }
 
-module.exports = { resample, compose, coverage, weightsFor, edgeColour, isBlank };
+module.exports = { resample, compose, coverage, weightsFor, edgeColour, tileOf, edgeFill, isBlank };

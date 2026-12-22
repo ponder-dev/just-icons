@@ -33,7 +33,7 @@ Apple touch icon (solid), the Android maskable icon, the web app icons,
 `site.webmanifest`, `head.html` (the lines to paste), and with the preview
 sheet on, `preview.html`. The app icon group (1024 and the desktop sizes) is
 in its own tab (**App icon**) and off until ticked: PNGs, `app.ico` (16 to 256, with 20 and 40) and `app.icns` (the ten Mac sizes, 16 to 1024).
-A background of `auto` is the logo's own edge colour when it is a tile with something on it, else the site background.
+A background of `auto` is the logo's own edge colour when it is a tile with something on it; for a solid icon of a tile with no single edge colour (a gradient, mixed edges) it is the tile's edge stretched outward; else the site background. A square or rounded tile also fills a solid, unpadded, non-maskable icon (the Apple touch icon) edge to edge, its corners cut off.
 
 **The window.** Input row and choices on the left, the main button at its
 foot; the results on the right. Before a run the right pane is a dimmed quick

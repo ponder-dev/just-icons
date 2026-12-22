@@ -45,8 +45,9 @@ safe to run.
   `result` line for each logo (its `logo` is the file name).
 - `--background "#hex"` is the colour behind the Apple touch icon and the
   maskable icon, which cannot be transparent. Without it the logo's own edge
-  colour is used when the logo is a tile, else the preset's site background
-  (white). Ask the user for their brand colour when it
+  colour is used when the logo is a tile (a tile with no single edge colour, such
+  as a gradient, has its own edge stretched outward), else the preset's site
+  background (white). A rounded tile fills the Apple touch icon edge to edge. Ask the user for their brand colour when it
   matters.
 - `--only` takes target ids or group names (`web`, `apple`, `pwa`, `android`,
   `app`). `--only app` makes the optional app icon group (rounded 1024 and the

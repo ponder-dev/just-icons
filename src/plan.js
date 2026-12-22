@@ -649,10 +649,19 @@ function planIcons(logo, preset, opts = {}) {
     // (a target that has to be solid still gets one, since a solid icon cannot be clear).
     const { padding, finished, shape, radius } = looks(t, opts);
     let background = t.background;
+    let fill = null;
+    let fallback = null;
     if (background === 'auto') {
-      // The colour the person named, else the logo's own edge colour, else the site's background.
-      background = normaliseHex(opts.background) || normaliseHex(opts.edge) || (t.solid ? site.backgroundColor : 'transparent');
+      // The colour the person named, else the logo's own edge colour, else (for a solid icon of a
+      // logo that is a tile) the tile's own edge stretched outward, else the site's background.
+      const named = normaliseHex(opts.background);
+      const tile = !named && t.solid && t.format !== 'svg' ? opts.tile || null : null;
+      background = named || normaliseHex(opts.edge) || (tile ? 'edge' : (t.solid ? site.backgroundColor : 'transparent'));
       if (t.solid && background === 'transparent') background = '#ffffff';
+      if (background === 'edge') fallback = site.backgroundColor;
+      // A square or rounded tile fills a square, solid icon edge to edge, so there is no space to
+      // colour. Not the maskable one, whose logo has to stay inside the safe circle.
+      if (tile && tile.crop && padding === 0 && shape === 'square' && t.purpose !== 'maskable') fill = tile.crop;
     }
     // A finished icon gets no background, whatever the target asked for, unless it has to be solid.
     if (finished && !t.solid) background = 'transparent';
@@ -661,7 +670,7 @@ function planIcons(logo, preset, opts = {}) {
     const out = {
       id: t.id, file: t.file, kind: 'image', format: t.format, group: t.group,
       width: biggest, height: biggest, sizes: entries.map((e) => e.size), entries,
-      shape, radius, padding, background, solid: t.solid,
+      shape, radius, padding, background, fill, fallback, solid: t.solid,
       auto: t.background === 'auto',
       hint: t.hint, purpose: t.purpose, manifest: t.manifest, head: t.head,
     };

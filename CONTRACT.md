@@ -41,7 +41,7 @@ Target fields (`id`, `file`, `format`, and a size are required; the rest default
 | `shape` | `square`, `rounded`, `circle` | `square` |
 | `radius` | for `rounded`: fraction of size, 0 to 0.5 | `0.2237` |
 | `padding` | fraction of size kept clear on each side, 0 to 0.45 | `0` |
-| `background` | `#rgb`, `#rrggbb`, `transparent`, or `auto` (the run's `--background`, else the logo's own edge colour when it is a tile, else the site background) | `transparent` |
+| `background` | `#rgb`, `#rrggbb`, `transparent`, or `auto` (the run's `--background`, else the logo's own edge colour when it is a tile, else for a solid raster target of a tile its stretched edge, else the site background; a square or rounded tile fills a solid, unpadded, non-maskable raster target edge to edge) | `transparent` |
 | `solid` | true: a transparent background is refused, `auto` falls back to white | `false` |
 | `hint` | `auto`, `crisp` (SVG drawn with `shape-rendering="crispEdges"`, for tiny sizes) | `auto` |
 | `small` | true: use the simplified mark (`--small-logo`) if one was given | `false` for all but 16 px |
@@ -73,9 +73,10 @@ const engine = require('./engine.cjs');
 - `plan.validatePreset(obj)` returns `{ ok, preset, problems: [{ target, field, message }] }`; `preset` is
   normalised (defaults filled) when `ok`.
 - `plan.planIcons(logo, preset, opts)` is pure. `logo` is what `inspectLogo` returned. `opts` is
-  `{ only: [ids] | null, background: '#hex' | null, edge: '#hex' | null, padding: 0 to 0.3 | null, smallLogo: bool, sheet: bool }`.
+  `{ only: [ids] | null, background: '#hex' | null, edge: '#hex' | null, tile: { crop } | null, padding: 0 to 0.3 | null, smallLogo: bool, sheet: bool }`.
   `padding` is the space on every target, over the preset's own (`null` leaves each one's own); `0` also means no shape
-  and no added background (a solid target keeps one). `edge` is the logo's own edge colour, for a background of `auto`. Returns
+  and no added background (a solid target keeps one). `edge` is the logo's own edge colour, for a background of `auto`; `tile` says the logo is a tile
+  (`crop`: the part, as fractions of the picture, that fills a square, or null). Returns
   `{ outputs, warnings, skipped }`. Each output is
   `{ id, file, kind: 'image' | 'manifest' | 'head' | 'sheet', format, width, height, sizes, shape, radius, padding, background, group }`
   (width and height for images only). `skipped` is `[{ id, reason: 'disabled' | 'not-asked' | 'needs-svg', detail }]` (`needs-svg`: an SVG target with a PNG logo).

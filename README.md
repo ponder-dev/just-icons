@@ -45,7 +45,11 @@ tool does.
 **Colours** has two choices. The Apple touch icon and the Android icon cannot be
 clear, so they get a background: by default the colour the logo has at its own
 edge when it is a tile (a rounded square with a colour out to its edge and
-something on it), so the corners of a rounded tile are never white. Untick
+something on it), so the corners of a rounded tile are never white. A tile with
+no single edge colour (a gradient, mixed edges) has its own edge stretched out
+to the corners instead. A square or rounded tile also fills the Apple touch icon
+edge to edge, its corners cut off, since a phone rounds that icon itself; the
+window shows it rounded, as it will look. Untick
 **Use the colour at the logo's own edge when it has one** to use the colour
 picked above it instead. **My logo is already a finished icon** puts no space
 round the logo and adds no shape and no background on any icon, whatever the

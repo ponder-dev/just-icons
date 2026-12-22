@@ -70,4 +70,19 @@ function listing(dir) {
   return fs.readdirSync(dir).sort();
 }
 
-module.exports = { SVG, tmp, discPng, tilePng, pixel, listing };
+/* A rounded tile shaded from one colour at the top to another at the bottom, with a clear margin and a white disc. */
+function gradientPng(size, { tile = 0.8, radius = 0.22, top = [0x20, 0x40, 0xc0], bottom = [0xc0, 0x40, 0x20] } = {}) {
+  const d = png.decode(tilePng(size, { tile, radius }));
+  const lo = (size - size * tile) / 2;
+  for (let y = 0; y < size; y++) {
+    const t = Math.max(0, Math.min(1, (y - lo) / (size * tile - 1)));
+    for (let x = 0; x < size; x++) {
+      const o = (y * size + x) * 4;
+      if (!d.rgba[o + 3] || Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) < size * 0.18) continue;
+      for (let c = 0; c < 3; c++) d.rgba[o + c] = Math.round(top[c] * (1 - t) + bottom[c] * t);
+    }
+  }
+  return png.encode(size, size, d.rgba);
+}
+
+module.exports = { gradientPng, SVG, tmp, discPng, tilePng, pixel, listing };

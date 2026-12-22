@@ -189,7 +189,13 @@ async function drawAll(outputs, sources, { rasteriser, ctl, onProgress }) {
   const jobs = new Map();
   const wanted = (out, entry) => {
     const src = entry.small && sources.small ? sources.small : sources.logo;
-    const lay = plan.layout(entry.size, out.padding, src.aspectW, src.aspectH);
+    let lay = plan.layout(entry.size, out.padding, src.aspectW, src.aspectH);
+    // A tile filling the icon: drawn bigger than it, with its margin and corners off the edges.
+    if (out.fill && src === sources.logo) {
+      const width = Math.round(entry.size / out.fill.w);
+      const height = Math.round(entry.size / out.fill.h);
+      lay = { width, height, x: -Math.round(out.fill.x * width), y: -Math.round(out.fill.y * height) };
+    }
     return { src, lay };
   };
   for (const out of outputs) {
@@ -237,7 +243,9 @@ async function drawAll(outputs, sources, { rasteriser, ctl, onProgress }) {
           if (!decodedSizes.has(key)) decodedSizes.set(key, raster.resample(src.decoded, lay.width, lay.height));
           logo = decodedSizes.get(key);
         }
-        const rgb = out.background === 'transparent' ? null : plan.hexToRgb(out.background);
+        // A simpler mark is not the tile, so its edge is not stretched.
+        const under = out.background === 'edge' && src === sources.small ? out.fallback : out.background;
+        const rgb = under === 'transparent' ? null : under === 'edge' ? 'edge' : plan.hexToRgb(under);
         const icon = raster.compose({ size: entry.size, logo, x: lay.x, y: lay.y, shape: out.shape, radius: out.radius, background: rgb });
         entries.push({ size: entry.size, png: png.encode(icon.width, icon.height, icon.rgba), reach: icon.reach, width: icon.width, height: icon.height });
       }
@@ -261,13 +269,13 @@ async function lookOf(source, { rasteriser, ctl } = {}) {
     let img = null;
     if (source.kind === 'png') img = source.decoded;
     else {
-      const lay = plan.layout(128, 0, source.aspectW, source.aspectH);
+      const lay = plan.layout(256, 0, source.aspectW, source.aspectH);
       const job = { id: 'edge', svg: plan.prepareSvg(source.text, lay.width, lay.height, 'auto'), width: lay.width, height: lay.height };
       const r = rasteriser || rasteriserModule.defaultRasteriser();
       img = (r.batch ? (await r.batch([job], { ctl }))[0] : await r(job)) || null;
     }
     if (!img) return { edge: null, blank: false, failed: true };
-    return { edge: raster.edgeColour(img), blank: raster.isBlank(img) };
+    return { edge: raster.edgeColour(img), tile: raster.tileOf(img), blank: raster.isBlank(img) };
   } catch (err) {
     if (err && (err.cancelled || (ctl && ctl.cancelled))) throw err;
     return { edge: null, blank: false, failed: true };
@@ -391,11 +399,12 @@ async function generate(logoFile, outDir, opts = {}) {
   if (opts.padding !== undefined && opts.padding !== null && !(typeof opts.padding === 'number' && opts.padding >= 0 && opts.padding <= plan.MAX_ALL_PADDING)) {
     throw fail('usage', say().t('--padding has to be a number from 0 to {max}.', { max: plan.MAX_ALL_PADDING }));
   }
-  const planOptions = (edge) => ({
+  const planOptions = (edge, tile) => ({
+    tile: tile || null,
     only: opts.only, background: opts.background, smallLogo: Boolean(smallInfo), sheet: opts.sheet,
     padding: typeof opts.padding === 'number' ? opts.padding : null, edge: edge || null,
   });
-  let planned = plan.planIcons(info, preset, planOptions(null));
+  let planned = plan.planIcons(info, preset, planOptions(null, null));
   if (planned.unknownOnly.length) {
     throw fail('usage', say().t('--only names {names}, which is not a target or a group in this preset. See --list-targets.', { names: planned.unknownOnly.join(', ') }));
   }
@@ -456,9 +465,8 @@ async function generate(logoFile, outDir, opts = {}) {
     if (smallLook.failed) throw fail('failed', say().t('{file} could not be drawn.', { file: path.basename(opts.smallLogo || '') }));
   }
   if (!plan.normaliseHex(opts.background) && images.some((o) => o.auto)) {
-    const edge = look.edge;
-    if (edge) {
-      planned = plan.planIcons(info, preset, planOptions(edge));
+    if (look.edge || look.tile) {
+      planned = plan.planIcons(info, preset, planOptions(look.edge, look.tile));
       images = planned.outputs.filter((o) => o.kind === 'image');
     }
   }
@@ -485,7 +493,7 @@ async function generate(logoFile, outDir, opts = {}) {
     else data = entries[0].png;
     buffers.push({ out, data });
     const biggest = entries[entries.length - 1];
-    sheetItems.push({ id: out.id, file: out.file, format: out.format, width: biggest.width, height: biggest.height, sizes: out.sizes, purpose: out.purpose, group: out.group, png: biggest.png });
+    sheetItems.push({ id: out.id, file: out.file, format: out.format, width: biggest.width, height: biggest.height, sizes: out.sizes, purpose: out.purpose, group: out.group, png: biggest.png, ios: out.head === 'apple-touch-icon' });
     if (out.purpose === 'maskable' && biggest.reach > 0.4) {
       // reach was measured from the drawn pixels. It grows in step with the logo's size, so
       // the padding that would bring it inside the circle follows from where it is now.

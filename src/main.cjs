@@ -446,6 +446,7 @@ function registerHandlers({ argv = process.argv } = {}) {
       warnings,
       folder: folder || folderNameFor(file),
       edge: look.edge,
+      tile: look.tile || null,
     };
   }
 
