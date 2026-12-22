@@ -603,13 +603,49 @@ test('a bare mark on a clear page still gets the site background', async () => {
   assert.deepEqual(pixel(path.join(out, 'icon-maskable-512.png'), 2, 2), [255, 255, 255, 255]);
 });
 
+test('a rounded tile with a mark reaching 95% of its width keeps every mark pixel in the Apple touch icon', async () => {
+  const ink = [255, 255, 0, 255];
+  // A rounded tile with a wide bar on it, as a wordmark is, and a clear margin of `tile` around it.
+  const barred = (size, tile) => {
+    const d = png.decode(tilePng(size, { tile }));
+    const half = Math.round(size * tile * 0.475);
+    for (let y = Math.round(size * 0.45); y < Math.round(size * 0.55); y++) {
+      for (let x = size / 2 - half; x < size / 2 + half; x++) d.rgba.set(ink, (y * size + x) * 4);
+    }
+    return { bytes: png.encode(size, size, d.rgba), rgba: d.rgba };
+  };
+  for (const radius of ['full', 'margin']) {
+    const tile = radius === 'full' ? 1 : 0.8;
+    const source = barred(radius === 'full' ? 180 : 512, tile);
+    const logo = path.join(dir, `bar-${radius}.png`);
+    fs.writeFileSync(logo, source.bytes);
+    const out = path.join(dir, `bar-${radius}-out`);
+    await engine.generate(logo, out, { only: ['apple-touch-icon'] });
+    const bytes = fs.readFileSync(path.join(out, 'apple-touch-icon.png'));
+    assert.equal(png.readHeader(bytes).colorType, 2, 'no transparent pixel');
+    const got = png.decode(bytes);
+    const isInk = (x, y) => got.rgba[(y * 180 + x) * 4] > 240 && got.rgba[(y * 180 + x) * 4 + 2] < 20;
+    if (tile === 1) {
+      // At its own size: every pixel of the mark is where it was.
+      for (let i = 0; i < 180 * 180; i++) {
+        if (source.rgba[i * 4] === 255 && source.rgba[i * 4 + 2] === 0) assert.ok(isInk(i % 180, Math.floor(i / 180)), `mark pixel ${i % 180},${Math.floor(i / 180)} is gone`);
+      }
+    } else {
+      // Its margin gone, the bar still ends 2.5% in from each side, both ends whole.
+      assert.ok(isInk(6, 90) && isInk(173, 90), 'the ends of the mark are there');
+      assert.ok(!isInk(2, 90) && !isInk(177, 90), 'and stop short of the edge, as on the tile');
+    }
+    assert.deepEqual([...got.rgba.subarray(0, 3)], [0x33, 0x66, 0x99], 'the corner is filled from the tile');
+  }
+});
+
 test('a rounded tile fills the Apple touch icon edge to edge; the maskable icon keeps its space', async () => {
   const logo = path.join(dir, 'fill.png');
   fs.writeFileSync(logo, tilePng(512));
   const out = path.join(dir, 'fill-out');
   await engine.generate(logo, out, { only: ['apple-touch-icon', 'icon-maskable-512'] });
-  // The white disc is 0.18 of the picture from the centre: 32 px of 180 as it was, about 43 once the tile fills the square.
-  assert.deepEqual(pixel(path.join(out, 'apple-touch-icon.png'), 90 + 39, 90), [255, 255, 255, 255], 'the tile is drawn bigger');
+  // The white disc is 0.18 of the picture from the centre: 32 px of 180 as it was, about 40 once the tile fills the square.
+  assert.deepEqual(pixel(path.join(out, 'apple-touch-icon.png'), 90 + 38, 90), [255, 255, 255, 255], 'the tile is drawn bigger');
   assert.deepEqual(pixel(path.join(out, 'apple-touch-icon.png'), 90 + 48, 90), [0x33, 0x66, 0x99, 255]);
   // 0.18 of 410 px (the maskable's inner box) is 74.
   assert.deepEqual(pixel(path.join(out, 'icon-maskable-512.png'), 256 + 80, 256), [0x33, 0x66, 0x99, 255], 'the maskable is not scaled up');
@@ -618,7 +654,7 @@ test('a rounded tile fills the Apple touch icon edge to edge; the maskable icon 
   fs.writeFileSync(svg, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2040c0"/><stop offset="1" stop-color="#c04020"/></linearGradient></defs><rect x="10" y="10" width="80" height="80" rx="18" fill="url(#g)"/><circle cx="50" cy="50" r="18" fill="#ffffff"/></svg>');
   const so = path.join(dir, 'fill-svg-out');
   await engine.generate(svg, so, { only: ['apple-touch-icon'] });
-  assert.deepEqual(pixel(path.join(so, 'apple-touch-icon.png'), 90 + 39, 90), [255, 255, 255, 255]);
+  assert.deepEqual(pixel(path.join(so, 'apple-touch-icon.png'), 90 + 38, 90), [255, 255, 255, 255]);
   near(pixel(path.join(so, 'apple-touch-icon.png'), 0, 0), [0x2c, 0x40, 0xb4], 'the corner is the tile itself');
 });
 

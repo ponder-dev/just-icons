@@ -659,8 +659,8 @@ function planIcons(logo, preset, opts = {}) {
       background = named || normaliseHex(opts.edge) || (tile ? 'edge' : (t.solid ? site.backgroundColor : 'transparent'));
       if (t.solid && background === 'transparent') background = '#ffffff';
       if (background === 'edge') fallback = site.backgroundColor;
-      // A square or rounded tile fills a square, solid icon edge to edge, so there is no space to
-      // colour. Not the maskable one, whose logo has to stay inside the safe circle.
+      // A square or rounded tile fills a square, solid icon edge to edge, so only its corners are
+      // left to colour. Not the maskable one, whose logo has to stay inside the safe circle.
       if (tile && tile.crop && padding === 0 && shape === 'square' && t.purpose !== 'maskable') fill = tile.crop;
     }
     // A finished icon gets no background, whatever the target asked for, unless it has to be solid.

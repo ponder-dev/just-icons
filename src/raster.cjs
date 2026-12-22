@@ -226,9 +226,9 @@ function edgeColour(img) {
  * Whether a logo is itself a tile: a solid shape filling most of its own box, solid along the
  * middle of all four sides, with something on it (a gradient counts; a shape of one plain colour
  * is a bare mark, and filling behind it with itself would make it vanish). Returns null, or
- * { crop }. `crop` is the largest centred part of the tile with no clear pixel on its border, as
- * fractions of the picture: a square or rounded tile shown through it fills an icon edge to edge,
- * its margin and rounded corners cut off. It is null for a shape too round for that (a circle).
+ * { crop }. `crop` is the tile without its clear margin, as fractions of the picture: a square or
+ * rounded tile shown through it fills an icon edge to edge, nothing on it cut, and its rounded
+ * corners are left for the background to fill. It is null for a shape too round for that (a circle).
  */
 function tileOf(img) {
   const { width, height, rgba } = img;
@@ -275,23 +275,36 @@ function tileOf(img) {
   }
   if (other < count * 0.005) return null;
 
-  // Cut in from all four sides until the border is solid. A rounded corner needs about a
-  // fifteenth of the side; a circle needs more than a tenth and is left whole.
+  // A square or rounded tile has a solid border a little way in (about a fifteenth of the side
+  // for a rounded corner); a circle needs more than a tenth and is left as it is.
   const clear = (d) => {
     for (let x = minX + d; x <= maxX - d; x++) if (!solid(x, minY + d) || !solid(x, maxY - d)) return true;
     for (let y = minY + d; y <= maxY - d; y++) if (!solid(minX + d, y) || !solid(maxX - d, y)) return true;
     return false;
   };
-  let crop = null;
+  let square = false;
   const most = Math.floor(Math.min(w, h) * 0.1);
-  for (let d = 0; d <= most && Math.abs(w - h) <= Math.max(w, h) * 0.02; d++) {
-    if (clear(d)) continue;
-    const cut = d > 0 ? d + 1 : 0; // one more past a soft corner
-    crop = { x: (minX + cut) / width, y: (minY + cut) / height, w: (w - 2 * cut) / width, h: (h - 2 * cut) / height };
-    // A tile that is a small part of its picture would have to be drawn many times over.
-    if (crop.w < 0.25 || crop.h < 0.25) crop = null;
-    break;
+  for (let d = 0; d <= most && !square; d++) square = !clear(d);
+  if (!square) return { crop: null };
+
+  // Only the clear margin goes: the part kept holds every pixel that can plainly be seen, so
+  // nothing on the tile, or reaching out of it, is ever cut.
+  let left = minX; let top = minY; let right = maxX; let bottom = maxY;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (rgba[(y * width + x) * 4 + 3] < 128) continue;
+      if (x < left) left = x;
+      if (x > right) right = x;
+      if (y < top) top = y;
+      if (y > bottom) bottom = y;
+    }
   }
+  const cw = right - left + 1;
+  const ch = bottom - top + 1;
+  let crop = { x: left / width, y: top / height, w: cw / width, h: ch / height };
+  // Not square any more means something reaches out of the tile; and a tile that is a small part
+  // of its picture would have to be drawn many times over.
+  if (Math.abs(cw - ch) > Math.max(cw, ch) * 0.02 || crop.w < 0.25 || crop.h < 0.25) crop = null;
   return { crop };
 }
 

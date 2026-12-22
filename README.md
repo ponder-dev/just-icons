@@ -48,7 +48,8 @@ edge when it is a tile (a rounded square with a colour out to its edge and
 something on it), so the corners of a rounded tile are never white. A tile with
 no single edge colour (a gradient, mixed edges) has its own edge stretched out
 to the corners instead. A square or rounded tile also fills the Apple touch icon
-edge to edge, its corners cut off, since a phone rounds that icon itself; the
+edge to edge, only its corners filled from its own edge, so nothing on it is
+cut; a phone rounds that icon itself, and the
 window shows it rounded, as it will look. Untick
 **Use the colour at the logo's own edge when it has one** to use the colour
 picked above it instead. **My logo is already a finished icon** puts no space
