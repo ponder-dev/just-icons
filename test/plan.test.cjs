@@ -439,6 +439,10 @@ test('a tile fills only a solid, square, unpadded, non-maskable raster icon, and
   const named = by({ tile, background: '#102030' })['apple-touch-icon'];
   assert.deepEqual([named.fill, named.background], [null, '#102030']);
   assert.equal(by({ tile, padding: 0.1 })['apple-touch-icon'].fill, null);
+  // With one edge colour too: the filled corners continue the tile, the margins elsewhere take the colour.
+  const flat = by({ tile, edge: '#336699' });
+  assert.equal(flat['apple-touch-icon'].background, 'edge');
+  assert.equal(flat['icon-maskable-512'].background, '#336699');
 });
 
 test('the Done screen\'s Just Peek hint has a page to open', () => {

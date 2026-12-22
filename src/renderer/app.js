@@ -909,7 +909,7 @@ function tile(o, { bare = false, file = null } = {}) {
   const onIphone = o.head === 'apple-touch-icon';
   box.style.setProperty('--r', onIphone ? `${plan.DEFAULT_RADIUS * 100}%` : drawn ? '0' : radiusFor(o));
   box.style.setProperty('--pad', drawn ? '0' : `${Math.round(o.padding * shown)}px`);
-  box.style.setProperty('--fill', drawn || o.background === 'transparent' || o.background === 'edge' ? 'transparent' : o.background);
+  box.style.setProperty('--fill', drawn || o.background === 'transparent' ? 'transparent' : o.background === 'edge' ? logo.edge || 'transparent' : o.background);
   const img = document.createElement('img');
   img.alt = o.file || '';
   img.src = api.fileUrl(file || logo.path);

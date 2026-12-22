@@ -639,6 +639,38 @@ test('a rounded tile with a mark reaching 95% of its width keeps every mark pixe
   }
 });
 
+test('the corners of a gently shaded tile continue the tile beside them in the Apple touch icon', async () => {
+  const shaded = (stops, margin) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">${stops.map(([at, c]) => `<stop offset="${at}" stop-color="${c}"/>`).join('')}</linearGradient></defs><rect x="${margin}" y="${margin}" width="${100 - 2 * margin}" height="${100 - 2 * margin}" rx="${22 - margin / 5}" fill="url(#g)"/><circle cx="50" cy="50" r="18" fill="#ffffff"/></svg>`;
+  const cases = {
+    even: [[0, '#5080c0'], [1, '#285898']],
+    // Level across the middle and shaded at the two ends: near enough one colour to have an edge
+    // colour, which would sit some twenty levels off the tile at the corners.
+    ends: [[0, '#5890d0'], [0.3, '#4478b8'], [0.7, '#4478b8'], [1, '#3060a0']],
+  };
+  for (const [name, stops] of Object.entries(cases)) {
+    for (const margin of [0, 10]) {
+      const logo = path.join(dir, `gentle-${name}-${margin}.svg`);
+      fs.writeFileSync(logo, shaded(stops, margin));
+      if (name === 'ends') assert.notEqual(await engine.logoEdge(logo), null, 'counted as one edge colour');
+      const out = path.join(dir, `gentle-${name}-${margin}-out`);
+      await engine.generate(logo, out, { only: ['apple-touch-icon'] });
+      const d = png.decode(fs.readFileSync(path.join(out, 'apple-touch-icon.png')));
+      const at = (x, y) => [...d.rgba.subarray((y * 180 + x) * 4, (y * 180 + x) * 4 + 3)];
+      // The shading runs top to bottom, so a corner pixel should match the tile in the middle of its row.
+      for (let y = 0; y < 14; y++) {
+        for (const row of [y, 179 - y]) {
+          for (let x = 0; x < 14; x++) {
+            for (const col of [x, 179 - x]) {
+              const want = at(90, row);
+              assert.ok(at(col, row).every((v, i) => Math.abs(v - want[i]) <= 4), `${name}, margin ${margin}: ${col},${row} is ${at(col, row)}, beside ${want}`);
+            }
+          }
+        }
+      }
+    }
+  }
+});
+
 test('a rounded tile fills the Apple touch icon edge to edge; the maskable icon keeps its space', async () => {
   const logo = path.join(dir, 'fill.png');
   fs.writeFileSync(logo, tilePng(512));
