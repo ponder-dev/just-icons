@@ -108,7 +108,7 @@ CONTRACT.md the calls the window makes and every JSON shape.
 
 ## Licence
 
-Built with kit 1.4.3, the parts every Just tool shares (the start screen, the
+Built with kit 1.5.0, the parts every Just tool shares (the start screen, the
 run, the footer), from PonderDev's tools workshop. The app's licences page says
 the same.
 
