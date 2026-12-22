@@ -1,0 +1,9 @@
+# Third-party addresses read and allowed. One per line.
+# npm deprecation notice inside package-lock.json (an npm package author, not us).
+i@izs.me
+# Not addresses: the retina icon file names inside a macOS .icns, in src/icns.cjs.
+icon_16x16@2x.png
+icon_32x32@2x.png
+icon_128x128@2x.png
+icon_256x256@2x.png
+icon_512x512@2x.png
