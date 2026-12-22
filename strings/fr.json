@@ -2,8 +2,8 @@
   "_about": {
     "language": "French",
     "machine": true,
-    "date": "2026-12-20",
-    "run": 120,
+    "date": "2026-12-22",
+    "run": 128,
     "glossary": 2,
     "note": "Machine translated, checked back by a second reading. Corrections welcome."
   },
@@ -307,6 +307,7 @@
   "this is not a Just Icons preset (schema is \"{schema}\")": "ce n'est pas un préréglage Just Icons (schema vaut \"{schema}\")",
   "this is not a PNG": "ce n'est pas un PNG",
   "this is not an ICO": "ce n'est pas un ICO",
+  "This logo's edge has more than one colour, so the edge itself is stretched to fill the icons that need a background.": "Le bord de ce logo a plusieurs couleurs : c'est donc le bord lui-même qui est étiré pour remplir les icônes qui ont besoin d'un fond.",
   "this PNG has no palette": "ce PNG n'a pas de palette",
   "this PNG has no picture data": "ce PNG ne contient pas de données d'image",
   "this PNG is cut short": "ce PNG est tronqué",

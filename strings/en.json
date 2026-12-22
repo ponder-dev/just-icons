@@ -45,7 +45,7 @@
   },
   "{file} is a copy of the logo and the logo is {size}, which is slow for a tab icon. A simpler SVG, or switching {file} off, keeps pages quick.": {
     "where": [
-      "src/plan.js:684"
+      "src/plan.js:690"
     ],
     "context": [
       "warnings.push({ id: t.id, kind: 'heavy-svg', detail: planWords.t('{file} is a copy of the logo and the logo is {size}, which is slow for a tab icon. A simpler SVG, or switching {file} off, keeps pages quick.', { file: t."
@@ -53,7 +53,7 @@
   },
   "{file} is drawn bigger than the logo ({width} by {height}) and will be soft.": {
     "where": [
-      "src/plan.js:680"
+      "src/plan.js:686"
     ],
     "context": [
       "warnings.push({ id: t.id, kind: 'small-source', detail: planWords.t('{file} is drawn bigger than the logo ({width} by {height}) and will be soft.', { file: t.file, width: logo.width, height: logo.height }) });"
@@ -1439,7 +1439,7 @@
   },
   "nothing in the preset matched --only": {
     "where": [
-      "src/plan.js:698"
+      "src/plan.js:704"
     ],
     "context": [
       "if (only && !images.length) warnings.push({ id: null, kind: 'nothing-asked', detail: planWords.t('nothing in the preset matched --only') });"
