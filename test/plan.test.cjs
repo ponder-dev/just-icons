@@ -5,6 +5,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const plan = require('../src/plan.js');
+const svgnotes = require('../src/svgnotes.cjs');
 
 const preset = () => plan.validatePreset(plan.builtinPreset()).preset;
 const svgLogo = { kind: 'svg', width: 64, height: 64 };
@@ -97,9 +98,9 @@ test('an unknown field is kept, a newer schema is refused, a foreign one too', (
 });
 
 test('checkSvg lets plain shapes through and stops anything that runs or fetches', () => {
-  assert.equal(plan.checkSvg('<svg viewBox="0 0 1 1"><defs><linearGradient id="g"/></defs><rect fill="url(#g)"/></svg>').ok, true);
-  assert.equal(plan.checkSvg('<svg viewBox="0 0 1 1"><image href="data:image/png;base64,AAAA"/></svg>').ok, true);
-  assert.equal(plan.checkSvg('<svg viewBox="0 0 1 1"><use href="#a"/></svg>').ok, true);
+  assert.equal(svgnotes.checkSvg('<svg viewBox="0 0 1 1"><defs><linearGradient id="g"/></defs><rect fill="url(#g)"/></svg>').ok, true);
+  assert.equal(svgnotes.checkSvg('<svg viewBox="0 0 1 1"><image href="data:image/png;base64,AAAA"/></svg>').ok, true);
+  assert.equal(svgnotes.checkSvg('<svg viewBox="0 0 1 1"><use href="#a"/></svg>').ok, true);
   const refused = [
     '<svg><script>alert(1)</script></svg>',
     '<svg onload="x()"></svg>',
@@ -117,7 +118,7 @@ test('checkSvg lets plain shapes through and stops anything that runs or fetches
     '<svg><image href="data:image/svg+xml;base64,AAAA"/></svg>',
     'not an svg at all',
   ];
-  for (const text of refused) assert.equal(plan.checkSvg(text).ok, false, text);
+  for (const text of refused) assert.equal(svgnotes.checkSvg(text).ok, false, text);
 });
 
 test('checkSvg refuses script and foreignObject under any prefix, any on* attribute and a javascript: address, in any case', () => {
@@ -135,8 +136,8 @@ test('checkSvg refuses script and foreignObject under any prefix, any on* attrib
     '<svg><a href=" jAvAsCrIpT:alert(1)"><rect/></a></svg>',
     '<svg><x:iframe xmlns:x="http://www.w3.org/1999/xhtml"/></svg>',
   ];
-  for (const text of refused) assert.equal(plan.checkSvg(text).ok, false, text);
-  assert.equal(plan.checkSvg('<svg viewBox="0 0 1 1"><rect fill="red"/><text>script and foreignObject are words</text></svg>').ok, true);
+  for (const text of refused) assert.equal(svgnotes.checkSvg(text).ok, false, text);
+  assert.equal(svgnotes.checkSvg('<svg viewBox="0 0 1 1"><rect fill="red"/><text>script and foreignObject are words</text></svg>').ok, true);
 });
 
 test('svgShape reads the viewBox, or width and height, and nothing else', () => {
@@ -408,21 +409,21 @@ test('checkSvg reads attributes properly: a quoted decoy in another attribute hi
     '<svg><image href="C:\\Windows\\win.ini"/></svg>',
     '<svg><image href="unterminated/></svg>',
   ];
-  for (const text of refused) assert.equal(plan.checkSvg(text).ok, false, text);
+  for (const text of refused) assert.equal(svgnotes.checkSvg(text).ok, false, text);
   const fine = [
     `<svg viewBox="0 0 1 1"><rect title='href="http://a"' fill="red"/></svg>`,
     '<svg viewBox="0 0 1 1"><!-- <image href="http://a"/> --><rect fill="red"/></svg>',
     '<svg viewBox="0 0 1 1"><use xlink:href="#a"/><rect style="fill:url(#a)"/></svg>',
   ];
-  for (const text of fine) assert.equal(plan.checkSvg(text).ok, true, text);
+  for (const text of fine) assert.equal(svgnotes.checkSvg(text).ok, true, text);
 });
 
 test('checkSvg refuses a DOCTYPE with an internal subset, where a quote in a comment could hide a link from the walk', () => {
   const hidden = '<?xml version="1.0"?><!DOCTYPE svg [<!-- \' --> ]><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><image href="/etc/hosts" width="8" height="8"/><!-- \' -->]></svg>';
-  const r = plan.checkSvg(hidden);
+  const r = svgnotes.checkSvg(hidden);
   assert.equal(r.ok, false, 'refused');
   const plain = '<?xml version="1.0"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8"/></svg>';
-  assert.equal(plan.checkSvg(plain).ok, true, 'an ordinary DOCTYPE is still fine');
+  assert.equal(svgnotes.checkSvg(plain).ok, true, 'an ordinary DOCTYPE is still fine');
 });
 
 test('a tile fills only a solid, square, unpadded, non-maskable raster icon, and a named colour stops it', () => {
@@ -447,4 +448,23 @@ test('a tile fills only a solid, square, unpadded, non-maskable raster icon, and
 
 test('the Done screen\'s Just Peek hint has a page to open', () => {
   assert.equal(require('../src/kit/family.cjs').pageOf('justpeek'), 'https://ponderdev.com/justpeek');
+});
+
+test('checkSvg still refuses anything that could load from outside the file, inside a link, a picture or a font too', () => {
+  const nested = (inner) => `<svg><image href="data:image/svg+xml;base64,${Buffer.from(inner).toString('base64')}"/></svg>`;
+  const refused = [
+    '<svg><a href="https://example.com/"><image href="https://example.com/a.png"/></a></svg>',
+    '<svg><a href="file:///etc/hosts"><rect/></a></svg>',
+    nested('<svg><image href="https://example.com/a.png"/></svg>'),
+    nested('<svg><script>alert(1)</script></svg>'),
+    nested(nested('<svg><image href="file:///etc/hosts"/></svg>')),
+    `<svg><image href="data:image/svg+xml;base64,${Buffer.from('<svg/>').toString('base64')}=="/></svg>x<svg><image href="data:image/svg+xml,%3Csvg%2F%3E"/></svg>`,
+    '<svg><image href="data:font/woff2;base64,AAAA"/></svg>',
+    '<svg><style>@font-face{src:url(https://example.com/f.woff2)}</style></svg>',
+    '<svg><style>@font-face{src:url(data:text/html,x)}</style></svg>',
+    '<svg><rect style="fill:url(&quot;https://example.com/x#g&quot;)"/></svg>',
+    '<svg><style><![CDATA[rect{fill:url(&quot;#g&quot;)}]]></style></svg>',
+    '<svg><a href="java&#115;cript:alert(1)"><rect/></a></svg>',
+  ];
+  for (const text of refused) assert.equal(svgnotes.checkSvg(text).ok, false, text);
 });

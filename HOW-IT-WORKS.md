@@ -25,7 +25,7 @@ and one Stop. On the command line: `justicons folder --pick a.svg,b.png` or
 4. Checks the work: how far the logo reaches from the centre of the Android
    icon (and what padding would fix it), a soft PNG, a heavy `favicon.svg`.
 5. Writes everything into a new folder, each file through a part name and a
-   rename, and removes what it made if it is stopped.
+   rename. If it is stopped, finished logo folders stay and the unfinished one goes.
 
 **What comes out.** A folder beside the logo called `logo (icons)` (then
 `logo (icons) 2`): `favicon.ico` (16, 32, 48), `favicon.svg`, PNG sizes, the

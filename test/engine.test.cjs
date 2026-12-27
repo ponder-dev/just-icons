@@ -12,6 +12,7 @@ const png = require('../src/png.cjs');
 const raster = require('../src/raster.cjs');
 const engine = require('../src/engine.cjs');
 const plan = require('../src/plan.js');
+const svgnotes = require('../src/svgnotes.cjs');
 const { SVG, tmp, discPng, gradientPng, pixel, listing } = require('./helpers.cjs');
 
 
@@ -410,7 +411,7 @@ test('an SVG target with a shape and padding wraps the logo in an SVG of its own
   const text = fs.readFileSync(path.join(out, 'round.svg'), 'utf8');
   assert.match(text, /viewBox="0 0 100 100"/);
   assert.match(text, /fill="#123456"/);
-  assert.equal(plan.checkSvg(text).ok, true, 'what it writes is itself safe');
+  assert.equal(svgnotes.checkSvg(text).ok, true, 'what it writes is itself safe');
   assert.equal(plan.svgShape(text).aspectWidth, 100);
 });
 
@@ -837,18 +838,25 @@ test('an unsafe logo among several refuses the whole run before anything is writ
   assert.deepEqual(fs.readdirSync(d).sort(), ['bad.svg', 'good.png']);
 });
 
-test('stopping a run of several removes the folders already made, and a failure on a later one does too', async () => {
+test('stopping a run of several keeps the finished folders, and a failure on a later one takes back only what was made', async () => {
   const d = logoFolder('stop', { 'a.png': discPng(128), 'b.png': discPng(128), 'c.png': discPng(128) });
   const files = ['a.png', 'b.png', 'c.png'].map((n) => path.join(d, n));
   const ctl = engine.control();
-  await assert.rejects(engine.generateMany(files, { ctl, onProgress: (p) => { if (p.logo === 'b.png') ctl.cancel(); } }), (err) => err.code === 'cancelled');
-  assert.deepEqual(fs.readdirSync(d).sort(), ['a.png', 'b.png', 'c.png']);
+  const stop = { ctl, onProgress: (p) => { if (p.logo === 'b.png') { fs.writeFileSync(path.join(d, 'a (icons)', 'mine.txt'), 'mine'); ctl.cancel(); } } };
+  await assert.rejects(engine.generateMany(files, stop), (err) => err.code === 'cancelled' && err.made.length === 1);
+  assert.deepEqual(fs.readdirSync(d).sort(), ['a (icons)', 'a.png', 'b.png', 'c.png']);
+  assert.ok(listing(path.join(d, 'a (icons)')).includes('icon-32.png') && listing(path.join(d, 'a (icons)')).includes('mine.txt'));
+  fs.rmSync(path.join(d, 'a (icons)'), { recursive: true });
   // A later logo's folder is taken by a file that would be written: the run stops, and the first folder is taken back.
   fs.mkdirSync(path.join(d, 'c (icons)'));
   fs.writeFileSync(path.join(d, 'c (icons)', 'icon-32.png'), 'mine');
   await assert.rejects(engine.generateMany(files, { only: ['icon-32'], outputFor: (name) => path.join(d, name) }), (err) => err.code === 'exists');
   assert.deepEqual(fs.readdirSync(d).sort(), ['a.png', 'b.png', 'c (icons)', 'c.png']);
   assert.equal(fs.readFileSync(path.join(d, 'c (icons)', 'icon-32.png'), 'utf8'), 'mine');
+  // A file the person put in a folder this run made is not the run's to remove.
+  const add = { only: ['icon-32'], outputFor: (name) => path.join(d, name), onProgress: (p) => { if (p.logo === 'b.png') fs.writeFileSync(path.join(d, 'a (icons)', 'mine.txt'), 'mine'); } };
+  await assert.rejects(engine.generateMany(files, add), (err) => err.code === 'exists');
+  assert.deepEqual(listing(path.join(d, 'a (icons)')), ['mine.txt']);
 });
 
 test('several logos, SVG among them, drawn in one run', async () => {
@@ -973,4 +981,128 @@ test('a simpler mark that draws nothing visible fails whole, and says it is the 
       (e) => e.code === 'failed' && e.message === 'The simpler mark draws nothing visible, so no icons were made.', name);
     assert.equal(fs.existsSync(out), false, `${name}: nothing written`);
   }
+});
+
+test('a white or very pale logo is found in the icons it can hardly be seen in', async () => {
+  const circle = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${body}</svg>`;
+  const d = logoFolder('pale', {
+    'white.svg': circle('<circle cx="50" cy="50" r="40" fill="#fff"/>'),
+    'pale.svg': circle('<circle cx="50" cy="50" r="40" fill="#f4f4f4"/>'),
+    'dot.svg': circle('<circle cx="50" cy="50" r="40" fill="#fff"/><circle cx="50" cy="50" r="5" fill="#d00"/>'),
+    'edge.svg': circle('<circle cx="50" cy="50" r="40" fill="#fff" stroke="#bbb" stroke-width="1"/>'),
+    'mark.svg': SVG,
+    'tile.png': tilePng(256),
+  });
+  const only = ['icon-192', 'apple-touch-icon', 'favicon-svg'];
+  const run = (name, out, opts = {}) => engine.generate(path.join(d, name), path.join(d, out), { only, ...opts });
+  for (const name of ['white.svg', 'pale.svg', 'dot.svg', 'edge.svg']) {
+    assert.deepEqual((await run(name, `${name} out`)).faint, ['apple-touch-icon.png', 'icon-192.png', 'favicon.svg'], name);
+  }
+  assert.deepEqual((await run('white.svg', 'dark', { background: '#222222' })).faint, ['icon-192.png', 'favicon.svg'], 'solid icons on a dark colour are fine');
+  assert.equal((await run('mark.svg', 'mark out')).faint, undefined);
+  assert.equal((await run('tile.png', 'tile out', { only: ['icon-192', 'apple-touch-icon'] })).faint, undefined);
+});
+
+test('favicon.ico holds pictures of the kind it declares, 32 bits a pixel, for a logo with nothing clear in it', async () => {
+  const d = logoFolder('icokind', { 'solid.png': png.encode(64, 64, Buffer.alloc(64 * 64 * 4, Buffer.from([20, 40, 60, 255]))) });
+  const got = await engine.generate(path.join(d, 'solid.png'), path.join(d, 'out'), { only: ['favicon'] });
+  const ico = fs.readFileSync(got.outputs.find((o) => o.file === 'favicon.ico').path);
+  for (const [i, picture] of png.readIco(ico).entries()) {
+    assert.equal(ico.readUInt16LE(6 + 16 * i + 6), 32);
+    assert.equal(png.readHeader(picture.png).colorType, 6, `entry ${i}`);
+  }
+});
+
+test('a shape cut out of a coloured tile still shows on the solid icons, and the tile keeps its corners', async () => {
+  const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${body}</svg>`;
+  const tile = (fill) => `<path fill-rule="evenodd" fill="${fill}" d="M22 0H78A22 22 0 0 1 100 22V78A22 22 0 0 1 78 100H22A22 22 0 0 1 0 78V22A22 22 0 0 1 22 0ZM30 30V42H44V72H56V42H70V30Z"/>`;
+  const shaded = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2040c0"/><stop offset="1" stop-color="#c04020"/></linearGradient></defs>${tile('url(#g)')}`;
+  const d = logoFolder('cutout', {
+    'flat.svg': svg(tile('#1565c0')),
+    'dot.svg': svg(`${tile('#1565c0')}<circle cx="80" cy="80" r="6" fill="#ffd000"/>`),
+    'shaded.svg': svg(shaded),
+    'seam.svg': svg('<rect width="50.3" height="100" fill="#1565c0"/><rect x="50.3" width="49.7" height="100" fill="#1565c0"/><circle cx="20" cy="20" r="8" fill="#fff"/>'),
+  });
+  const run = async (name, out, opts = {}) => (await engine.generate(path.join(d, name), path.join(d, out), { only: ['apple-touch-icon', 'icon-maskable-512'], ...opts })).folder;
+  const white = [255, 255, 255, 255];
+  for (const [name, opts] of [['flat.svg', {}], ['dot.svg', {}], ['shaded.svg', {}], ['flat.svg', { background: '#1565c0' }], ['dot.svg', { background: '#1565c0' }]]) {
+    const out = await run(name, `${name}-${opts.background || 'auto'}`, opts);
+    const what = `${name} ${opts.background || ''}`;
+    assert.deepEqual(pixel(path.join(out, 'apple-touch-icon.png'), 90, 108), white, `${what}: the cut-out in the Apple icon`);
+    assert.deepEqual(pixel(path.join(out, 'icon-maskable-512.png'), 256, 297), white, `${what}: the cut-out in the maskable icon`);
+    assert.notDeepEqual(pixel(path.join(out, 'apple-touch-icon.png'), 0, 0), white, `${what}: no white corner`);
+  }
+  // Another background colour still shows through the cut-out, and a seam between two shapes is no cut-out.
+  const red = await run('flat.svg', 'red', { background: '#cc0000' });
+  assert.deepEqual(pixel(path.join(red, 'apple-touch-icon.png'), 90, 108), [204, 0, 0, 255]);
+  const seam = await run('seam.svg', 'seam');
+  for (let y = 60; y < 120; y++) assert.ok(pixel(path.join(seam, 'apple-touch-icon.png'), 90, y)[0] < 100, `seam at ${y}`);
+});
+
+test('good SVGs from design apps are read and drawn', async () => {
+  const svg = (body, attrs = 'viewBox="0 0 100 100"') => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ${attrs}>${body}</svg>`;
+  const red = '<rect width="100" height="100" fill="#cc0000"/>';
+  const d = logoFolder('designapps', {
+    'quoted.svg': svg('<defs><linearGradient id="g"><stop stop-color="#cc0000"/></linearGradient></defs><rect width="100" height="100" style="fill:url(&quot;#g&quot;)"/>'),
+    'font.svg': svg(`<style>@font-face{font-family:X;src:url(data:font/woff2;base64,d09GMgABAAAAAA==) format("woff2")}</style>${red}`),
+    'comment.svg': `<!-- an <svg export -->\n${svg(red, 'data-note="a>b" viewBox="0 0 100 100"')}`,
+    'prefix.svg': '<svg:svg xmlns:svg="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><svg:rect width="100" height="100" fill="#cc0000"/></svg:svg>',
+    'utf16.svg': Buffer.from(`\uFEFF<?xml version="1.0" encoding="UTF-16"?>\n${svg(red)}`, 'utf16le'),
+    'utf16be.svg': Buffer.from(`\uFEFF${svg(red)}`, 'utf16le').swap16(),
+    'title.svg': svg(`<title>Learn JavaScript: the logo</title>${red}`),
+    'link.svg': svg(`<a xlink:href="https://example.com/">${red}</a>`),
+    'nested.svg': svg(`<image width="100" height="100" href="data:image/svg+xml;base64,${Buffer.from(svg(red)).toString('base64')}"/>`),
+  });
+  for (const name of fs.readdirSync(d)) {
+    const got = await engine.generate(path.join(d, name), path.join(d, `${name} out`), { only: ['icon-32', 'favicon-svg'] });
+    assert.deepEqual(pixel(path.join(got.folder, 'icon-32.png'), 16, 16), [204, 0, 0, 255], name);
+    if (name === 'nested.svg') assert.deepEqual(got.warnings, [], 'a picture that is drawn is not said to be left out');
+  }
+  const wrapped = await engine.generate(path.join(d, 'comment.svg'), path.join(d, 'wrapped'), { only: ['favicon-svg'], preset: { ...plan.builtinPreset(), targets: [{ id: 'favicon-svg', group: 'web', file: 'favicon.svg', format: 'svg', size: 64, padding: 0.1 }] } });
+  assert.match(fs.readFileSync(path.join(wrapped.folder, 'favicon.svg'), 'utf8'), /<svg x="6" y="6" [^\n]*data-note="a>b"/);
+});
+
+test('the safe circle warning measures the mark on a tile, not the tile itself', async () => {
+  const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${body}</svg>`;
+  const shaded = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2040c0"/><stop offset="1" stop-color="#c04020"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/>';
+  const d = logoFolder('tilereach', {
+    'small.svg': svg('<rect width="100" height="100" fill="#223344"/><circle cx="50" cy="50" r="20" fill="#fff"/>'),
+    'shaded.svg': svg(`${shaded}<circle cx="50" cy="50" r="20" fill="#fff"/>`),
+    'wide.svg': svg('<rect width="100" height="100" fill="#223344"/><rect x="6" y="6" width="14" height="14" fill="#fff"/>'),
+  });
+  const warned = async (name, out, opts = {}) => (await engine.generate(path.join(d, name), path.join(d, out), { only: ['icon-maskable-512'], ...opts })).warnings.filter((w) => w.kind === 'safe-zone').length;
+  assert.equal(await warned('small.svg', 'small out'), 0);
+  assert.equal(await warned('shaded.svg', 'shaded out'), 0);
+  assert.equal(await warned('wide.svg', 'wide out'), 1, 'a mark that does reach out is still said');
+  assert.equal(await warned('small.svg', 'red out', { background: '#cc0000' }), 1, 'on another colour the tile is part of the picture');
+});
+
+// A matrix and curve colour profile, as Display P3 is: three colourants and the sRGB curve.
+function profile(colourants) {
+  const fixed = (v) => { const b = Buffer.alloc(4); b.writeInt32BE(Math.round(v * 65536)); return b; };
+  const curve = Buffer.concat([Buffer.from('para\0\0\0\0\0\x03\0\0', 'latin1'), ...[2.4, 1 / 1.055, 0.055 / 1.055, 1 / 12.92, 0.04045].map(fixed)]);
+  const tags = ['r', 'g', 'b'].flatMap((c, i) => [[`${c}XYZ`, Buffer.concat([Buffer.from('XYZ \0\0\0\0', 'latin1'), ...colourants[i].map(fixed)])], [`${c}TRC`, curve]]);
+  const head = Buffer.alloc(132 + 12 * tags.length);
+  head.write('RGB XYZ ', 16, 'latin1');
+  head.writeUInt32BE(tags.length, 128);
+  let at = head.length;
+  tags.forEach(([name, body], i) => { head.write(name, 132 + 12 * i, 'latin1'); head.writeUInt32BE(at, 136 + 12 * i); head.writeUInt32BE(body.length, 140 + 12 * i); at += body.length; });
+  return Buffer.concat([head, ...tags.map((t) => t[1])]);
+}
+const P3 = [[0.5151, 0.2412, -0.0011], [0.292, 0.6922, 0.0419], [0.1571, 0.0666, 0.7841]];
+const SRGB = [[0.4361, 0.2225, 0.0139], [0.3851, 0.7169, 0.0971], [0.1431, 0.0606, 0.7141]];
+function tagged(rgb, colourants) {
+  const plain = png.encode(64, 64, Buffer.alloc(64 * 64 * 4, Buffer.from([...rgb, 255])));
+  const iccp = chunk('iCCP', Buffer.concat([Buffer.from('p\0\0', 'latin1'), zlib.deflateSync(profile(colourants))]));
+  return Buffer.concat([plain.subarray(0, 33), iccp, plain.subarray(33)]);
+}
+
+test('a wide colour picture is converted to sRGB, alone or inside an SVG, and an sRGB one is left as it is', async () => {
+  const near = (got, want, what) => got.forEach((v, i) => assert.ok(Math.abs(v - want[i]) <= 3, `${what}: ${got} is not ${want}`));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><image width="64" height="64" href="data:image/png;base64,${tagged([234, 51, 35], P3).toString('base64')}"/></svg>`;
+  const d = logoFolder('widecolour', { 'p3.png': tagged([234, 51, 35], P3), 'p3in.svg': svg, 'srgb.png': tagged([234, 51, 35], SRGB) });
+  const middle = async (name) => pixel(path.join((await engine.generate(path.join(d, name), path.join(d, `${name} out`), { only: ['icon-32'] })).folder, 'icon-32.png'), 16, 16);
+  near(await middle('p3.png'), [255, 0, 0, 255], 'p3.png');
+  near(await middle('p3in.svg'), [255, 0, 0, 255], 'p3in.svg');
+  assert.deepEqual(await middle('srgb.png'), [234, 51, 35, 255]);
 });

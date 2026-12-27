@@ -1,7 +1,7 @@
 {
   "--only names {names}, which is not a target or a group in this preset. See --list-targets.": {
     "where": [
-      "src/engine.cjs:409"
+      "src/engine.cjs:425"
     ],
     "context": [
       "throw fail('usage', say().t('--only names {names}, which is not a target or a group in this preset. See --list-targets.', { names: planned.unknownOnly.join(', ') }));"
@@ -9,7 +9,7 @@
   },
   "--padding has to be a number from 0 to {max}.": {
     "where": [
-      "src/engine.cjs:400"
+      "src/engine.cjs:416"
     ],
     "context": [
       "throw fail('usage', say().t('--padding has to be a number from 0 to {max}.', { max: plan.MAX_ALL_PADDING }));"
@@ -17,17 +17,15 @@
   },
   "{field} {message}": {
     "where": [
-      "src/engine.cjs:147",
-      "src/renderer/app.js:813"
+      "src/engine.cjs:149"
     ],
     "context": [
-      "if (p.field) return say().t('{field} {message}', { field: p.field, message: p.message });",
-      "if (p.field) return t('{field} {message}', { field: p.field, message: p.message });"
+      "if (p.field) return say().t('{field} {message}', { field: p.field, message: p.message });"
     ]
   },
   "{file} appeared while this ran. Nothing was written over it.": {
     "where": [
-      "src/engine.cjs:542"
+      "src/engine.cjs:581"
     ],
     "context": [
       "if (!existed && fs.existsSync(finalPath)) throw fail('exists', say().t('{file} appeared while this ran. Nothing was written over it.', { file: out.file }), { clashes: [out.file] });"
@@ -35,8 +33,8 @@
   },
   "{file} could not be drawn.": {
     "where": [
-      "src/engine.cjs:465",
-      "src/main.cjs:678"
+      "src/engine.cjs:483",
+      "src/main.cjs:538"
     ],
     "context": [
       "if (smallLook.failed) throw fail('failed', say().t('{file} could not be drawn.', { file: path.basename(opts.smallLogo || '') }));",
@@ -45,7 +43,7 @@
   },
   "{file} is a copy of the logo and the logo is {size}, which is slow for a tab icon. A simpler SVG, or switching {file} off, keeps pages quick.": {
     "where": [
-      "src/plan.js:690"
+      "src/plan.js:568"
     ],
     "context": [
       "warnings.push({ id: t.id, kind: 'heavy-svg', detail: planWords.t('{file} is a copy of the logo and the logo is {size}, which is slow for a tab icon. A simpler SVG, or switching {file} off, keeps pages quick.', { file: t."
@@ -53,7 +51,7 @@
   },
   "{file} is drawn bigger than the logo ({width} by {height}) and will be soft.": {
     "where": [
-      "src/plan.js:686"
+      "src/plan.js:564"
     ],
     "context": [
       "warnings.push({ id: t.id, kind: 'small-source', detail: planWords.t('{file} is drawn bigger than the logo ({width} by {height}) and will be soft.', { file: t.file, width: logo.width, height: logo.height }) });"
@@ -61,7 +59,7 @@
   },
   "{file} is the logo itself. Nothing here writes over the logo; give another folder with -o.": {
     "where": [
-      "src/engine.cjs:426"
+      "src/engine.cjs:444"
     ],
     "context": [
       "throw fail('exists', say().t('{file} is the logo itself. Nothing here writes over the logo; give another folder with -o.', { file: out.file }), { clashes: [out.file] });"
@@ -69,7 +67,7 @@
   },
   "{file} is the logo or the simpler mark this icon is drawn from, so nothing is saved over it. Choose another name.": {
     "where": [
-      "src/engine.cjs:341"
+      "src/engine.cjs:344"
     ],
     "context": [
       "throw fail('exists', say().t('{file} is the logo or the simpler mark this icon is drawn from, so nothing is saved over it. Choose another name.', { file: path.basename(chosen) }), { clashes: [path.basename(chosen)] });"
@@ -77,7 +75,7 @@
   },
   "{file} is the simpler mark itself. Nothing here writes over the simpler mark; give another folder with -o.": {
     "where": [
-      "src/engine.cjs:429"
+      "src/engine.cjs:447"
     ],
     "context": [
       "throw fail('exists', say().t('{file} is the simpler mark itself. Nothing here writes over the simpler mark; give another folder with -o.', { file: out.file }), { clashes: [out.file] });"
@@ -85,7 +83,7 @@
   },
   "{file}: part of the logo reaches {percent}% of the way from the centre, outside the 40% safe circle phones keep, so a circular crop may cut it. Padding of {need}% on this target would keep it inside.": {
     "where": [
-      "src/engine.cjs:505"
+      "src/engine.cjs:527"
     ],
     "context": [
       "} else warnings.push({ id: out.id, kind: 'safe-zone', detail: say().t('{file}: part of the logo reaches {percent}% of the way from the centre, outside the 40% safe circle phones keep, so a circular crop may cut it. Paddi"
@@ -93,7 +91,7 @@
   },
   "{file}: the logo is used as it is, and part of it reaches {percent}% of the way from the centre, so a phone that crops icons to a circle may cut it.": {
     "where": [
-      "src/engine.cjs:504"
+      "src/engine.cjs:526"
     ],
     "context": [
       "warnings.push({ id: out.id, kind: 'safe-zone', detail: say().t('{file}: the logo is used as it is, and part of it reaches {percent}% of the way from the centre, so a phone that crops icons to a circle may cut it.', { fil"
@@ -101,7 +99,7 @@
   },
   "{folder}: {files}": {
     "where": [
-      "src/renderer/app.js:1310"
+      "src/renderer/app.js:1344"
     ],
     "context": [
       "where.textContent = t('{folder}: {files}', { folder: g.name, files: tn(g.files, '{n} file', '{n} files') });"
@@ -109,7 +107,7 @@
   },
   "{format}, {width} by {height}": {
     "where": [
-      "src/renderer/app.js:585"
+      "src/renderer/app.js:611"
     ],
     "context": [
       ": t('{format}, {width} by {height}', { format: target.format.toUpperCase(), width: target.size, height: target.size });"
@@ -117,7 +115,7 @@
   },
   "{id} could not be drawn: {detail}": {
     "where": [
-      "src/renderer/app.js:1268"
+      "src/renderer/app.js:1302"
     ],
     "context": [
       "for (const f of g.failed) lines.push(prefix + t('{id} could not be drawn: {detail}', { id: f.id, detail: f.detail }));"
@@ -125,7 +123,7 @@
   },
   "{id}: {detail}": {
     "where": [
-      "src/engine.cjs:516"
+      "src/engine.cjs:554"
     ],
     "context": [
       "if (!buffers.some((b) => b.out.kind === 'image')) throw fail('failed', say().t('no icon could be made: {reasons}', { reasons: failed.map((f) => say().t('{id}: {detail}', { id: f.id, detail: f.detail })).join('; ') }));"
@@ -133,8 +131,8 @@
   },
   "{kind}, {width} by {height}": {
     "where": [
-      "src/renderer/app.js:219",
-      "src/renderer/app.js:344"
+      "src/renderer/app.js:220",
+      "src/renderer/app.js:346"
     ],
     "context": [
       "? t('{kind}, {width} by {height}', { kind: logo.kind.toUpperCase(), width: logo.width, height: logo.height })",
@@ -143,7 +141,7 @@
   },
   "{kind}, {width} by {height} (drawn at any size)": {
     "where": [
-      "src/renderer/app.js:220"
+      "src/renderer/app.js:221"
     ],
     "context": [
       ": t('{kind}, {width} by {height} (drawn at any size)', { kind: logo.kind.toUpperCase(), width: logo.width, height: logo.height }),"
@@ -151,7 +149,7 @@
   },
   "{n} file already there: {names}. Nothing here writes over a file that exists; use another folder, or --replace to replace just that one.|{n} files already there: {names}. Nothing here writes over a file that exists; use another folder, or --replace to replace just these.": {
     "where": [
-      "src/engine.cjs:436"
+      "src/engine.cjs:454"
     ],
     "context": [
       ": say().tn(clashes.length, '{n} file already there: {names}. Nothing here writes over a file that exists; use another folder, or --replace to replace just that one.', '{n} files already there: {names}. Nothing here write"
@@ -159,7 +157,7 @@
   },
   "{n} file for each of {logos} logos, each in its own new folder beside it.|{n} files for each of {logos} logos, each in its own new folder beside it.": {
     "where": [
-      "src/renderer/app.js:1098"
+      "src/renderer/app.js:1118"
     ],
     "context": [
       ": tn(per, '{n} file for each of {logos} logos, each in its own new folder beside it.', '{n} files for each of {logos} logos, each in its own new folder beside it.', { logos: chosen.length }))"
@@ -167,7 +165,7 @@
   },
   "{n} file for each of {logos} logos, each in its own new folder in the flow's folder.|{n} files for each of {logos} logos, each in its own new folder in the flow's folder.": {
     "where": [
-      "src/renderer/app.js:1097"
+      "src/renderer/app.js:1117"
     ],
     "context": [
       "? tn(per, '{n} file for each of {logos} logos, each in its own new folder in the flow\\'s folder.', '{n} files for each of {logos} logos, each in its own new folder in the flow\\'s folder.', { logos: chosen.length })"
@@ -175,7 +173,7 @@
   },
   "{n} file will go into a new folder beside the logo called {folder}.|{n} files will go into a new folder beside the logo called {folder}.": {
     "where": [
-      "src/renderer/app.js:1101"
+      "src/renderer/app.js:1121"
     ],
     "context": [
       ": tn(per, '{n} file will go into a new folder beside the logo called {folder}.', '{n} files will go into a new folder beside the logo called {folder}.', { folder: logo.folder }))"
@@ -183,7 +181,7 @@
   },
   "{n} file will go into a new folder in the flow's folder called {folder}.|{n} files will go into a new folder in the flow's folder called {folder}.": {
     "where": [
-      "src/renderer/app.js:1100"
+      "src/renderer/app.js:1120"
     ],
     "context": [
       "? tn(per, '{n} file will go into a new folder in the flow\\'s folder called {folder}.', '{n} files will go into a new folder in the flow\\'s folder called {folder}.', { folder: logo.folder })"
@@ -191,7 +189,7 @@
   },
   "{n} files already there: {names}, and more. Nothing here writes over a file that exists; use another folder, or --replace to replace just these.": {
     "where": [
-      "src/engine.cjs:435"
+      "src/engine.cjs:453"
     ],
     "context": [
       "? say().t('{n} files already there: {names}, and more. Nothing here writes over a file that exists; use another folder, or --replace to replace just these.', { n: clashes.length, names: clashes.slice(0, 5).join(', ') })"
@@ -199,8 +197,8 @@
   },
   "{n} logo chosen|{n} logos chosen": {
     "where": [
-      "src/renderer/app.js:224",
-      "src/renderer/app.js:367"
+      "src/renderer/app.js:225",
+      "src/renderer/app.js:369"
     ],
     "context": [
       "name: tn(chosen.length, '{n} logo chosen', '{n} logos chosen'),",
@@ -209,7 +207,7 @@
   },
   "{n} logo in this folder. Choose the ones to make icons from.|{n} logos in this folder. Choose the ones to make icons from.": {
     "where": [
-      "src/renderer/app.js:289"
+      "src/renderer/app.js:291"
     ],
     "context": [
       ": tn(usable, '{n} logo in this folder. Choose the ones to make icons from.', '{n} logos in this folder. Choose the ones to make icons from.');"
@@ -217,7 +215,7 @@
   },
   "{n} other file dropped with it and ignored. Just Icons takes one logo at a time.|{n} other files dropped with it and ignored. Just Icons takes one logo at a time.": {
     "where": [
-      "src/renderer/app.js:202"
+      "src/renderer/app.js:203"
     ],
     "context": [
       "if (seen.extra > 0) lines.push(tn(seen.extra, '{n} other file dropped with it and ignored. Just Icons takes one logo at a time.', '{n} other files dropped with it and ignored. Just Icons takes one logo at a time.'));"
@@ -225,7 +223,7 @@
   },
   "{n} target needs an SVG logo and will be left out.|{n} targets need an SVG logo and will be left out.": {
     "where": [
-      "src/renderer/app.js:1102"
+      "src/renderer/app.js:1122"
     ],
     "context": [
       "+ (skippedSvg ? ' ' + tn(skippedSvg, '{n} target needs an SVG logo and will be left out.', '{n} targets need an SVG logo and will be left out.') : '');"
@@ -233,7 +231,7 @@
   },
   "{name} ({n} of {total})": {
     "where": [
-      "src/renderer/app.js:246"
+      "src/renderer/app.js:247"
     ],
     "context": [
       "el('step-name').textContent = t('{name} ({n} of {total})', { name: logo.name, n: shown + 1, total: chosen.length });"
@@ -241,10 +239,10 @@
   },
   "{name} cannot be used: {reason}": {
     "where": [
-      "src/main.cjs:482",
-      "src/main.cjs:498",
-      "src/main.cjs:507",
-      "src/main.cjs:525"
+      "src/main.cjs:336",
+      "src/main.cjs:353",
+      "src/main.cjs:362",
+      "src/main.cjs:380"
     ],
     "context": [
       "try { listing = folderListing(inside); } catch (err) { return { mode: 'broken', message: words.t('{name} cannot be used: {reason}', { name: path.basename(inside), reason: err.message }) }; }",
@@ -252,25 +250,19 @@
       "try { return { mode: 'folder', ...folderListing(inside) }; } catch (err) { return { mode: 'broken', message: words.t('{name} cannot be used: {reason}', { name: path.basename(inside), reason: err.message }) }; }"
     ]
   },
-  "{name} cannot be used: {reason}.": {
-    "where": [
-      "src/renderer/app.js:823"
-    ],
-    "context": [
-      "bad.textContent = t('{name} cannot be used: {reason}.', { name: got.name, reason: first ? problemText(first) : String(got.message || '').replace(/\\.$/, '') });"
-    ]
-  },
   "{name} could not be saved: {reason}.": {
     "where": [
-      "src/engine.cjs:74"
+      "src/engine.cjs:75",
+      "src/engine.cjs:442"
     ],
     "context": [
-      ": say().t('{name} could not be saved: {reason}.', { name, reason: whyUnwritable(err) }));"
+      ": say().t('{name} could not be saved: {reason}.', { name, reason: whyUnwritable(err) }));",
+      "if (opts.replace && there.isDirectory()) throw fail('write-failed', say().t('{name} could not be saved: {reason}.', { name: out.file, reason: say().t('it is a folder') }));"
     ]
   },
   "{name} is {size}; the biggest logo this reads is {biggest}.": {
     "where": [
-      "src/engine.cjs:107"
+      "src/engine.cjs:108"
     ],
     "context": [
       "if (stat.size > plan.MAX_LOGO_BYTES) throw fail('too-big', say().t('{name} is {size}; the biggest logo this reads is {biggest}.', { name: path.basename(file), size: plan.humanSize(stat.size), biggest: plan.humanSize(plan"
@@ -278,7 +270,7 @@
   },
   "{name} is a folder. Give the logo file itself.": {
     "where": [
-      "src/engine.cjs:106"
+      "src/engine.cjs:107"
     ],
     "context": [
       "if (stat.isDirectory()) throw fail('not-a-logo', say().t('{name} is a folder. Give the logo file itself.', { name: path.basename(file) }));"
@@ -286,7 +278,7 @@
   },
   "{name} is a JPEG, which has no transparency. Give an SVG, or a PNG.": {
     "where": [
-      "src/engine.cjs:133"
+      "src/engine.cjs:135"
     ],
     "context": [
       "if (bytes[0] === 0xff && bytes[1] === 0xd8) throw fail('not-a-logo', say().t('{name} is a JPEG, which has no transparency. Give an SVG, or a PNG.', { name }));"
@@ -294,7 +286,7 @@
   },
   "{name} is a PNG with no size.": {
     "where": [
-      "src/engine.cjs:118"
+      "src/engine.cjs:119"
     ],
     "context": [
       "if (!header.width || !header.height) throw fail('not-a-logo', say().t('{name} is a PNG with no size.', { name }));"
@@ -302,7 +294,7 @@
   },
   "{name} is already there. Nothing here writes over a file.": {
     "where": [
-      "src/engine.cjs:168"
+      "src/engine.cjs:170"
     ],
     "context": [
       "if (fs.existsSync(file) && !replace) throw fail('exists', say().t('{name} is already there. Nothing here writes over a file.', { name: path.basename(file) }), { clashes: [path.basename(file)] });"
@@ -310,7 +302,7 @@
   },
   "{name} is an SVG with no size. Give its <svg> a viewBox, such as viewBox=\"0 0 64 64\".": {
     "where": [
-      "src/engine.cjs:127"
+      "src/engine.cjs:129"
     ],
     "context": [
       "if (!shape) throw fail('not-a-logo', say().t('{name} is an SVG with no size. Give its <svg> a viewBox, such as viewBox=\"0 0 64 64\".', { name }));"
@@ -318,7 +310,7 @@
   },
   "{name} is not a folder.": {
     "where": [
-      "src/engine.cjs:589"
+      "src/engine.cjs:629"
     ],
     "context": [
       "if (!fs.statSync(dirPath).isDirectory()) throw fail('not-a-folder', say().t('{name} is not a folder.', { name: path.basename(dirPath) }));"
@@ -326,7 +318,7 @@
   },
   "{name} is not a usable preset: {first}; and {n} more.": {
     "where": [
-      "src/engine.cjs:161"
+      "src/engine.cjs:163"
     ],
     "context": [
       "? say().t('{name} is not a usable preset: {first}; and {n} more.', { name: path.basename(file), first, n: more })"
@@ -334,7 +326,7 @@
   },
   "{name} is not a usable preset: {first}.": {
     "where": [
-      "src/engine.cjs:162"
+      "src/engine.cjs:164"
     ],
     "context": [
       ": say().t('{name} is not a usable preset: {first}.', { name: path.basename(file), first }), { problems: v.problems });"
@@ -342,7 +334,7 @@
   },
   "{name} is not an SVG or a PNG, which are the two this reads.": {
     "where": [
-      "src/engine.cjs:134"
+      "src/engine.cjs:136"
     ],
     "context": [
       "throw fail('not-a-logo', say().t('{name} is not an SVG or a PNG, which are the two this reads.', { name }));"
@@ -350,7 +342,7 @@
   },
   "{name} is not valid JSON: {reason}.": {
     "where": [
-      "src/engine.cjs:155"
+      "src/engine.cjs:157"
     ],
     "context": [
       "try { data = JSON.parse(text); } catch (err) { throw fail('bad-preset', say().t('{name} is not valid JSON: {reason}.', { name: path.basename(file), reason: err.message }), { problems: [] }); }"
@@ -358,7 +350,7 @@
   },
   "{name} was left out: {reason}": {
     "where": [
-      "src/renderer/app.js:203"
+      "src/renderer/app.js:204"
     ],
     "context": [
       "for (const left of seen.left || []) lines.push(t('{name} was left out: {reason}', { name: left.name, reason: left.message }));"
@@ -366,7 +358,7 @@
   },
   "{name} was not read: {reason}. A logo has to be plain shapes and paint.": {
     "where": [
-      "src/engine.cjs:125"
+      "src/engine.cjs:127"
     ],
     "context": [
       "if (!safe.ok) throw fail('svg-unsafe', say().t('{name} was not read: {reason}. A logo has to be plain shapes and paint.', { name, reason: safe.reason }));"
@@ -374,8 +366,8 @@
   },
   "{name}: {reason}.": {
     "where": [
-      "src/engine.cjs:117",
-      "src/engine.cjs:369"
+      "src/engine.cjs:118",
+      "src/engine.cjs:374"
     ],
     "context": [
       "try { header = png.readHeader(bytes); } catch (err) { throw fail('not-a-logo', say().t('{name}: {reason}.', { name, reason: err.message })); }",
@@ -384,7 +376,7 @@
   },
   "{percent}% clear": {
     "where": [
-      "src/renderer/app.js:594"
+      "src/renderer/app.js:620"
     ],
     "context": [
       "if (look.padding) bits.push(t('{percent}% clear', { percent: Math.round(look.padding * 100) }));"
@@ -392,43 +384,47 @@
   },
   "{target}: {field} {message}": {
     "where": [
-      "src/engine.cjs:145",
-      "src/renderer/app.js:811"
+      "src/engine.cjs:147"
     ],
     "context": [
-      "if (p.target && p.field) return say().t('{target}: {field} {message}', { target: p.target, field: p.field, message: p.message });",
-      "if (p.target && p.field) return t('{target}: {field} {message}', { target: p.target, field: p.field, message: p.message });"
+      "if (p.target && p.field) return say().t('{target}: {field} {message}', { target: p.target, field: p.field, message: p.message });"
     ]
   },
   "{target}: {message}": {
     "where": [
-      "src/engine.cjs:146",
-      "src/renderer/app.js:812"
+      "src/engine.cjs:148"
     ],
     "context": [
-      "if (p.target) return say().t('{target}: {message}', { target: p.target, message: p.message });",
-      "if (p.target) return t('{target}: {message}', { target: p.target, message: p.message });"
+      "if (p.target) return say().t('{target}: {message}', { target: p.target, message: p.message });"
+    ]
+  },
+  "A darker logo fixes it, and a dark colour under Colours helps the solid icons.": {
+    "where": [
+      "src/renderer/app.js:1298"
+    ],
+    "context": [
+      "if (g.faint.length) lines.push(prefix + plan.paleSaid(g.faint) + ' ' + t('A darker logo fixes it, and a dark colour under Colours helps the solid icons.'));"
     ]
   },
   "a font carried inside the logo": {
     "where": [
-      "src/svgnotes.cjs:208"
+      "src/svgnotes.cjs:95"
     ],
     "context": [
       "if (/@font-face/i.test(styles)) add(words.t('a font carried inside the logo'));"
     ]
   },
-  "A logo with fine detail turns to mush at 16 pixels. Pick a plainer SVG and the 16 pixel icons are drawn from that instead.": {
+  "A logo with fine detail turns to mush at 16 pixels. Pick a plainer SVG or PNG and the 16 pixel icons are drawn from that instead.": {
     "where": [
       "src/renderer/index.html:105"
     ],
     "context": [
-      "<p class=\"hint\" id=\"small-hint\" data-t>A logo with fine detail turns to mush at 16 pixels. Pick a plainer SVG and the 16 pixel icons are drawn from that instead.</p>"
+      "<p class=\"hint\" id=\"small-hint\" data-t>A logo with fine detail turns to mush at 16 pixels. Pick a plainer SVG or PNG and the 16 pixel icons are drawn from that instead.</p>"
     ]
   },
   "a preset is a JSON object": {
     "where": [
-      "src/plan.js:454"
+      "src/plan.js:332"
     ],
     "context": [
       "return { ok: false, preset: null, problems: [{ target: null, field: null, message: planWords.t('a preset is a JSON object') }] };"
@@ -436,7 +432,7 @@
   },
   "A quick drawing of each icon. The exact files are made when you save.": {
     "where": [
-      "src/renderer/app.js:1044"
+      "src/renderer/app.js:1064"
     ],
     "context": [
       "say.textContent = images.length ? t('A quick drawing of each icon. The exact files are made when you save.') : '';"
@@ -450,17 +446,17 @@
       "<label class=\"k-check\"><input type=\"checkbox\" id=\"small-on\"> <span data-t>A simpler mark for the smallest icons</span></label>"
     ]
   },
-  "A simpler version of the logo, for the smallest icons (an SVG)": {
+  "A simpler version of the logo, for the smallest icons (an SVG or a PNG)": {
     "where": [
-      "src/main.cjs:413"
+      "src/main.cjs:267"
     ],
     "context": [
-      "title: words.t('A simpler version of the logo, for the smallest icons (an SVG)'),"
+      "title: words.t('A simpler version of the logo, for the smallest icons (an SVG or a PNG)'),"
     ]
   },
   "a target is an object": {
     "where": [
-      "src/plan.js:493"
+      "src/plan.js:371"
     ],
     "context": [
       "if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { add(label, null, planWords.t('a target is an object')); return; }"
@@ -468,7 +464,7 @@
   },
   "Add a target of your own": {
     "where": [
-      "src/renderer/app.js:737",
+      "src/renderer/app.js:763",
       "src/renderer/index.html:80",
       "src/renderer/index.html:139"
     ],
@@ -480,7 +476,7 @@
   },
   "Add this target": {
     "where": [
-      "src/renderer/app.js:738",
+      "src/renderer/app.js:764",
       "src/renderer/index.html:176"
     ],
     "context": [
@@ -498,7 +494,7 @@
   },
   "Also written: {files}": {
     "where": [
-      "src/renderer/app.js:1015"
+      "src/renderer/app.js:1035"
     ],
     "context": [
       "more.textContent = t('Also written: {files}', { files: extra.join(', ') });"
@@ -514,7 +510,7 @@
   },
   "an SVG icon needs an SVG logo, and this logo is a PNG": {
     "where": [
-      "src/plan.js:643"
+      "src/plan.js:521"
     ],
     "context": [
       "skipped.push({ id: t.id, reason: 'needs-svg', detail: planWords.t('an SVG icon needs an SVG logo, and this logo is a PNG') });"
@@ -538,7 +534,7 @@
   },
   "Android": {
     "where": [
-      "src/renderer/app.js:571"
+      "src/renderer/app.js:597"
     ],
     "context": [
       "android: () => t('Android'),"
@@ -546,7 +542,7 @@
   },
   "another program has it open": {
     "where": [
-      "src/engine.cjs:42"
+      "src/engine.cjs:43"
     ],
     "context": [
       "if (code === 'EBUSY' || code === 'ETXTBSY') return say().t('another program has it open');"
@@ -554,7 +550,7 @@
   },
   "another program is using it": {
     "where": [
-      "src/engine.cjs:56"
+      "src/engine.cjs:57"
     ],
     "context": [
       "if (code === 'EBUSY' || code === 'ETXTBSY') return say().t('another program is using it');"
@@ -562,8 +558,8 @@
   },
   "App icon": {
     "where": [
-      "src/renderer/app.js:552",
-      "src/renderer/app.js:573"
+      "src/renderer/app.js:578",
+      "src/renderer/app.js:599"
     ],
     "context": [
       "['browser', t('Browser')], ['phone', t('Phone')], ['app', t('App icon')],",
@@ -572,7 +568,7 @@
   },
   "Apple": {
     "where": [
-      "src/renderer/app.js:570"
+      "src/renderer/app.js:596"
     ],
     "context": [
       "apple: () => t('Apple'),"
@@ -580,7 +576,7 @@
   },
   "at most {max} targets": {
     "where": [
-      "src/plan.js:484"
+      "src/plan.js:362"
     ],
     "context": [
       "if (list.length > MAX_TARGETS) add(null, 'targets', planWords.t('at most {max} targets', { max: MAX_TARGETS }));"
@@ -620,7 +616,7 @@
   },
   "Browser": {
     "where": [
-      "src/renderer/app.js:552"
+      "src/renderer/app.js:578"
     ],
     "context": [
       "['browser', t('Browser')], ['phone', t('Phone')], ['app', t('App icon')],"
@@ -628,7 +624,7 @@
   },
   "calculated lengths (calc())": {
     "where": [
-      "src/svgnotes.cjs:210"
+      "src/svgnotes.cjs:97"
     ],
     "context": [
       "if (/\\b(calc|clamp|env)\\(/i.test(text)) add(words.t('calculated lengths (calc())'));"
@@ -636,7 +632,7 @@
   },
   "cannot be transparent when solid is true": {
     "where": [
-      "src/plan.js:543"
+      "src/plan.js:421"
     ],
     "context": [
       "if (t.solid === true && t.background === 'transparent') bad('background', planWords.t('cannot be transparent when solid is true'));"
@@ -644,7 +640,7 @@
   },
   "Cannot be used": {
     "where": [
-      "src/renderer/app.js:352"
+      "src/renderer/app.js:354"
     ],
     "context": [
       "sub.textContent = t('Cannot be used');"
@@ -652,7 +648,7 @@
   },
   "Change {file}": {
     "where": [
-      "src/renderer/app.js:668"
+      "src/renderer/app.js:694"
     ],
     "context": [
       "edit.setAttribute('aria-label', t('Change {file}', { file: target.file }));"
@@ -660,7 +656,7 @@
   },
   "Change this target": {
     "where": [
-      "src/renderer/app.js:667"
+      "src/renderer/app.js:693"
     ],
     "context": [
       "edit.title = t('Change this target');"
@@ -668,7 +664,7 @@
   },
   "Changing {file}": {
     "where": [
-      "src/renderer/app.js:718"
+      "src/renderer/app.js:744"
     ],
     "context": [
       "el('own-title').textContent = t('Changing {file}', { file: target.file });"
@@ -690,12 +686,12 @@
       "choose: t('Choose a logo'),"
     ]
   },
-  "Choose a simpler SVG": {
+  "Choose a simpler mark": {
     "where": [
       "src/renderer/index.html:107"
     ],
     "context": [
-      "<button type=\"button\" class=\"btn btn-ghost\" id=\"small-pick\" data-t>Choose a simpler SVG</button>"
+      "<button type=\"button\" class=\"btn btn-ghost\" id=\"small-pick\" data-t>Choose a simpler mark</button>"
     ]
   },
   "Choose others from the folder": {
@@ -708,7 +704,7 @@
   },
   "circle": {
     "where": [
-      "src/renderer/app.js:592"
+      "src/renderer/app.js:618"
     ],
     "context": [
       "if (look.shape === 'circle') bits.push(t('circle'));"
@@ -716,8 +712,8 @@
   },
   "Circle": {
     "where": [
-      "src/renderer/app.js:690",
-      "src/renderer/app.js:878"
+      "src/renderer/app.js:716",
+      "src/renderer/app.js:895"
     ],
     "context": [
       "const shapePicker = Kit.segmented(el('t-shape'), [['square', t('Square')], ['rounded', t('Rounded')], ['circle', t('Circle')]], { value: 'square', onChange: () => syncForm() });",
@@ -742,7 +738,7 @@
   },
   "Colours": {
     "where": [
-      "src/renderer/app.js:553"
+      "src/renderer/app.js:579"
     ],
     "context": [
       "['yours', t('Yours')], ['look', t('Colours')], ['site', t('Site')],"
@@ -750,7 +746,7 @@
   },
   "conditional style rules (@media and the like)": {
     "where": [
-      "src/svgnotes.cjs:206"
+      "src/svgnotes.cjs:93"
     ],
     "context": [
       "if (/@(media|supports|container|layer)\\b/i.test(styles)) add(words.t('conditional style rules (@media and the like)'));"
@@ -758,7 +754,7 @@
   },
   "context-fill or context-stroke": {
     "where": [
-      "src/svgnotes.cjs:213"
+      "src/svgnotes.cjs:100"
     ],
     "context": [
       "if (/context-(fill|stroke)/i.test(text)) add(words.t('context-fill or context-stroke'));"
@@ -774,7 +770,7 @@
   },
   "CSS animation": {
     "where": [
-      "src/svgnotes.cjs:207"
+      "src/svgnotes.cjs:94"
     ],
     "context": [
       "if (/@keyframes/i.test(styles) || /\\banimation(-name)?\\s*:/i.test(css)) add(words.t('CSS animation'));"
@@ -782,7 +778,7 @@
   },
   "CSS transforms with units, transform-origin or transform-box": {
     "where": [
-      "src/svgnotes.cjs:212"
+      "src/svgnotes.cjs:99"
     ],
     "context": [
       "if (transformDiffers(text, css)) add(words.t('CSS transforms with units, transform-origin or transform-box'));"
@@ -790,7 +786,7 @@
   },
   "CSS variables": {
     "where": [
-      "src/svgnotes.cjs:205"
+      "src/svgnotes.cjs:92"
     ],
     "context": [
       "if (/var\\(/i.test(text)) add(words.t('CSS variables'));"
@@ -798,8 +794,8 @@
   },
   "Drawing the icons": {
     "where": [
-      "src/renderer/app.js:1198",
-      "src/renderer/app.js:1204"
+      "src/renderer/app.js:1219",
+      "src/renderer/app.js:1225"
     ],
     "context": [
       "run.working({ what: t('Drawing the icons'), count: percent(0), fraction: 0, file: '' });",
@@ -808,7 +804,7 @@
   },
   "Drawing the icons for {name} ({n} of {total})": {
     "where": [
-      "src/renderer/app.js:1204"
+      "src/renderer/app.js:1225"
     ],
     "context": [
       "const what = progress.count > 1 ? t('Drawing the icons for {name} ({n} of {total})', { name: progress.logo, n: progress.index + 1, total: progress.count }) : t('Drawing the icons');"
@@ -840,7 +836,7 @@
   },
   "Each in its own folder beside its logo": {
     "where": [
-      "src/renderer/app.js:1253"
+      "src/renderer/app.js:1283"
     ],
     "context": [
       "? (belt.active ? t('In the flow\\'s folder, one folder for each logo') : t('Each in its own folder beside its logo'))"
@@ -864,7 +860,7 @@
   },
   "for Mac": {
     "where": [
-      "src/renderer/app.js:589"
+      "src/renderer/app.js:615"
     ],
     "context": [
       "if (target.group === 'app' && target.format === 'icns') bits.push(t('for Mac'));"
@@ -872,7 +868,7 @@
   },
   "for Windows": {
     "where": [
-      "src/renderer/app.js:588"
+      "src/renderer/app.js:614"
     ],
     "context": [
       "if (target.group === 'app' && target.format === 'ico') bits.push(t('for Windows'));"
@@ -888,7 +884,7 @@
   },
   "From the folder {name}.": {
     "where": [
-      "src/renderer/app.js:231"
+      "src/renderer/app.js:232"
     ],
     "context": [
       "el('picked-from-say').textContent = source ? t('From the folder {name}.', { name: source.name }) : '';"
@@ -912,7 +908,7 @@
   },
   "has to be a colour like #23405e": {
     "where": [
-      "src/plan.js:470"
+      "src/plan.js:348"
     ],
     "context": [
       "if (!hex) { add(null, `site.${key}`, planWords.t('has to be a colour like #23405e')); site[key] = base[key]; } else site[key] = hex;"
@@ -920,7 +916,7 @@
   },
   "has to be a colour like #23405e, \"transparent\" or \"auto\"": {
     "where": [
-      "src/plan.js:539"
+      "src/plan.js:417"
     ],
     "context": [
       "if (!hex) bad('background', planWords.t('has to be a colour like #23405e, \"transparent\" or \"auto\"')); else t.background = hex;"
@@ -928,8 +924,8 @@
   },
   "has to be a file name": {
     "where": [
-      "src/plan.js:475",
-      "src/plan.js:504"
+      "src/plan.js:353",
+      "src/plan.js:382"
     ],
     "context": [
       "if (typeof site[key] !== 'string' || !name.ok) { add(null, `site.${key}`, name.reason || planWords.t('has to be a file name')); site[key] = base[key]; }",
@@ -938,7 +934,7 @@
   },
   "has to be a list of whole numbers from {min} to {max}": {
     "where": [
-      "src/plan.js:517"
+      "src/plan.js:395"
     ],
     "context": [
       "bad('sizes', planWords.t('has to be a list of whole numbers from {min} to {max}', { min: MIN_SIZE, max: MAX_ICO_SIZE }));"
@@ -946,7 +942,7 @@
   },
   "has to be a number from 0 to 0.45 (a fraction of the size)": {
     "where": [
-      "src/plan.js:534"
+      "src/plan.js:412"
     ],
     "context": [
       "if (typeof t.padding !== 'number' || !(t.padding >= 0 && t.padding <= 0.45)) bad('padding', planWords.t('has to be a number from 0 to 0.45 (a fraction of the size)'));"
@@ -954,7 +950,7 @@
   },
   "has to be a number from 0 to 0.5 (a fraction of the size)": {
     "where": [
-      "src/plan.js:532"
+      "src/plan.js:410"
     ],
     "context": [
       "if (typeof t.radius !== 'number' || !(t.radius >= 0 && t.radius <= 0.5)) bad('radius', planWords.t('has to be a number from 0 to 0.5 (a fraction of the size)'));"
@@ -962,7 +958,7 @@
   },
   "has to be a whole number from {min} to {max}": {
     "where": [
-      "src/plan.js:525"
+      "src/plan.js:403"
     ],
     "context": [
       "if (!intIn(t.size, MIN_SIZE, MAX_SIZE)) bad('size', planWords.t('has to be a whole number from {min} to {max}', { min: MIN_SIZE, max: MAX_SIZE }));"
@@ -970,8 +966,8 @@
   },
   "has to be lower case letters, digits and dashes": {
     "where": [
-      "src/plan.js:498",
-      "src/plan.js:557"
+      "src/plan.js:376",
+      "src/plan.js:435"
     ],
     "context": [
       "if (typeof t.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(t.id)) bad('id', planWords.t('has to be lower case letters, digits and dashes'));",
@@ -980,11 +976,11 @@
   },
   "has to be one of {list}": {
     "where": [
-      "src/plan.js:502",
-      "src/plan.js:530",
-      "src/plan.js:546",
-      "src/plan.js:549",
-      "src/plan.js:553"
+      "src/plan.js:380",
+      "src/plan.js:408",
+      "src/plan.js:424",
+      "src/plan.js:427",
+      "src/plan.js:431"
     ],
     "context": [
       "if (!FORMATS.includes(t.format)) bad('format', planWords.t('has to be one of {list}', { list: FORMATS.join(', ') }));",
@@ -994,7 +990,7 @@
   },
   "has to be text": {
     "where": [
-      "src/plan.js:466"
+      "src/plan.js:344"
     ],
     "context": [
       "if (typeof site[key] !== 'string') { add(null, `site.${key}`, planWords.t('has to be text')); site[key] = base[key]; }"
@@ -1002,10 +998,10 @@
   },
   "has to be true or false": {
     "where": [
-      "src/plan.js:542",
-      "src/plan.js:547",
-      "src/plan.js:551",
-      "src/plan.js:555"
+      "src/plan.js:420",
+      "src/plan.js:425",
+      "src/plan.js:429",
+      "src/plan.js:433"
     ],
     "context": [
       "if (typeof t.solid !== 'boolean') bad('solid', planWords.t('has to be true or false'));",
@@ -1015,7 +1011,7 @@
   },
   "has to end in {ending} for a {format}": {
     "where": [
-      "src/plan.js:508"
+      "src/plan.js:386"
     ],
     "context": [
       "else if (FORMATS.includes(t.format) && !t.file.toLowerCase().endsWith(extensionFor(t.format))) bad('file', planWords.t('has to end in {ending} for a {format}', { ending: extensionFor(t.format), format: t.format }));"
@@ -1023,7 +1019,7 @@
   },
   "head.html holds the lines to paste into your pages. Just Peek checks a page for them.": {
     "where": [
-      "src/renderer/app.js:1261"
+      "src/renderer/app.js:1291"
     ],
     "context": [
       "familyHint.show('justpeek', t('head.html holds the lines to paste into your pages. Just Peek checks a page for them.'));"
@@ -1031,7 +1027,7 @@
   },
   "ICNS, {first} to {last}": {
     "where": [
-      "src/renderer/app.js:584"
+      "src/renderer/app.js:610"
     ],
     "context": [
       "? t('ICNS, {first} to {last}', { first: sizes[0], last: sizes[sizes.length - 1] })"
@@ -1039,7 +1035,7 @@
   },
   "ICO, {sizes}": {
     "where": [
-      "src/renderer/app.js:582"
+      "src/renderer/app.js:608"
     ],
     "context": [
       "? t('ICO, {sizes}', { sizes: sizes.join(', ') })"
@@ -1047,8 +1043,8 @@
   },
   "Icon presets": {
     "where": [
-      "src/main.cjs:550",
-      "src/main.cjs:570"
+      "src/main.cjs:405",
+      "src/main.cjs:425"
     ],
     "context": [
       "filters: [{ name: words.t('Icon presets'), extensions: ['json'] }],",
@@ -1057,7 +1053,7 @@
   },
   "In a flow the icons go into the flow's folder, so one icon cannot be saved on its own.": {
     "where": [
-      "src/main.cjs:662"
+      "src/main.cjs:522"
     ],
     "context": [
       "if (beltTurn && beltTurn.active) throw new Error(words.t('In a flow the icons go into the flow\\'s folder, so one icon cannot be saved on its own.'));"
@@ -1065,7 +1061,7 @@
   },
   "In the browser tab": {
     "where": [
-      "src/renderer/app.js:569"
+      "src/renderer/app.js:595"
     ],
     "context": [
       "web: () => t('In the browser tab'),"
@@ -1073,7 +1069,7 @@
   },
   "In the flow's folder, in \"{folder}\"": {
     "where": [
-      "src/renderer/app.js:1254"
+      "src/renderer/app.js:1284"
     ],
     "context": [
       ": (belt.active ? t('In the flow\\'s folder, in \"{folder}\"', { folder: finished.name }) : t('In the folder \"{folder}\"', { folder: finished.name }))),"
@@ -1081,7 +1077,7 @@
   },
   "In the flow's folder, one folder for each logo": {
     "where": [
-      "src/renderer/app.js:1253"
+      "src/renderer/app.js:1283"
     ],
     "context": [
       "? (belt.active ? t('In the flow\\'s folder, one folder for each logo') : t('Each in its own folder beside its logo'))"
@@ -1089,7 +1085,7 @@
   },
   "In the folder \"{folder}\"": {
     "where": [
-      "src/renderer/app.js:1254"
+      "src/renderer/app.js:1284"
     ],
     "context": [
       ": (belt.active ? t('In the flow\\'s folder, in \"{folder}\"', { folder: finished.name }) : t('In the folder \"{folder}\"', { folder: finished.name }))),"
@@ -1097,7 +1093,7 @@
   },
   "Installable web app": {
     "where": [
-      "src/renderer/app.js:572"
+      "src/renderer/app.js:598"
     ],
     "context": [
       "pwa: () => t('Installable web app'),"
@@ -1121,7 +1117,7 @@
   },
   "is the name of another target or of a file this tool writes": {
     "where": [
-      "src/plan.js:509"
+      "src/plan.js:387"
     ],
     "context": [
       "else if (seenFiles.has(t.file.toLowerCase())) bad('file', planWords.t('is the name of another target or of a file this tool writes'));"
@@ -1137,7 +1133,7 @@
   },
   "is used by another target": {
     "where": [
-      "src/plan.js:499"
+      "src/plan.js:377"
     ],
     "context": [
       "else if (seenIds.has(t.id)) bad('id', planWords.t('is used by another target'));"
@@ -1145,15 +1141,15 @@
   },
   "it contains a script": {
     "where": [
-      "src/plan.js:209"
+      "src/svgnotes.cjs:170"
     ],
     "context": [
-      "if (/<\\s*(?:[^\\s<>/:]+:)?script/i.test(text)) return bad(planWords.t('it contains a script'));"
+      "script: words.t('it contains a script'),"
     ]
   },
   "it could not be opened": {
     "where": [
-      "src/engine.cjs:47"
+      "src/engine.cjs:48"
     ],
     "context": [
       "return code ? say().t('it could not be opened ({code})', { code }) : say().t('it could not be opened');"
@@ -1161,7 +1157,7 @@
   },
   "it could not be opened ({code})": {
     "where": [
-      "src/engine.cjs:47"
+      "src/engine.cjs:48"
     ],
     "context": [
       "return code ? say().t('it could not be opened ({code})', { code }) : say().t('it could not be opened');"
@@ -1169,7 +1165,7 @@
   },
   "it could not be written": {
     "where": [
-      "src/engine.cjs:61"
+      "src/engine.cjs:62"
     ],
     "context": [
       "return code ? say().t('it could not be written ({code})', { code }) : say().t('it could not be written');"
@@ -1177,7 +1173,7 @@
   },
   "it could not be written ({code})": {
     "where": [
-      "src/engine.cjs:61"
+      "src/engine.cjs:62"
     ],
     "context": [
       "return code ? say().t('it could not be written ({code})', { code }) : say().t('it could not be written');"
@@ -1185,63 +1181,65 @@
   },
   "it defines an entity": {
     "where": [
-      "src/plan.js:213"
+      "src/svgnotes.cjs:173"
     ],
     "context": [
-      "if (/<!ENTITY/i.test(text)) return bad(planWords.t('it defines an entity'));"
+      "entity: words.t('it defines an entity'),"
     ]
   },
   "it embeds something other than shapes": {
     "where": [
-      "src/plan.js:210"
+      "src/svgnotes.cjs:171"
     ],
     "context": [
-      "if (/<\\s*(?:[^\\s<>/:]+:)?(foreignObject|iframe|embed|object|link|audio|video|canvas)[\\s>/]/i.test(text)) return bad(planWords.t('it embeds something other than shapes'));"
+      "embeds: words.t('it embeds something other than shapes'),"
     ]
   },
   "it has a javascript: address": {
     "where": [
-      "src/plan.js:212"
+      "src/svgnotes.cjs:176"
     ],
     "context": [
-      "if (/javascript:/i.test(text)) return bad(planWords.t('it has a javascript: address'));"
+      "javascript: words.t('it has a javascript: address'),"
     ]
   },
   "it has an event handler": {
     "where": [
-      "src/plan.js:211"
+      "src/svgnotes.cjs:172"
     ],
     "context": [
-      "if (/[\\s:]on[a-z]+\\s*=/i.test(text)) return bad(planWords.t('it has an event handler'));"
+      "handler: words.t('it has an event handler'),"
     ]
   },
   "it is a folder": {
     "where": [
-      "src/engine.cjs:43"
+      "src/engine.cjs:44",
+      "src/engine.cjs:442"
     ],
     "context": [
-      "if (code === 'EISDIR') return say().t('it is a folder');"
+      "if (code === 'EISDIR') return say().t('it is a folder');",
+      "if (opts.replace && there.isDirectory()) throw fail('write-failed', say().t('{name} could not be saved: {reason}.', { name: out.file, reason: say().t('it is a folder') }));"
     ]
   },
   "it is not a well-formed SVG": {
     "where": [
-      "src/plan.js:216"
+      "src/svgnotes.cjs:175"
     ],
     "context": [
-      "if (scan.error) return bad(planWords.t('it is not a well-formed SVG'));"
+      "malformed: words.t('it is not a well-formed SVG'),"
     ]
   },
   "it is not an SVG": {
     "where": [
-      "src/plan.js:206"
+      "src/svgnotes.cjs:169"
     ],
     "context": [
-      "if (typeof text !== 'string' || !/<svg[\\s>]/i.test(text)) return { ok: false, reason: planWords.t('it is not an SVG') };"
+      "'not-svg': words.t('it is not an SVG'),"
     ]
   },
   "it is not there": {
     "where": [
-      "src/engine.cjs:41"
+      "src/engine.cjs:42"
     ],
     "context": [
       "if (code === 'ENOENT') return say().t('it is not there');"
@@ -1249,27 +1247,23 @@
   },
   "it loads a style sheet": {
     "where": [
-      "src/plan.js:214"
+      "src/svgnotes.cjs:174"
     ],
     "context": [
-      "if (/<\\?xml-stylesheet/i.test(text) || /@import/i.test(text)) return bad(planWords.t('it loads a style sheet'));"
+      "stylesheet: words.t('it loads a style sheet'),"
     ]
   },
   "it points at something outside the file": {
     "where": [
-      "src/plan.js:218",
-      "src/plan.js:219",
-      "src/plan.js:221"
+      "src/svgnotes.cjs:177"
     ],
     "context": [
-      "if (isHref(a.name) && !allowedAddress(a.value, true)) return bad(planWords.t('it points at something outside the file'));",
-      "if (hasOutsideUrl(a.value)) return bad(planWords.t('it points at something outside the file'));",
-      "if (hasOutsideUrl(text) || hasOutsideUrl(decodeXml(text))) return bad(planWords.t('it points at something outside the file'));"
+      "outside: words.t('it points at something outside the file'),"
     ]
   },
   "Load": {
     "where": [
-      "src/main.cjs:547"
+      "src/main.cjs:402"
     ],
     "context": [
       "buttonLabel: words.t('Load'),"
@@ -1285,7 +1279,7 @@
   },
   "Loaded from {name}.": {
     "where": [
-      "src/renderer/app.js:506"
+      "src/renderer/app.js:521"
     ],
     "context": [
       "el('preset-name').textContent = presetName ? t('Loaded from {name}.', { name: presetName }) : t('The built-in targets.');"
@@ -1301,15 +1295,17 @@
   },
   "Logos": {
     "where": [
-      "src/main.cjs:402"
+      "src/main.cjs:256",
+      "src/main.cjs:271"
     ],
     "context": [
+      "filters: [{ name: words.t('Logos'), extensions: ['svg', 'png'] }],",
       "filters: [{ name: words.t('Logos'), extensions: ['svg', 'png'] }],"
     ]
   },
   "Logos in this folder": {
     "where": [
-      "src/renderer/app.js:309"
+      "src/renderer/app.js:311"
     ],
     "context": [
       "list.setAttribute('aria-label', t('Logos in this folder'));"
@@ -1317,7 +1313,7 @@
   },
   "Made {n} icon in {folder}|Made {n} icons in {folder}": {
     "where": [
-      "src/renderer/app.js:1250"
+      "src/renderer/app.js:1280"
     ],
     "context": [
       ": tn(images, 'Made {n} icon in {folder}', 'Made {n} icons in {folder}', { folder: finished.name }),"
@@ -1325,7 +1321,7 @@
   },
   "Made icons from {n} logo|Made icons from {n} logos": {
     "where": [
-      "src/renderer/app.js:1249"
+      "src/renderer/app.js:1279"
     ],
     "context": [
       "? tn(groups.length, 'Made icons from {n} logo', 'Made icons from {n} logos')"
@@ -1333,7 +1329,7 @@
   },
   "maskable": {
     "where": [
-      "src/renderer/app.js:596"
+      "src/renderer/app.js:622"
     ],
     "context": [
       "if (target.purpose === 'maskable') bits.push(t('maskable'));"
@@ -1341,7 +1337,7 @@
   },
   "modern colour notation": {
     "where": [
-      "src/svgnotes.cjs:211"
+      "src/svgnotes.cjs:98"
     ],
     "context": [
       "if (/\\b(oklch|oklab|lab|lch|hwb|color-mix|light-dark|color)\\(/i.test(text.replace(/<!--[\\s\\S]*?-->/g, '')) || /\\b(rgb|rgba|hsl|hsla)\\([^)]*\\//i.test(text) || /\\bhsla?\\(\\s*[-+]?[\\d.]+(deg|rad|grad|turn)/i.test(text)) add("
@@ -1373,7 +1369,7 @@
   },
   "No edge colour in this logo, so {colour} is used; pick a colour.": {
     "where": [
-      "src/renderer/app.js:491"
+      "src/renderer/app.js:497"
     ],
     "context": [
       ": t('No edge colour in this logo, so {colour} is used; pick a colour.', { colour: preset.site.backgroundColor });"
@@ -1381,7 +1377,7 @@
   },
   "no icon could be made: {reasons}": {
     "where": [
-      "src/engine.cjs:516"
+      "src/engine.cjs:554"
     ],
     "context": [
       "if (!buffers.some((b) => b.out.kind === 'image')) throw fail('failed', say().t('no icon could be made: {reasons}', { reasons: failed.map((f) => say().t('{id}: {detail}', { id: f.id, detail: f.detail })).join('; ') }));"
@@ -1389,8 +1385,8 @@
   },
   "No logo was chosen.": {
     "where": [
-      "src/main.cjs:515",
-      "src/main.cjs:525"
+      "src/main.cjs:370",
+      "src/main.cjs:380"
     ],
     "context": [
       "if (!files.length) return { mode: 'broken', message: words.t('No logo was chosen.') };",
@@ -1407,7 +1403,7 @@
   },
   "No targets here.": {
     "where": [
-      "src/renderer/app.js:633"
+      "src/renderer/app.js:659"
     ],
     "context": [
       "none.textContent = t('No targets here.');"
@@ -1415,7 +1411,7 @@
   },
   "None chosen yet": {
     "where": [
-      "src/renderer/app.js:367"
+      "src/renderer/app.js:369"
     ],
     "context": [
       "el('picker-count').textContent = n ? tn(n, '{n} logo chosen', '{n} logos chosen') : t('None chosen yet');"
@@ -1423,7 +1419,7 @@
   },
   "None of the logos in this folder can be used.": {
     "where": [
-      "src/renderer/app.js:288"
+      "src/renderer/app.js:290"
     ],
     "context": [
       "? t('None of the logos in this folder can be used.')"
@@ -1431,7 +1427,7 @@
   },
   "not named in --only": {
     "where": [
-      "src/plan.js:640"
+      "src/plan.js:518"
     ],
     "context": [
       "if (only && !named) { skipped.push({ id: t.id, reason: 'not-asked', detail: planWords.t('not named in --only') }); continue; }"
@@ -1439,7 +1435,7 @@
   },
   "nothing in the preset matched --only": {
     "where": [
-      "src/plan.js:704"
+      "src/plan.js:582"
     ],
     "context": [
       "if (only && !images.length) warnings.push({ id: null, kind: 'nothing-asked', detail: planWords.t('nothing in the preset matched --only') });"
@@ -1447,7 +1443,7 @@
   },
   "Nothing in this logo can be seen: every pixel is clear, so the icons would be empty.": {
     "where": [
-      "src/main.cjs:437"
+      "src/main.cjs:291"
     ],
     "context": [
       "if (look.blank) warnings.push({ id: null, kind: 'blank', detail: words.t('Nothing in this logo can be seen: every pixel is clear, so the icons would be empty.') });"
@@ -1455,7 +1451,7 @@
   },
   "Nothing is ticked, so there is nothing to make.": {
     "where": [
-      "src/renderer/app.js:1086"
+      "src/renderer/app.js:1106"
     ],
     "context": [
       "note.textContent = t('Nothing is ticked, so there is nothing to make.');"
@@ -1463,7 +1459,7 @@
   },
   "Nothing is ticked.": {
     "where": [
-      "src/renderer/app.js:986"
+      "src/renderer/app.js:1006"
     ],
     "context": [
       "none.textContent = t('Nothing is ticked.');"
@@ -1471,7 +1467,7 @@
   },
   "On a dark page": {
     "where": [
-      "src/renderer/app.js:1126"
+      "src/renderer/app.js:1146"
     ],
     "context": [
       "let resultMode = Kit.segmented(el('result-mode'), [['light', t('On a light page')], ['dark', t('On a dark page')]], { value: 'dark', onChange: () => renderPreview() });"
@@ -1479,7 +1475,7 @@
   },
   "On a light page": {
     "where": [
-      "src/renderer/app.js:1126"
+      "src/renderer/app.js:1146"
     ],
     "context": [
       "let resultMode = Kit.segmented(el('result-mode'), [['light', t('On a light page')], ['dark', t('On a dark page')]], { value: 'dark', onChange: () => renderPreview() });"
@@ -1487,7 +1483,7 @@
   },
   "One of the targets is not right yet, so nothing can be made.": {
     "where": [
-      "src/renderer/app.js:1080"
+      "src/renderer/app.js:1100"
     ],
     "context": [
       "note.textContent = t('One of the targets is not right yet, so nothing can be made.');"
@@ -1495,7 +1491,7 @@
   },
   "Only the first {n} are shown.": {
     "where": [
-      "src/renderer/app.js:290"
+      "src/renderer/app.js:292"
     ],
     "context": [
       "if (found.more) say += ' ' + t('Only the first {n} are shown.', { n: found.logos.length });"
@@ -1503,7 +1499,7 @@
   },
   "Open the preview sheet": {
     "where": [
-      "src/renderer/app.js:1316",
+      "src/renderer/app.js:1350",
       "src/renderer/index.html:190"
     ],
     "context": [
@@ -1521,7 +1517,7 @@
   },
   "Phone": {
     "where": [
-      "src/renderer/app.js:552"
+      "src/renderer/app.js:578"
     ],
     "context": [
       "['browser', t('Browser')], ['phone', t('Phone')], ['app', t('App icon')],"
@@ -1537,7 +1533,7 @@
   },
   "rounded": {
     "where": [
-      "src/renderer/app.js:593"
+      "src/renderer/app.js:619"
     ],
     "context": [
       "if (look.shape === 'rounded') bits.push(t('rounded'));"
@@ -1545,7 +1541,7 @@
   },
   "Rounded": {
     "where": [
-      "src/renderer/app.js:690"
+      "src/renderer/app.js:716"
     ],
     "context": [
       "const shapePicker = Kit.segmented(el('t-shape'), [['square', t('Square')], ['rounded', t('Rounded')], ['circle', t('Circle')]], { value: 'square', onChange: () => syncForm() });"
@@ -1553,7 +1549,7 @@
   },
   "Rounded square": {
     "where": [
-      "src/renderer/app.js:878"
+      "src/renderer/app.js:895"
     ],
     "context": [
       "const CROPS = [['circle', t('Circle'), '50%'], ['squircle', t('Squircle'), '30%'], ['rounded', t('Rounded square'), '14%']];"
@@ -1561,8 +1557,8 @@
   },
   "Save {file} on its own": {
     "where": [
-      "src/renderer/app.js:937",
-      "src/renderer/app.js:938"
+      "src/renderer/app.js:957",
+      "src/renderer/app.js:958"
     ],
     "context": [
       "save.title = t('Save {file} on its own', { file: o.file });",
@@ -1571,7 +1567,7 @@
   },
   "Save the change": {
     "where": [
-      "src/renderer/app.js:729"
+      "src/renderer/app.js:755"
     ],
     "context": [
       "el('t-add').textContent = t('Save the change');"
@@ -1595,7 +1591,7 @@
   },
   "Save these targets as a preset": {
     "where": [
-      "src/main.cjs:567"
+      "src/main.cjs:422"
     ],
     "context": [
       "title: words.t('Save these targets as a preset'),"
@@ -1603,7 +1599,7 @@
   },
   "Save this icon": {
     "where": [
-      "src/main.cjs:667"
+      "src/main.cjs:527"
     ],
     "context": [
       "title: words.t('Save this icon'),"
@@ -1611,7 +1607,7 @@
   },
   "Saved {name} in {folder}.": {
     "where": [
-      "src/renderer/app.js:1135"
+      "src/renderer/app.js:1155"
     ],
     "context": [
       "if (got && got.ok) el('results-say').textContent = t('Saved {name} in {folder}.', { name: got.name, folder: got.folder });"
@@ -1619,7 +1615,7 @@
   },
   "Saved as {name}.": {
     "where": [
-      "src/renderer/app.js:842"
+      "src/renderer/app.js:859"
     ],
     "context": [
       "el('preset-name').textContent = t('Saved as {name}.', { name: got.name });"
@@ -1651,7 +1647,7 @@
   },
   "Show me the folders": {
     "where": [
-      "src/renderer/app.js:1256"
+      "src/renderer/app.js:1286"
     ],
     "context": [
       "revealLabel: many ? t('Show me the folders') : t('Show me the folder'),"
@@ -1659,7 +1655,7 @@
   },
   "Site": {
     "where": [
-      "src/renderer/app.js:553"
+      "src/renderer/app.js:579"
     ],
     "context": [
       "['yours', t('Yours')], ['look', t('Colours')], ['site', t('Site')],"
@@ -1667,7 +1663,7 @@
   },
   "site has to be an object": {
     "where": [
-      "src/plan.js:463"
+      "src/plan.js:341"
     ],
     "context": [
       "if (input.site !== undefined && siteIn !== input.site) add(null, 'site', planWords.t('site has to be an object'));"
@@ -1683,7 +1679,7 @@
   },
   "size has to be a whole number from {min} to {max}.": {
     "where": [
-      "src/engine.cjs:704"
+      "src/engine.cjs:748"
     ],
     "context": [
       "if (!Number.isInteger(size) || size < plan.MIN_SIZE || size > plan.MAX_SIZE) throw fail('usage', say().t('size has to be a whole number from {min} to {max}.', { min: plan.MIN_SIZE, max: plan.MAX_SIZE }));"
@@ -1707,7 +1703,7 @@
   },
   "solid": {
     "where": [
-      "src/renderer/app.js:597"
+      "src/renderer/app.js:623"
     ],
     "context": [
       "if (target.solid) bits.push(t('solid'));"
@@ -1715,7 +1711,7 @@
   },
   "something is already there under that name": {
     "where": [
-      "src/engine.cjs:59"
+      "src/engine.cjs:60"
     ],
     "context": [
       "if (code === 'EEXIST') return say().t('something is already there under that name');"
@@ -1723,8 +1719,8 @@
   },
   "something that is not a folder is in the way": {
     "where": [
-      "src/engine.cjs:44",
-      "src/engine.cjs:58"
+      "src/engine.cjs:45",
+      "src/engine.cjs:59"
     ],
     "context": [
       "if (code === 'ENOTDIR') return say().t('something that is not a folder is in the way');",
@@ -1733,7 +1729,7 @@
   },
   "Square": {
     "where": [
-      "src/renderer/app.js:690"
+      "src/renderer/app.js:716"
     ],
     "context": [
       "const shapePicker = Kit.segmented(el('t-shape'), [['square', t('Square')], ['rounded', t('Rounded')], ['circle', t('Circle')]], { value: 'square', onChange: () => syncForm() });"
@@ -1741,7 +1737,7 @@
   },
   "square, no margin": {
     "where": [
-      "src/renderer/app.js:590"
+      "src/renderer/app.js:616"
     ],
     "context": [
       "if (look.finished) bits.push(t('square, no margin'));"
@@ -1749,7 +1745,7 @@
   },
   "Squircle": {
     "where": [
-      "src/renderer/app.js:878"
+      "src/renderer/app.js:895"
     ],
     "context": [
       "const CROPS = [['circle', t('Circle'), '50%'], ['squircle', t('Squircle'), '30%'], ['rounded', t('Rounded square'), '14%']];"
@@ -1771,25 +1767,33 @@
       "if (/^[a-zA-Z]:/.test(name)) return { ok: false, reason: planWords.t('starts with a drive letter') };"
     ]
   },
+  "Stopped. {n} file was saved in {name}.|Stopped. {n} files were saved in {name}.": {
+    "where": [
+      "src/renderer/app.js:1254"
+    ],
+    "context": [
+      "if (runState() === 'idle' && logo) el('note').textContent = tn(saved, 'Stopped. {n} file was saved in {name}.', 'Stopped. {n} files were saved in {name}.', { name });"
+    ]
+  },
+  "Stopped. Nothing was written.": {
+    "where": [
+      "src/renderer/app.js:1248"
+    ],
+    "context": [
+      "if (runState() === 'idle' && logo) el('note').textContent = t('Stopped. Nothing was written.');"
+    ]
+  },
   "style selectors this tool does not know": {
     "where": [
-      "src/svgnotes.cjs:209"
+      "src/svgnotes.cjs:96"
     ],
     "context": [
       "if (/:(not|is|where|has|root|nth-[a-z-]+|last-child|only-child|first-of-type|last-of-type|only-of-type|empty|target|checked|disabled|enabled)\\b/i.test(styles.replace(/\\{[^}]*\\}/g, '{}'))) add(words.t('style selectors thi"
     ]
   },
-  "SVG": {
-    "where": [
-      "src/main.cjs:417"
-    ],
-    "context": [
-      "filters: [{ name: words.t('SVG'), extensions: ['svg'] }],"
-    ]
-  },
   "switched off in the preset": {
     "where": [
-      "src/plan.js:641"
+      "src/plan.js:519"
     ],
     "context": [
       "if (!t.enabled && !named) { skipped.push({ id: t.id, reason: 'disabled', detail: planWords.t('switched off in the preset') }); continue; }"
@@ -1797,7 +1801,7 @@
   },
   "Take {file} off the list": {
     "where": [
-      "src/renderer/app.js:675"
+      "src/renderer/app.js:701"
     ],
     "context": [
       "del.setAttribute('aria-label', t('Take {file} off the list', { file: target.file }));"
@@ -1805,7 +1809,7 @@
   },
   "Take this target out of the list": {
     "where": [
-      "src/renderer/app.js:674"
+      "src/renderer/app.js:700"
     ],
     "context": [
       "del.title = t('Take this target out of the list');"
@@ -1813,7 +1817,7 @@
   },
   "targets has to be a list": {
     "where": [
-      "src/plan.js:481"
+      "src/plan.js:359"
     ],
     "context": [
       "add(null, 'targets', planWords.t('targets has to be a list'));"
@@ -1821,8 +1825,8 @@
   },
   "That is a folder. Drop one logo, an SVG or a PNG.": {
     "where": [
-      "src/main.cjs:492",
-      "src/main.cjs:506"
+      "src/main.cjs:347",
+      "src/main.cjs:361"
     ],
     "context": [
       "return { mode: 'broken', message: words.t('That is a folder. Drop one logo, an SVG or a PNG.') };",
@@ -1831,7 +1835,7 @@
   },
   "that place is read only": {
     "where": [
-      "src/engine.cjs:54"
+      "src/engine.cjs:55"
     ],
     "context": [
       "if (code === 'EROFS') return say().t('that place is read only');"
@@ -1839,7 +1843,7 @@
   },
   "That target is not in the list.": {
     "where": [
-      "src/main.cjs:665"
+      "src/main.cjs:525"
     ],
     "context": [
       "if (!target) throw new Error(words.t('That target is not in the list.'));"
@@ -1847,7 +1851,7 @@
   },
   "The {field} {message}.": {
     "where": [
-      "src/renderer/app.js:794"
+      "src/renderer/app.js:820"
     ],
     "context": [
       "el('t-error').textContent = (p.field ? t('The {field} {message}.', { field: p.field, message: p.message }) : t('This target {message}.', { message: p.message })).replace(/\\.\\.$/, '.');"
@@ -1855,7 +1859,7 @@
   },
   "The Android icon as a phone may crop it": {
     "where": [
-      "src/renderer/app.js:950"
+      "src/renderer/app.js:970"
     ],
     "context": [
       "say.textContent = t('The Android icon as a phone may crop it');"
@@ -1871,7 +1875,7 @@
   },
   "The built-in targets.": {
     "where": [
-      "src/renderer/app.js:506"
+      "src/renderer/app.js:521"
     ],
     "context": [
       "el('preset-name').textContent = presetName ? t('Loaded from {name}.', { name: presetName }) : t('The built-in targets.');"
@@ -1887,7 +1891,7 @@
   },
   "the disk could not be read": {
     "where": [
-      "src/engine.cjs:46"
+      "src/engine.cjs:47"
     ],
     "context": [
       "if (code === 'EIO') return say().t('the disk could not be read');"
@@ -1895,7 +1899,7 @@
   },
   "the disk is full": {
     "where": [
-      "src/engine.cjs:53"
+      "src/engine.cjs:54"
     ],
     "context": [
       "if (code === 'ENOSPC' || code === 'EDQUOT') return say().t('the disk is full');"
@@ -1903,7 +1907,7 @@
   },
   "The finished files, as they are on disk.": {
     "where": [
-      "src/renderer/app.js:1325"
+      "src/renderer/app.js:1359"
     ],
     "context": [
       "el('results-say').textContent = t('The finished files, as they are on disk.');"
@@ -1911,7 +1915,7 @@
   },
   "The folder {name} could not be made: {reason}.": {
     "where": [
-      "src/engine.cjs:73"
+      "src/engine.cjs:74"
     ],
     "context": [
       "? say().t('The folder {name} could not be made: {reason}.', { name, reason: whyUnwritable(err) })"
@@ -1919,7 +1923,7 @@
   },
   "the folder is gone": {
     "where": [
-      "src/engine.cjs:57"
+      "src/engine.cjs:58"
     ],
     "context": [
       "if (code === 'ENOENT') return say().t('the folder is gone');"
@@ -1927,7 +1931,7 @@
   },
   "The logo could not be drawn, so no icons were made: {reason}": {
     "where": [
-      "src/engine.cjs:220"
+      "src/engine.cjs:222"
     ],
     "context": [
       "throw fail('failed', say().t('The logo could not be drawn, so no icons were made: {reason}', { reason: err.message || String(err) }));"
@@ -1935,7 +1939,7 @@
   },
   "The logo draws nothing visible, so no icons were made.": {
     "where": [
-      "src/engine.cjs:460"
+      "src/engine.cjs:478"
     ],
     "context": [
       "if (look.blank) throw fail('failed', say().t('The logo draws nothing visible, so no icons were made.'));"
@@ -1943,7 +1947,7 @@
   },
   "The logo has a picture inside it that is not a PNG, JPEG or GIF, or cannot be read, so it is left out of the icons.": {
     "where": [
-      "src/svgnotes.cjs:271"
+      "src/svgnotes.cjs:160"
     ],
     "context": [
       "if (pictures) out.push({ id: null, kind: 'image-left-out', detail: words.t('The logo has a picture inside it that is not a PNG, JPEG or GIF, or cannot be read, so it is left out of the icons.') });"
@@ -1951,7 +1955,7 @@
   },
   "the logo is {width} by {height}, not square, so it is centred inside each icon with its shape kept.": {
     "where": [
-      "src/plan.js:633"
+      "src/plan.js:511"
     ],
     "context": [
       "warnings.push({ id: null, kind: 'not-square', detail: planWords.t('the logo is {width} by {height}, not square, so it is centred inside each icon with its shape kept.', { width: logo.width, height: logo.height }) });"
@@ -1959,15 +1963,23 @@
   },
   "the logo is {width} by {height}, small for a PNG; bigger icons will be scaled up and soft. An SVG, or a PNG of 1024 or more, gives sharper icons.": {
     "where": [
-      "src/plan.js:630"
+      "src/plan.js:508"
     ],
     "context": [
       "warnings.push({ id: null, kind: 'small-source', detail: planWords.t('the logo is {width} by {height}, small for a PNG; bigger icons will be scaled up and soft. An SVG, or a PNG of 1024 or more, gives sharper icons.', { w"
     ]
   },
+  "The logo is very pale, so it can hardly be seen on a light background in {files}.": {
+    "where": [
+      "src/plan.js:588"
+    ],
+    "context": [
+      "return planWords.t('The logo is very pale, so it can hardly be seen on a light background in {files}.', { files: files.join(', ') });"
+    ]
+  },
   "The logo uses {things}, which this tool does not draw the way a browser does, so the icons may look different from the logo.": {
     "where": [
-      "src/svgnotes.cjs:269"
+      "src/svgnotes.cjs:158"
     ],
     "context": [
       "if (things.length) out.push({ id: null, kind: 'css-differs', detail: words.t('The logo uses {things}, which this tool does not draw the way a browser does, so the icons may look different from the logo.', { things: thing"
@@ -1975,7 +1987,7 @@
   },
   "The logo uses the font \"{font}\", which isn't installed, so its text is drawn in another font.": {
     "where": [
-      "src/svgnotes.cjs:265"
+      "src/svgnotes.cjs:154"
     ],
     "context": [
       "out.push({ id: null, kind: 'font-missing', detail: words.t('The logo uses the font \"{font}\", which isn\\'t installed, so its text is drawn in another font.', { font }) });"
@@ -1983,8 +1995,8 @@
   },
   "the name is too long for this disk": {
     "where": [
-      "src/engine.cjs:45",
-      "src/engine.cjs:55"
+      "src/engine.cjs:46",
+      "src/engine.cjs:56"
     ],
     "context": [
       "if (code === 'ENAMETOOLONG') return say().t('the name is too long for this disk');",
@@ -2001,7 +2013,7 @@
   },
   "the preset is not usable: {reason}.": {
     "where": [
-      "src/engine.cjs:381"
+      "src/engine.cjs:397"
     ],
     "context": [
       "if (!checked.ok) throw fail('bad-preset', say().t('the preset is not usable: {reason}.', { reason: checked.problems[0].message }), { problems: checked.problems });"
@@ -2017,15 +2029,23 @@
   },
   "The simpler mark draws nothing visible, so no icons were made.": {
     "where": [
-      "src/engine.cjs:464"
+      "src/engine.cjs:482"
     ],
     "context": [
       "if (smallLook.blank) throw fail('failed', say().t('The simpler mark draws nothing visible, so no icons were made.'));"
     ]
   },
+  "The site name was not used: no site.webmanifest or preview sheet was written.": {
+    "where": [
+      "src/renderer/app.js:1300"
+    ],
+    "context": [
+      "if (nameTyped && !writes('manifest') && !writes('sheet')) lines.push(prefix + t('The site name was not used: no site.webmanifest or preview sheet was written.'));"
+    ]
+  },
   "the SVG would not draw": {
     "where": [
-      "src/engine.cjs:240"
+      "src/engine.cjs:242"
     ],
     "context": [
       "if (!logo) throw new Error(say().t('the SVG would not draw'));"
@@ -2033,10 +2053,18 @@
   },
   "The targets are not right: {reasons}": {
     "where": [
-      "src/main.cjs:314"
+      "src/main.cjs:191"
     ],
     "context": [
       "if (!checked.ok) throw new Error(words.t('The targets are not right: {reasons}', { reasons: checked.problems.map(engine.problemLine).join('; ') }));"
+    ]
+  },
+  "The theme colour was not used: no site.webmanifest or head.html was written.": {
+    "where": [
+      "src/renderer/app.js:1301"
+    ],
+    "context": [
+      "if (themePicked && !writes('manifest') && !writes('head')) lines.push(prefix + t('The theme colour was not used: no site.webmanifest or head.html was written.'));"
     ]
   },
   "Theme colour, for the browser bar": {
@@ -2049,7 +2077,7 @@
   },
   "There is no logo in that folder. Drop a folder with SVGs or PNGs in it, or one logo.": {
     "where": [
-      "src/main.cjs:483"
+      "src/main.cjs:337"
     ],
     "context": [
       "if (!listing.logos.length) return { mode: 'broken', message: words.t('There is no logo in that folder. Drop a folder with SVGs or PNGs in it, or one logo.') };"
@@ -2057,7 +2085,7 @@
   },
   "There is no logo to make icons from.": {
     "where": [
-      "src/engine.cjs:658"
+      "src/engine.cjs:699"
     ],
     "context": [
       "if (!list.length) throw fail('usage', say().t('There is no logo to make icons from.'));"
@@ -2065,7 +2093,7 @@
   },
   "there is nothing to make: every target is switched off or left out by --only.": {
     "where": [
-      "src/engine.cjs:412"
+      "src/engine.cjs:428"
     ],
     "context": [
       "if (!images.length) throw fail('no-targets', say().t('there is nothing to make: every target is switched off or left out by --only.'));"
@@ -2073,7 +2101,7 @@
   },
   "These are the exact files, drawn as they will be saved.": {
     "where": [
-      "src/renderer/app.js:1039"
+      "src/renderer/app.js:1059"
     ],
     "context": [
       "say.textContent = t('These are the exact files, drawn as they will be saved.');"
@@ -2081,7 +2109,7 @@
   },
   "These targets cannot be saved yet: one of them is not right.": {
     "where": [
-      "src/renderer/app.js:839"
+      "src/renderer/app.js:856"
     ],
     "context": [
       "if (!got.ok) { bad.textContent = t('These targets cannot be saved yet: one of them is not right.'); bad.hidden = false; return; }"
@@ -2089,7 +2117,7 @@
   },
   "this is not a Just Icons preset (schema is \"{schema}\")": {
     "where": [
-      "src/plan.js:457"
+      "src/plan.js:335"
     ],
     "context": [
       "add(null, 'schema', planWords.t('this is not a Just Icons preset (schema is \"{schema}\")', { schema: input.schema }));"
@@ -2105,7 +2133,7 @@
   },
   "this is not an ICO": {
     "where": [
-      "src/png.cjs:250"
+      "src/png.cjs:312"
     ],
     "context": [
       "if (buf.length < 6 || buf.readUInt16LE(0) !== 0 || buf.readUInt16LE(2) !== 1) throw new Error(say().t('this is not an ICO'));"
@@ -2113,7 +2141,7 @@
   },
   "This logo's edge has more than one colour, so the edge itself is stretched to fill the icons that need a background.": {
     "where": [
-      "src/renderer/app.js:490"
+      "src/renderer/app.js:496"
     ],
     "context": [
       "? t('This logo\\'s edge has more than one colour, so the edge itself is stretched to fill the icons that need a background.')"
@@ -2121,7 +2149,7 @@
   },
   "this PNG has no palette": {
     "where": [
-      "src/png.cjs:112"
+      "src/png.cjs:173"
     ],
     "context": [
       "if (colorType === 3 && !palette) throw new Error(say().t('this PNG has no palette'));"
@@ -2129,7 +2157,7 @@
   },
   "this PNG has no picture data": {
     "where": [
-      "src/png.cjs:109"
+      "src/png.cjs:170"
     ],
     "context": [
       "if (!idat.length) throw new Error(say().t('this PNG has no picture data'));"
@@ -2138,9 +2166,9 @@
   "this PNG is cut short": {
     "where": [
       "src/png.cjs:43",
-      "src/png.cjs:102",
-      "src/png.cjs:154",
-      "src/png.cjs:165"
+      "src/png.cjs:162",
+      "src/png.cjs:215",
+      "src/png.cjs:226"
     ],
     "context": [
       "if (buf.length < 33 || buf.toString('latin1', 12, 16) !== 'IHDR') throw new Error(say().t('this PNG is cut short'));",
@@ -2158,7 +2186,7 @@
   },
   "this PNG is damaged (its picture data does not unpack)": {
     "where": [
-      "src/png.cjs:111"
+      "src/png.cjs:172"
     ],
     "context": [
       "try { raw = zlib.inflateSync(Buffer.concat(idat)); } catch (e) { throw new Error(say().t('this PNG is damaged (its picture data does not unpack)')); }"
@@ -2166,7 +2194,7 @@
   },
   "this PNG is too big to read": {
     "where": [
-      "src/png.cjs:92"
+      "src/png.cjs:151"
     ],
     "context": [
       "if (!width || !height || width * height > MAX_PIXELS) throw new Error(say().t('this PNG is too big to read'));"
@@ -2174,7 +2202,7 @@
   },
   "this PNG points past the end of its palette": {
     "where": [
-      "src/png.cjs:145"
+      "src/png.cjs:206"
     ],
     "context": [
       "if (i * 3 + 2 >= palette.length) throw new Error(say().t('this PNG points past the end of its palette'));"
@@ -2182,7 +2210,7 @@
   },
   "this PNG uses a colour format that is not valid": {
     "where": [
-      "src/png.cjs:93"
+      "src/png.cjs:152"
     ],
     "context": [
       "if (!(colorType in CHANNELS) || ![1, 2, 4, 8, 16].includes(depth)) throw new Error(say().t('this PNG uses a colour format that is not valid'));"
@@ -2190,7 +2218,7 @@
   },
   "this preset is from a newer Just Icons than this one": {
     "where": [
-      "src/plan.js:459"
+      "src/plan.js:337"
     ],
     "context": [
       "add(null, 'schema', planWords.t('this preset is from a newer Just Icons than this one'));"
@@ -2198,7 +2226,7 @@
   },
   "This target {message}.": {
     "where": [
-      "src/renderer/app.js:794"
+      "src/renderer/app.js:820"
     ],
     "context": [
       "el('t-error').textContent = (p.field ? t('The {field} {message}.', { field: p.field, message: p.message }) : t('This target {message}.', { message: p.message })).replace(/\\.\\.$/, '.');"
@@ -2206,7 +2234,7 @@
   },
   "too many files are open": {
     "where": [
-      "src/engine.cjs:60"
+      "src/engine.cjs:61"
     ],
     "context": [
       "if (code === 'EMFILE' || code === 'ENFILE') return say().t('too many files are open');"
@@ -2230,7 +2258,7 @@
   },
   "Use these": {
     "where": [
-      "src/renderer/app.js:370"
+      "src/renderer/app.js:372"
     ],
     "context": [
       "go.textContent = n ? tn(n, 'Use this logo', 'Use these {n} logos') : t('Use these');"
@@ -2238,7 +2266,7 @@
   },
   "Use this folder": {
     "where": [
-      "src/main.cjs:533"
+      "src/main.cjs:388"
     ],
     "context": [
       "buttonLabel: words.t('Use this folder'),"
@@ -2246,7 +2274,7 @@
   },
   "Use this logo": {
     "where": [
-      "src/main.cjs:399"
+      "src/main.cjs:253"
     ],
     "context": [
       "buttonLabel: words.t('Use this logo'),"
@@ -2254,7 +2282,7 @@
   },
   "Use this logo|Use these {n} logos": {
     "where": [
-      "src/renderer/app.js:370"
+      "src/renderer/app.js:372"
     ],
     "context": [
       "go.textContent = n ? tn(n, 'Use this logo', 'Use these {n} logos') : t('Use these');"
@@ -2262,7 +2290,7 @@
   },
   "Use this mark": {
     "where": [
-      "src/main.cjs:414"
+      "src/main.cjs:268"
     ],
     "context": [
       "buttonLabel: words.t('Use this mark'),"
@@ -2270,7 +2298,7 @@
   },
   "What was made": {
     "where": [
-      "src/renderer/app.js:1278"
+      "src/renderer/app.js:1312"
     ],
     "context": [
       "el('results-title').textContent = t('What was made');"
@@ -2278,7 +2306,7 @@
   },
   "What will be made": {
     "where": [
-      "src/renderer/app.js:1032",
+      "src/renderer/app.js:1052",
       "src/renderer/index.html:188"
     ],
     "context": [
@@ -2288,7 +2316,7 @@
   },
   "Which folder of logos": {
     "where": [
-      "src/main.cjs:532"
+      "src/main.cjs:387"
     ],
     "context": [
       "title: words.t('Which folder of logos'),"
@@ -2296,7 +2324,7 @@
   },
   "Which logo (an SVG, or a big PNG)": {
     "where": [
-      "src/main.cjs:398"
+      "src/main.cjs:252"
     ],
     "context": [
       "title: words.t('Which logo (an SVG, or a big PNG)'),"
@@ -2304,7 +2332,7 @@
   },
   "Which preset": {
     "where": [
-      "src/main.cjs:546"
+      "src/main.cjs:401"
     ],
     "context": [
       "title: words.t('Which preset'),"
@@ -2312,7 +2340,7 @@
   },
   "you do not have permission to read it": {
     "where": [
-      "src/engine.cjs:40"
+      "src/engine.cjs:41"
     ],
     "context": [
       "if (code === 'EACCES' || code === 'EPERM') return say().t('you do not have permission to read it');"
@@ -2320,7 +2348,7 @@
   },
   "you do not have permission to write there": {
     "where": [
-      "src/engine.cjs:52"
+      "src/engine.cjs:53"
     ],
     "context": [
       "if (code === 'EACCES' || code === 'EPERM') return say().t('you do not have permission to write there');"
@@ -2328,8 +2356,8 @@
   },
   "Yours": {
     "where": [
-      "src/renderer/app.js:553",
-      "src/renderer/app.js:574"
+      "src/renderer/app.js:579",
+      "src/renderer/app.js:600"
     ],
     "context": [
       "['yours', t('Yours')], ['look', t('Colours')], ['site', t('Site')],",

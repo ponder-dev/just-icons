@@ -85,7 +85,66 @@ function unfilter(data, offset, rows, rowBytes, bpp) {
   return { out, end: pos };
 }
 
-/** { width, height, rgba } straight alpha, or throws a sentence. */
+/*
+ * An icon carries no colour profile, so a picture in another colour space (Display P3, Adobe RGB)
+ * is converted to sRGB. A profile made of three colourants and a curve for each is read; any
+ * other kind, and one that is sRGB already, leaves the numbers as they are.
+ */
+// XYZ as a profile holds it (D50) to linear sRGB.
+const TO_SRGB = [[3.1338561, -1.6168667, -0.4906146], [-0.9787684, 1.9161415, 0.033454], [0.0719453, -0.2289914, 1.4052427]];
+const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const encoded = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+
+// One channel's curve, as a table from a stored value to linear light.
+function curveOf(icc, at) {
+  const fixed = (i) => icc.readInt32BE(at + 12 + 4 * i) / 65536;
+  const type = icc.toString('latin1', at, at + 4);
+  let f;
+  if (type === 'curv') {
+    const n = icc.readUInt32BE(at + 8);
+    const entry = (i) => icc.readUInt16BE(at + 12 + 2 * i);
+    if (n === 0) f = (v) => v;
+    else if (n === 1) f = (v) => v ** (entry(0) / 256);
+    else f = (v) => { const p = v * (n - 1); const i = Math.floor(p); return (entry(i) + (entry(Math.min(n - 1, i + 1)) - entry(i)) * (p - i)) / 65535; };
+  } else if (type === 'para') {
+    const kind = icc.readUInt16BE(at + 8);
+    const [g, a = 1, b = 0, c = 0, d = 0, e = 0, k = 0] = Array.from({ length: [1, 3, 4, 5, 7][kind] }, (_, i) => fixed(i));
+    const power = (v) => Math.max(0, a * v + b) ** g;
+    if (kind === 0) f = (v) => v ** g;
+    else if (kind === 1) f = power;
+    else if (kind === 2) f = (v) => (a * v + b >= 0 ? power(v) + c : c);
+    else f = (v) => (v >= d ? power(v) + e : c * v + k);
+  } else return null;
+  return Array.from({ length: 256 }, (_, i) => Math.max(0, Math.min(1, f(i / 255))));
+}
+
+/** Converts `rgba` in place from the profile in an iCCP chunk, when it is one this reads. */
+function toSrgb(rgba, chunkBody) {
+  let matrix;
+  let curves;
+  try {
+    const icc = zlib.inflateSync(chunkBody.subarray(chunkBody.indexOf(0) + 2), { maxOutputLength: 1 << 22 });
+    if (icc.toString('latin1', 16, 24) !== 'RGB XYZ ') return;
+    const tags = {};
+    for (let i = 0; i < icc.readUInt32BE(128); i++) tags[icc.toString('latin1', 132 + 12 * i, 136 + 12 * i)] = icc.readUInt32BE(136 + 12 * i);
+    const columns = ['rXYZ', 'gXYZ', 'bXYZ'].map((t) => [0, 1, 2].map((i) => icc.readInt32BE(tags[t] + 8 + 4 * i) / 65536));
+    matrix = TO_SRGB.map((row) => columns.map((column) => row[0] * column[0] + row[1] * column[1] + row[2] * column[2]));
+    curves = ['rTRC', 'gTRC', 'bTRC'].map((t) => curveOf(icc, tags[t]));
+  } catch (e) { return; } // a profile that cannot be read changes nothing
+  if (curves.includes(null)) return;
+  const same = matrix.every((row, i) => row.every((v, j) => Math.abs(v - (i === j ? 1 : 0)) < 0.01))
+    && curves.every((curve) => curve.every((v, i) => Math.abs(v - linear(i / 255)) < 0.004));
+  if (same) return;
+  for (let o = 0; o < rgba.length; o += 4) {
+    const light = [curves[0][rgba[o]], curves[1][rgba[o + 1]], curves[2][rgba[o + 2]]];
+    for (let c = 0; c < 3; c++) {
+      const v = matrix[c][0] * light[0] + matrix[c][1] * light[1] + matrix[c][2] * light[2];
+      rgba[o + c] = Math.round(255 * encoded(Math.max(0, Math.min(1, v))));
+    }
+  }
+}
+
+/** { width, height, rgba } straight alpha in sRGB, or throws a sentence. */
 function decode(buf) {
   const head = readHeader(buf);
   const { width, height, depth, colorType, interlace } = head;
@@ -93,6 +152,7 @@ function decode(buf) {
   if (!(colorType in CHANNELS) || ![1, 2, 4, 8, 16].includes(depth)) throw new Error(say().t('this PNG uses a colour format that is not valid'));
   let palette = null;
   let trns = null;
+  let iccp = null;
   const idat = [];
   let pos = 8;
   while (pos + 12 <= buf.length) {
@@ -102,6 +162,7 @@ function decode(buf) {
     if (body.length < len) throw new Error(say().t('this PNG is cut short'));
     if (type === 'PLTE') palette = body;
     else if (type === 'tRNS') trns = body;
+    else if (type === 'iCCP') iccp = body;
     else if (type === 'IDAT') idat.push(body);
     else if (type === 'IEND') break;
     pos += 12 + len;
@@ -168,6 +229,7 @@ function decode(buf) {
       at = end;
     }
   }
+  if (iccp) toSrgb(rgba, iccp);
   return { width, height, rgba };
 }
 
@@ -180,10 +242,10 @@ function chunk(type, body) {
   return out;
 }
 
-/** Straight-alpha RGBA in, PNG out. RGB when every pixel is opaque. */
-function encode(width, height, rgba) {
-  let opaque = true;
-  for (let i = 3; i < rgba.length; i += 4) if (rgba[i] !== 255) { opaque = false; break; }
+/** Straight-alpha RGBA in, PNG out. RGB when every pixel is opaque, unless `alpha` asks for RGBA anyway. */
+function encode(width, height, rgba, { alpha = false } = {}) {
+  let opaque = !alpha;
+  for (let i = 3; opaque && i < rgba.length; i += 4) if (rgba[i] !== 255) opaque = false;
   const channels = opaque ? 3 : 4;
   const rowBytes = width * channels;
   const raw = Buffer.alloc((rowBytes + 1) * height);

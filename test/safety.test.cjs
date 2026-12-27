@@ -66,6 +66,27 @@ test('1. --replace replaces only the files this run writes, and leaves the rest 
   assert.equal(r.files, 2);
 });
 
+test('1. --replace with a folder under an output name is refused, and every old file survives', async () => {
+  const out = fresh('replace-folder');
+  for (const f of ['icon-16.png', 'icon-48.png']) fs.writeFileSync(path.join(out, f), 'old');
+  fs.mkdirSync(path.join(out, 'icon-32.png'));
+  await assert.rejects(engine.generate(logo, out, { replace: true, only: ['icon-16', 'icon-32', 'icon-48'] }), (e) => e.code === 'write-failed' && /icon-32\.png could not be saved: it is a folder/.test(e.message));
+  assert.deepEqual(listing(out), ['icon-16.png', 'icon-32.png', 'icon-48.png']);
+  for (const f of ['icon-16.png', 'icon-48.png']) assert.equal(fs.readFileSync(path.join(out, f), 'utf8'), 'old', f);
+});
+
+test('1. a replaced file\'s copy that cannot be cleared away afterwards never costs the new or the old files', async () => {
+  const d = fresh('replace-cleanup');
+  const out = path.join(d, 'out');
+  fs.mkdirSync(out);
+  for (const f of ['icon-16.png', 'icon-32.png']) fs.writeFileSync(path.join(out, f), 'old');
+  const rm = fs.rmSync;
+  let copies = 0;
+  fs.rmSync = (p, o) => { if (String(p).includes('.was-') && ++copies === 2) throw Object.assign(new Error('busy'), { code: 'EBUSY' }); return rm(p, o); };
+  try { await engine.generateMany([logo], { folders: [out], replace: true, only: ['icon-16', 'icon-32'] }); } finally { fs.rmSync = rm; }
+  for (const f of ['icon-16.png', 'icon-32.png']) assert.ok(png.isPng(fs.readFileSync(path.join(out, f))), f);
+});
+
 test('1. --replace on a link replaces the link, never what it points to', async () => {
   if (process.platform === 'win32') return;
   const out = fresh('replace-link');
@@ -398,4 +419,54 @@ test('8. a logo that cannot be read is named by file name, with a reason in word
       return true;
     });
   } finally { fs.chmodSync(f, 0o644); }
+});
+
+test('9. --replace keeps what was added to site.webmanifest, and a typed name that only a stand-in would replace', async () => {
+  const out = fresh('manifest-keys');
+  const file = path.join(out, 'site.webmanifest');
+  fs.writeFileSync(file, `﻿${JSON.stringify({ name: 'Big Company Site', short_name: 'BigCo', shortcuts: [{ name: 'New', url: '/new' }], lang: 'en', theme_color: '#000000', icons: [] })}`);
+  await engine.generate(logo, out, { replace: true, only: ['icon-192'] });
+  const got = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(got.name, 'Big Company Site');
+  assert.equal(got.short_name, 'BigCo');
+  assert.deepEqual(got.shortcuts, [{ name: 'New', url: '/new' }]);
+  assert.equal(got.lang, 'en');
+  assert.equal(got.theme_color, '#000000', 'a colour the run was not given stays');
+  assert.equal(got.icons.length, 1);
+});
+
+test('9. --replace over a site.webmanifest keeps the colours, start page and display unless the run gives them', async () => {
+  const out = fresh('manifest-settings');
+  const file = path.join(out, 'site.webmanifest');
+  const mine = { theme_color: '#111111', background_color: '#222222', start_url: '/app/', display: 'minimal-ui' };
+  const run = async (opts) => {
+    await engine.generate(logo, out, { replace: true, only: ['icon-192'], ...opts });
+    const got = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const head = fs.readFileSync(path.join(path.dirname(file), 'head.html'), 'utf8');
+    assert.ok(head.includes(`name="theme-color" content="${got.theme_color}"`), `head.html says the manifest's colour: ${head}`);
+    return { theme_color: got.theme_color, background_color: got.background_color, start_url: got.start_url, display: got.display };
+  };
+  fs.writeFileSync(file, JSON.stringify(mine));
+  assert.deepEqual(await run({}), mine);
+  // Given in the run, even as the stand-in's own value: written.
+  assert.deepEqual(await run({ background: '#ffffff', given: ['theme_color'] }), { ...mine, theme_color: '#ffffff', background_color: '#ffffff' });
+  // A preset that names its own is a value given too.
+  const preset = plan.builtinPreset();
+  preset.site = { ...preset.site, startUrl: '/shop/', display: 'browser' };
+  assert.deepEqual(await run({ preset }), { ...mine, theme_color: '#ffffff', background_color: '#ffffff', start_url: '/shop/', display: 'browser' });
+});
+
+test('9. --replace over a site.webmanifest it cannot read keeps the old one beside the new', async () => {
+  const out = fresh('manifest-broken');
+  const file = path.join(out, 'site.webmanifest');
+  const mine = '{\n  // mine\n  "name": "Mine",\n}\n';
+  fs.writeFileSync(file, mine);
+  fs.writeFileSync(`${file}.old`, 'older');
+  const got = await engine.generate(logo, out, { replace: true, only: ['icon-192'] });
+  assert.equal(got.keptOld, 'site.webmanifest.old 2');
+  assert.equal(fs.readFileSync(`${file}.old 2`, 'utf8'), mine);
+  assert.equal(fs.readFileSync(`${file}.old`, 'utf8'), 'older');
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).name, path.basename(logo, path.extname(logo)));
+  await engine.generateMany([logo], { folders: [out], replace: true, only: ['icon-192'] });
+  assert.deepEqual(listing(out).filter((n) => n.startsWith('.')), []);
 });

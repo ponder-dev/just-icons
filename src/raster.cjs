@@ -92,6 +92,48 @@ function coverage(shape, radius, size, x, y) {
   return Math.max(0, Math.min(1, 0.5 - d));
 }
 
+const far = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+
+/*
+ * The clear places shut inside a picture (a shape cut out of a tile): for each, its pixels (`at`),
+ * how many of them are mostly clear (`clear`) and the colour round it. A seam between two shapes
+ * is never less than half covered, so a place with no such pixel is not one.
+ */
+function cutOuts({ width, height, rgba }) {
+  const seen = new Uint8Array(width * height);
+  const spread = (from) => {
+    const at = [];
+    const sum = [0, 0, 0];
+    let clear = 0;
+    let rim = 0;
+    const visit = (i) => {
+      if (rgba[i * 4 + 3] >= 250) { rim++; for (let c = 0; c < 3; c++) sum[c] += rgba[i * 4 + c]; return; }
+      if (seen[i]) return;
+      seen[i] = 1;
+      at.push(i);
+      if (rgba[i * 4 + 3] < 128) clear++;
+    };
+    visit(from);
+    for (let n = 0; n < at.length; n++) {
+      const x = at[n] % width;
+      if (x > 0) visit(at[n] - 1);
+      if (x < width - 1) visit(at[n] + 1);
+      if (at[n] >= width) visit(at[n] - width);
+      if (at[n] < width * (height - 1)) visit(at[n] + width);
+    }
+    return { at, clear, around: sum.map((v) => v / Math.max(1, rim)) };
+  };
+  const open = (i) => !seen[i] && rgba[i * 4 + 3] < 250;
+  // What can be reached from the edge of the picture is outside, not cut out.
+  for (let x = 0; x < width; x++) for (const i of [x, width * (height - 1) + x]) if (open(i)) spread(i);
+  for (let y = 0; y < height; y++) for (const i of [y * width, y * width + width - 1]) if (open(i)) spread(i);
+  const found = [];
+  for (let i = 0; i < width * height; i++) if (open(i)) { const place = spread(i); if (place.clear) found.push(place); }
+  return found;
+}
+
+const cutSize = (img) => cutOuts(img).reduce((n, place) => n + place.clear, 0);
+
 /*
  * One icon. `logo` is { width, height, rgba } already the size it is to be
  * drawn at; it is laid at (x, y). `background` is [r, g, b], 'edge' (the tile's own
@@ -99,14 +141,39 @@ function coverage(shape, radius, size, x, y) {
  * Returns { width, height, rgba, reach } where reach is how far from the
  * centre, as a fraction of the size, the logo's visible pixels go (0.5 touches
  * the edge midpoints). It is what the maskable safe zone is checked against.
+ * `faint` is true when what is behind is pale (or clear, seen on a white page)
+ * and under a tenth of the logo stands out from it.
+ * `tile` is given when the logo is a tile: the colours, in order, that a shape cut out of it may
+ * be shown in when what is behind would be the tile's own colour and the shape would vanish.
  */
-function compose({ size, logo, x, y, shape, radius, background }) {
+function compose({ size, logo, x, y, shape, radius, background, tile }) {
   const stretched = background === 'edge';
   const px = stretched && logo ? edgeFill(size, logo, x, y) : new Float32Array(size * size * 4);
   if (background && !stretched) {
     for (let i = 0; i < size * size; i++) { px[i * 4] = background[0]; px[i * 4 + 1] = background[1]; px[i * 4 + 2] = background[2]; px[i * 4 + 3] = 255; }
   }
   let reach = 0;
+  const page = Array.isArray(background) ? background : [255, 255, 255];
+  const pale = Math.min(...page) >= 208;
+  let inked = 0;
+  let standing = 0;
+  // On a tile's own background only what stands out from it is measured for reach, not the tile.
+  const under = tile && stretched && logo ? edgeFill(size, logo, x, y, true) : null;
+  const behind = (o, c) => (under ? under[o + c] : background[c]);
+  const seen = (s, o) => !tile || !background || (logo.rgba[s + 3] / 255) * Math.max(...[0, 1, 2].map((c) => Math.abs(logo.rgba[s + c] - behind(o, c)))) > 24;
+  if (logo && background && tile) {
+    for (const { at, around } of cutOuts(logo)) {
+      if (!stretched && far(background, around) > 24) continue;
+      const shown = tile.find((colour) => far(colour, around) > 64);
+      for (const i of at) {
+        const cx = x + (i % logo.width);
+        const cy = y + Math.floor(i / logo.width);
+        if (cx < 0 || cx >= size || cy < 0 || cy >= size) continue;
+        px.set([...shown, 255], (cy * size + cx) * 4);
+        reach = Math.max(reach, Math.hypot(cx + 0.5 - size / 2, cy + 0.5 - size / 2) / size);
+      }
+    }
+  }
   if (logo) {
     for (let ly = 0; ly < logo.height; ly++) {
       const cy = y + ly;
@@ -117,7 +184,11 @@ function compose({ size, logo, x, y, shape, radius, background }) {
         const s = (ly * logo.width + lx) * 4;
         const a = logo.rgba[s + 3] / 255;
         if (a === 0) continue;
-        if (logo.rgba[s + 3] > 40) reach = Math.max(reach, Math.hypot(cx + 0.5 - size / 2, cy + 0.5 - size / 2) / size);
+        if (logo.rgba[s + 3] > 40) {
+          if (seen(s, (cy * size + cx) * 4)) reach = Math.max(reach, Math.hypot(cx + 0.5 - size / 2, cy + 0.5 - size / 2) / size);
+          inked++;
+          if (a * Math.max(...page.map((v, c) => Math.abs(logo.rgba[s + c] - v))) > 48) standing++;
+        }
         const o = (cy * size + cx) * 4;
         const keep = 1 - a;
         px[o] = logo.rgba[s] * a + px[o] * keep;
@@ -141,7 +212,7 @@ function compose({ size, logo, x, y, shape, radius, background }) {
       }
     }
   }
-  return { width: size, height: size, rgba, reach };
+  return { width: size, height: size, rgba, reach, faint: pale && inked > 0 && standing < inked * 0.1 };
 }
 
 /*
@@ -210,7 +281,7 @@ function edgeColour(img) {
   if (near < samples * 0.85) return null;
   // A tile has something on it. A shape of one plain colour is the whole logo, and filling behind it
   // with its own colour would make it vanish into a square, so it has no edge colour to give.
-  let other = 0;
+  let other = cutSize(img);
   for (let y = minY; y <= maxY; y++) {
     for (let x = minX; x <= maxX; x++) {
       if (!solid(x, y)) continue;
@@ -265,7 +336,7 @@ function tileOf(img) {
 
   let main = null;
   for (const e of seen.values()) if (!main || e.n > main.n) main = e;
-  let other = 0;
+  let other = cutSize(img);
   for (let y = minY; y <= maxY; y++) {
     for (let x = minX; x <= maxX; x++) {
       if (!solid(x, y)) continue;
@@ -311,9 +382,10 @@ function tileOf(img) {
 /*
  * A size by size background made from a tile's own edge: each pixel outside the tile takes the
  * nearest solid pixel along its row and then its column, so the outermost row or column is
- * stretched to the square's edge. `logo` is laid at (x, y), as compose lays it.
+ * stretched to the square's edge. `logo` is laid at (x, y), as compose lays it. With `across`,
+ * every pixel is the blend of its row's two ends, which is the tile without what is on it.
  */
-function edgeFill(size, logo, x, y) {
+function edgeFill(size, logo, x, y, across = false) {
   const { width, height, rgba } = logo;
   const rows = [];
   for (let ly = 0; ly < height; ly++) {
@@ -338,7 +410,7 @@ function edgeFill(size, logo, x, y) {
       const lx = Math.max(a, Math.min(b, cx - x));
       const o = (cy * size + cx) * 4;
       // A clear hole inside the tile: between the colours at the two ends of its row.
-      const hole = at(ly, lx, 3) < 250;
+      const hole = across || at(ly, lx, 3) < 250;
       const t = hole ? (lx - a) / Math.max(1, b - a) : 0;
       for (let c = 0; c < 3; c++) out[o + c] = hole ? at(ly, a, c) * (1 - t) + at(ly, b, c) * t : at(ly, lx, c);
       out[o + 3] = 255;

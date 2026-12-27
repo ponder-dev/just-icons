@@ -8,130 +8,17 @@
  * one thing this tool must not have, so this reads the logo's own text before
  * it is drawn and says each difference in a plain sentence.
  *
- * It also knows which fonts the machine has (family names read from the font
- * files themselves), so the drawer can be given real fallbacks for serif,
- * sans-serif and monospace instead of whatever it finds first.
+ * What is refused outright, and why, is said here too (the kit's svg.cjs finds it).
  *
  * Pure reading: no network, nothing written.
  */
 
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
 const plan = require('./plan.js');
+const svg = require('./kit/svg.cjs');
+
+const installed = (family) => svg.installedFamilies().has(String(family).trim().toLowerCase());
 
 const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'inherit', 'initial', 'unset']);
-
-/* ------------------------------------------------------------ installed fonts */
-
-function fontDirs() {
-  const home = os.homedir();
-  if (process.platform === 'darwin') return ['/System/Library/Fonts', '/Library/Fonts', path.join(home, 'Library', 'Fonts')];
-  if (process.platform === 'win32') {
-    const root = process.env.SystemRoot || 'C:\\Windows';
-    return [path.join(root, 'Fonts'), path.join(process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Microsoft', 'Windows', 'Fonts')];
-  }
-  return ['/usr/share/fonts', '/usr/local/share/fonts', path.join(home, '.fonts'), path.join(home, '.local', 'share', 'fonts')];
-}
-
-function listFonts(dir, depth, out) {
-  let entries;
-  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
-  for (const e of entries) {
-    const full = path.join(dir, e.name);
-    if (e.isDirectory() && depth < 5) listFonts(full, depth + 1, out);
-    else if (/\.(ttf|otf|ttc|otc)$/i.test(e.name)) out.push(full);
-  }
-  return out;
-}
-
-/** The family names one sfnt font at `offset` in the open file carries (name ids 1 and 16). */
-function familiesAt(fd, offset, into) {
-  const head = Buffer.alloc(12);
-  if (fs.readSync(fd, head, 0, 12, offset) < 12) return;
-  const count = head.readUInt16BE(4);
-  if (!count || count > 64) return;
-  const dir = Buffer.alloc(count * 16);
-  if (fs.readSync(fd, dir, 0, dir.length, offset + 12) < dir.length) return;
-  for (let i = 0; i < count; i++) {
-    if (dir.toString('latin1', i * 16, i * 16 + 4) !== 'name') continue;
-    const at = dir.readUInt32BE(i * 16 + 8);
-    const len = Math.min(dir.readUInt32BE(i * 16 + 12), 1 << 20);
-    const t = Buffer.alloc(len);
-    if (fs.readSync(fd, t, 0, len, at) < 6) return;
-    const records = t.readUInt16BE(2);
-    const strings = t.readUInt16BE(4);
-    for (let r = 0; r < records; r++) {
-      const o = 6 + r * 12;
-      if (o + 12 > len) break;
-      const platform = t.readUInt16BE(o);
-      const id = t.readUInt16BE(o + 6);
-      if (id !== 1 && id !== 16) continue;
-      const n = t.readUInt16BE(o + 8);
-      const s = strings + t.readUInt16BE(o + 10);
-      if (s + n > len) continue;
-      let name;
-      if (platform === 3 || platform === 0) {
-        const raw = Buffer.from(t.subarray(s, s + n));
-        name = raw.swap16().toString('utf16le');
-      } else if (platform === 1) name = t.toString('latin1', s, s + n);
-      if (name) into.add(name.trim().toLowerCase());
-    }
-    return;
-  }
-}
-
-let installed = null;
-/** The lower case family names of the fonts this machine has. Read once. */
-function installedFamilies() {
-  if (installed) return installed;
-  installed = new Set();
-  for (const dir of fontDirs()) {
-    for (const file of listFonts(dir, 0, [])) {
-      let fd;
-      try {
-        fd = fs.openSync(file, 'r');
-        const magic = Buffer.alloc(16);
-        if (fs.readSync(fd, magic, 0, 16, 0) < 16) continue;
-        if (magic.toString('latin1', 0, 4) === 'ttcf') {
-          const n = Math.min(magic.readUInt32BE(8), 64);
-          const offsets = Buffer.alloc(n * 4);
-          fs.readSync(fd, offsets, 0, offsets.length, 12);
-          for (let i = 0; i < n; i++) familiesAt(fd, offsets.readUInt32BE(i * 4), installed);
-        } else familiesAt(fd, 0, installed);
-      } catch (e) { /* a font that cannot be read is not counted */ } finally {
-        if (fd !== undefined) try { fs.closeSync(fd); } catch (e) { /* closed */ }
-      }
-    }
-  }
-  return installed;
-}
-
-const has = (family) => installedFamilies().has(String(family).trim().toLowerCase());
-
-const FALLBACKS = {
-  serif: ['Times New Roman', 'Times', 'Liberation Serif', 'DejaVu Serif', 'Noto Serif', 'FreeSerif'],
-  sans: ['Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', 'Noto Sans', 'FreeSans'],
-  mono: ['Courier New', 'Menlo', 'Consolas', 'Liberation Mono', 'DejaVu Sans Mono', 'Noto Sans Mono', 'FreeMono'],
-};
-
-/**
- * What the drawer is told about fonts: the machine's own fonts, and for each
- * generic family the first installed font that fills it, so text that names
- * none (or one that is not there) falls to a font of the right kind rather
- * than to an arbitrary one.
- */
-function fontOptions() {
-  const pick = (list) => list.find(has);
-  const serif = pick(FALLBACKS.serif);
-  const sans = pick(FALLBACKS.sans);
-  const mono = pick(FALLBACKS.mono);
-  const options = { loadSystemFonts: true };
-  if (serif) { options.defaultFontFamily = serif; options.serifFamily = serif; }
-  if (sans) { options.sansSerifFamily = sans; options.cursiveFamily = sans; options.fantasyFamily = sans; }
-  if (mono) options.monospaceFamily = mono;
-  return options;
-}
 
 /* -------------------------------------------------------------------- notes */
 
@@ -184,7 +71,7 @@ function transformDiffers(text, css) {
   const values = [];
   for (const m of css.matchAll(/(?<![\w-])transform\s*:\s*([^;}]*)/gi)) values.push(m[1]);
   if (/(?<![\w-])transform-(origin|box)\s*:/i.test(css)) return true;
-  const scan = plan.svgAttributes(text);
+  const scan = svg.svgAttributes(text);
   for (const a of scan.attributes || []) {
     if (/^transform-(origin|box)$/i.test(a.name)) return true;
     if (/^transform$/i.test(a.name)) values.push(a.value);
@@ -240,6 +127,8 @@ function unreadablePictures(text) {
         ? Buffer.from(data.slice(0, 24), 'base64')
         : Buffer.from(data.slice(0, 120).replace(/%([0-9a-f]{2})/gi, (all, h) => String.fromCharCode(parseInt(h, 16))), 'latin1');
     } catch (e) { head = Buffer.alloc(0); }
+    // An SVG inside the SVG has passed the safety check, and counts when resvg draws it.
+    if (type === 'svg+xml' && base64 && resvgReads(`data:image/svg+xml;base64,${data}`)) continue;
     if (!SNIFF[type] || !SNIFF[type](head)) { n++; continue; }
     // Not base64: resvg must really draw it, since its reading of the plain form is its own.
     if (!base64 && !resvgReads(`data:image/${type},${data}`)) n++;
@@ -258,7 +147,7 @@ function notes(text, words) {
     const said = new Set();
     for (const list of familyLists(clean)) {
       const named = list.filter((f) => !GENERIC.has(f.toLowerCase()));
-      if (!named.length || named.some(has)) continue;
+      if (!named.length || named.some(installed)) continue;
       const font = named[0];
       if (said.has(font.toLowerCase())) continue;
       said.add(font.toLowerCase());
@@ -272,4 +161,22 @@ function notes(text, words) {
   return out;
 }
 
-module.exports = { notes, fontOptions, installedFamilies, familyLists, cssThings };
+/** Whether an SVG is plain shapes, paint and embedded pictures, and when it is not, why, in words. */
+function checkSvg(text, words = plan.words()) {
+  const problem = svg.problem(text);
+  if (!problem) return { ok: true };
+  const reasons = {
+    'not-svg': words.t('it is not an SVG'),
+    script: words.t('it contains a script'),
+    embeds: words.t('it embeds something other than shapes'),
+    handler: words.t('it has an event handler'),
+    entity: words.t('it defines an entity'),
+    stylesheet: words.t('it loads a style sheet'),
+    malformed: words.t('it is not a well-formed SVG'),
+    javascript: words.t('it has a javascript: address'),
+    outside: words.t('it points at something outside the file'),
+  };
+  return { ok: false, reason: reasons[problem] };
+}
+
+module.exports = { notes, checkSvg, familyLists, cssThings };

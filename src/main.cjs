@@ -3,8 +3,8 @@
 /*
  * The wiring, and nothing else.
  *
- * Lifecycle, window options, the licences window, reveal, open-site, the media
- * scheme, and then Just Icons's own handlers at the bottom. Everything this app
+ * Lifecycle, window options, reveal, open-site, and then Just Icons's own
+ * handlers at the bottom. Everything this app
  * decides is in src/plan.js and everything it does is in src/engine.cjs,
  * neither of which knows Electron exists, so src/cli.cjs is a wrapper rather
  * than a second implementation and the two cannot drift apart.
@@ -18,9 +18,11 @@
  * ponderdev.com, from one hardcoded handler that takes no arguments.
  */
 
-const { app, BrowserWindow, screen, ipcMain, dialog, shell, protocol, session } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 // The frame: a dark title bar of the app's own on Windows and Linux, the traffic lights on a Mac.
-const { frame, dress } = require('./kit/window.cjs');
+const { frame, dress, fitToScreen, openLicences } = require('./kit/window.cjs');
+// The one scheme the page may read chosen files through, and the wall around it.
+const { chosenFiles } = require('./kit/chosen.cjs');
 // The window's language on the main side too (kit/lang.cjs): the window tells
 // it as it starts, and it reloads the window when a language is picked, since
 // a page cannot reload itself where every navigation is refused.
@@ -37,7 +39,6 @@ const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const icns = require('./icns.cjs');
 const os = require('node:os');
-const { Readable } = require('node:stream');
 
 const { plan, engine } = require('./core.cjs');
 const switches = require('./switches.js');
@@ -64,7 +65,6 @@ const APP_VERSION = (() => {
 // filtered to nothing, so every Open window here starts in the folder of the
 // last file chosen (from a dialog or a drop), else Documents.
 let lastOpenDir = null;
-let licenceWindow = null;
 
 /*
  * The one long job that can be running, so that cancelling it needs no handle
@@ -82,144 +82,35 @@ function send(channel, payload) {
 /* --- serving the files to the page ------------------------------------- */
 
 /*
- * The page is loaded from disk and has to show what the person using the app
- * picked, so something has to bridge the two. The tempting shortcut is
- * webSecurity: false, which lets any page read any file and is not a shortcut,
- * it is turning the wall off. Instead there is one scheme, and it serves
- * exactly the files that were chosen in the file dialog or dropped on the
- * window.
- *
- * The allowlist is the whole point. A protocol handler that will stream any
- * absolute path is a file read primitive dressed up as a convenience, so this
- * one resolves symlinks at both ends and refuses anything it was not handed.
- */
-const MEDIA_SCHEME = 'justicons-media';
-const allowed = new Set();
-
-// Registered before the app is ready, which is the only time this can happen.
-// standard so relative URLs and origins behave, secure so the page is not
-// downgraded to mixed content, supportFetchAPI and stream so a <video> or an
-// <audio> can ask for byte ranges and seek.
-protocol.registerSchemesAsPrivileged([{
-  scheme: MEDIA_SCHEME,
-  privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true },
-}]);
-
-/*
  * The page shows the logo, and the icons once they are made, through this
  * scheme. Only files that were picked, dropped or just written by this app are
  * served; the window test watches it refuse everything else.
  */
-const MEDIA_TYPES = {
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon',
-  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
-};
+const MEDIA_SCHEME = 'justicons-media';
 
-/** Add picked files to the set the media scheme will serve. */
-function allowMedia(paths) {
-  for (const p of paths) {
-    try {
-      allowed.add(fs.realpathSync(path.resolve(p)));
-    } catch (err) {
-      // A file that cannot be resolved cannot be served either, so there is
-      // nothing to record and nothing to report here.
-    }
-  }
-  return paths;
-}
-
-/** Throws unless every path came out of the file dialog or a drop. */
-function requireAllowed(paths) {
-  for (const p of paths) {
-    let real;
-    try {
-      real = fs.realpathSync(path.resolve(p));
-    } catch (err) {
-      throw new Error(words.t('Cannot read {name}', { name: path.basename(String(p)) }));
-    }
-    if (!allowed.has(real)) throw new Error(words.t('That file was not one you chose, so it will not be opened'));
+/** Chromium cannot draw an .icns, so the page is given its largest picture instead. */
+async function largestInIcns(file) {
+  if (path.extname(file).toLowerCase() !== '.icns') return null;
+  try {
+    const pieces = icns.read(await fsp.readFile(file)).filter((p) => p.png);
+    const big = pieces.reduce((a, b) => (!a || b.png.length > a.png.length ? b : a), null);
+    if (!big) return new Response('No picture inside', { status: 404 });
+    return new Response(big.png, { status: 200, headers: { 'Content-Type': 'image/png', 'Content-Length': String(big.png.length), 'Cache-Control': 'no-store' } });
+  } catch (err) {
+    return new Response('Not an icns file', { status: 415 });
   }
 }
 
-function mediaUrl(file) {
-  // Kept in the query rather than the path because a standard scheme
-  // normalises its path, and a Windows path or one containing ".." must
-  // survive the round trip byte for byte.
-  return `${MEDIA_SCHEME}://file/?p=${encodeURIComponent(file)}`;
-}
-
-/**
- * Answers the media scheme, with byte ranges, so a long file can be scrubbed.
- * Called once the app is ready. Exported so the window test registers the
- * same handler the app uses rather than a stand-in written to pass.
- */
-function serveMedia() {
-  // Nothing in this app wants a camera, a microphone, a notification or a
-  // location, so no request for one can be genuine.
-  session.defaultSession.setPermissionRequestHandler((_wc, _perm, done) => done(false));
-
-  protocol.handle(MEDIA_SCHEME, async (request) => {
-    const asked = new URL(request.url).searchParams.get('p');
-    if (!asked) return new Response('No file asked for', { status: 400 });
-
-    let file;
-    try {
-      file = fs.realpathSync(path.resolve(asked));
-    } catch (err) {
-      return new Response('Not found', { status: 404 });
-    }
-    if (!allowed.has(file)) return new Response('Not yours to read', { status: 403 });
-
-    // Chromium cannot draw an .icns, so the page is given its largest picture instead.
-    if (path.extname(file).toLowerCase() === '.icns') {
-      try {
-        const pieces = icns.read(await fsp.readFile(file)).filter((p) => p.png);
-        const big = pieces.reduce((a, b) => (!a || b.png.length > a.png.length ? b : a), null);
-        if (!big) return new Response('No picture inside', { status: 404 });
-        return new Response(big.png, { status: 200, headers: { 'Content-Type': 'image/png', 'Content-Length': String(big.png.length), 'Cache-Control': 'no-store' } });
-      } catch (err) {
-        return new Response('Not an icns file', { status: 415 });
-      }
-    }
-
-    const stat = await fsp.stat(file);
-    const type = MEDIA_TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
-
-    // Chromium asks for ranges as soon as anyone drags a playhead, and a
-    // handler that answers 200 with the whole file every time makes scrubbing
-    // a long file feel broken.
-    let start = 0;
-    let end = stat.size - 1;
-    let status = 200;
-    const range = /^bytes=(\d*)-(\d*)$/.exec(String(request.headers.get('range') || '').trim());
-    if (range && (range[1] || range[2])) {
-      if (range[1]) {
-        start = Number(range[1]);
-        if (range[2]) end = Math.min(end, Number(range[2]));
-      } else {
-        start = Math.max(0, stat.size - Number(range[2]));
-      }
-      if (start > end || start >= stat.size) {
-        return new Response('Range not satisfiable', {
-          status: 416,
-          headers: { 'Content-Range': `bytes */${stat.size}` },
-        });
-      }
-      status = 206;
-    }
-
-    const headers = {
-      'Content-Type': type,
-      'Content-Length': String(end - start + 1),
-      'Accept-Ranges': 'bytes',
-      // Local files only, so there is nowhere for this to be cached to.
-      'Cache-Control': 'no-store',
-    };
-    if (status === 206) headers['Content-Range'] = `bytes ${start}-${end}/${stat.size}`;
-
-    return new Response(Readable.toWeb(fs.createReadStream(file, { start, end })), { status, headers });
-  });
-}
+// Made here, as main loads: a scheme can only be registered before the app is ready.
+const { allowMedia, admit, requireAllowed, mediaUrl, serveMedia } = chosenFiles({
+  scheme: MEDIA_SCHEME,
+  types: {
+    '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon',
+    '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
+  },
+  words,
+  answer: largestInIcns,
+});
 
 /* --- wiring ------------------------------------------------------------ */
 
@@ -244,20 +135,6 @@ const WINDOW_OPTIONS = {
     additionalArguments: ['--app-version=' + APP_VERSION],
   },
 };
-
-// A laptop at 1366x768 has about 728 pixels of height left for a window once
-// the taskbar (or the menu bar and Dock) is taken off, and a window opened
-// taller than that put the bottom of the screen, the main button included,
-// out of reach under the taskbar. So the window, and its minimum, are fitted
-// to the work area of the screen it opens on.
-function fitToScreen(opts) {
-  const area = screen.getPrimaryDisplay().workAreaSize;
-  const fit = { ...opts };
-  for (const [key, side] of [['width', 'width'], ['height', 'height'], ['minWidth', 'width'], ['minHeight', 'height']]) {
-    if (typeof fit[key] === 'number') fit[key] = Math.min(fit[key], area[side]);
-  }
-  return fit;
-}
 
 let lastSheets = [];   // the preview sheet each logo of the last run wrote, or null, in the order the logos were given
 
@@ -328,11 +205,7 @@ function registerHandlers({ argv = process.argv } = {}) {
   // file takes, and once the person says Done or Skip the window closes itself (a test keeps it open).
   beltTurn = createTurn({
     app, ipcMain, tool: 'justicons', argv,
-    admit: (paths) => {
-      const list = paths.filter((p) => typeof p === 'string');
-      allowMedia(list);
-      return list.filter((p) => { try { return allowed.has(fs.realpathSync(path.resolve(p))); } catch (err) { return false; } });
-    },
+    admit,
     getWindow: () => win,
     afterAnswer: () => { if (process.env.JUST_TEST_NO_WINDOW !== '1') setTimeout(() => app.quit(), 1500); },
   });
@@ -348,13 +221,9 @@ function registerHandlers({ argv = process.argv } = {}) {
 
   // Dropping a file is the same act of choosing as picking one, so it grants
   // the same permission. The paths can only have come from webUtils in the
-  // preload, and allowMedia drops anything that does not resolve on disk.
+  // preload, and admit drops anything that does not resolve on disk.
   ipcMain.handle('admit-dropped', async (_e, paths) => {
-    const list = (Array.isArray(paths) ? paths : [paths]).filter((p) => typeof p === 'string');
-    allowMedia(list);
-    const admitted = list.filter((p) => {
-      try { return allowed.has(fs.realpathSync(path.resolve(p))); } catch (err) { return false; }
-    });
+    const admitted = admit(paths);
     if (admitted.length) lastOpenDir = path.dirname(admitted[0]);
     return admitted;
   });
@@ -367,22 +236,7 @@ function registerHandlers({ argv = process.argv } = {}) {
   // is written here.
   ipcMain.handle('open-site', () => shell.openExternal('https://ponderdev.com'));
 
-  // The GPL wants its notices readable by whoever has the app, not just by
-  // whoever finds the repo, so they open in a local window of their own. Also
-  // a local file, also no network.
-  ipcMain.handle('open-licences', () => {
-    if (licenceWindow && !licenceWindow.isDestroyed()) return licenceWindow.focus();
-    licenceWindow = new BrowserWindow({
-      width: 720,
-      height: 680,
-      title: words.t('Licences and credits'),
-      ...frame(),
-      webPreferences: { contextIsolation: true, nodeIntegration: false },
-    });
-    dress(licenceWindow);
-    licenceWindow.setMenuBarVisibility(false);
-    licenceWindow.loadFile(path.join(__dirname, 'renderer', 'licenses.html'));
-  });
+  ipcMain.handle('open-licences', () => openLicences(path.join(__dirname, 'renderer', 'licenses.html'), words.t('Licences and credits')));
 
   /* --- Just Icons's own handlers ---------------------------------------- */
 
@@ -410,11 +264,11 @@ function registerHandlers({ argv = process.argv } = {}) {
   // two can never be mixed up: it is only ever handed to the engine.
   ipcMain.handle('pick-small-logo', async () => {
     const chosen = await dialog.showOpenDialog(win, {
-      title: words.t('A simpler version of the logo, for the smallest icons (an SVG)'),
+      title: words.t('A simpler version of the logo, for the smallest icons (an SVG or a PNG)'),
       buttonLabel: words.t('Use this mark'),
       defaultPath: lastOpenDir || app.getPath('documents'),
       properties: ['openFile'],
-      filters: [{ name: words.t('SVG'), extensions: ['svg'] }],
+      filters: [{ name: words.t('Logos'), extensions: ['svg', 'png'] }],
     });
     if (chosen.canceled || !chosen.filePaths.length) return null;
     allowMedia(chosen.filePaths);
@@ -483,7 +337,8 @@ function registerHandlers({ argv = process.argv } = {}) {
         if (!listing.logos.length) return { mode: 'broken', message: words.t('There is no logo in that folder. Drop a folder with SVGs or PNGs in it, or one logo.') };
         const usable = listing.logos.filter((l) => l.ok);
         if (usable.length === 1) {
-          try { return { mode: 'logos', source: listing.folder, sourceName: listing.name, logos: [await seeLogo(usable[0].path)], preset: plan.builtinPreset() }; } catch (err) { /* shown below as a picker */ }
+          const left = listing.logos.filter((l) => !l.ok).map((l) => ({ name: l.name, message: l.reason }));
+          try { return { mode: 'logos', source: listing.folder, sourceName: listing.name, logos: [await seeLogo(usable[0].path)], left, preset: plan.builtinPreset() }; } catch (err) { /* shown below as a picker */ }
         }
         return { mode: 'folder', ...listing };
       }
@@ -623,14 +478,19 @@ function registerHandlers({ argv = process.argv } = {}) {
         })),
         skipped: r.skipped,
         warnings: r.warnings,
+        faint: r.faint || [],
         failed: r.failed || [],
         sheet: !!lastSheets[i],
       }));
       return { logos, files: made.files, bytes: made.bytes, folder: logos[0].folder, name: logos[0].name };
     } catch (err) {
       // Stopped by the person: not an error, and the window puts the settings
-      // back. The engine has already removed what it wrote.
-      if ((running && running.cancelled) || err.code === 'cancelled') return { cancelled: true };
+      // back. The engine keeps finished logo folders and removes the unfinished one.
+      if ((running && running.cancelled) || err.code === 'cancelled') {
+        const kept = err.made || [];
+        const where = kept.length > 1 ? path.dirname(kept[0].folder) : kept.length ? kept[0].folder : '';
+        return { cancelled: true, saved: kept.reduce((n, m) => n + m.files, 0), name: path.basename(where) };
+      }
       throw engine.writeFailure(err, path.basename(err.failedFolder || folders[0]), { folder: true });
     } finally {
       running = null;

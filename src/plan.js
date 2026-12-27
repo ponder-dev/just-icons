@@ -13,7 +13,7 @@
  *
  * The decisions that matter most are two. A target's file name can never leave
  * the output folder (safeFileName), and an SVG that could run or fetch
- * anything is refused before a renderer sees it (checkSvg).
+ * anything is refused before a renderer sees it (engine's checkSvg).
  */
 
 /* ------------------------------------------------------------------ limits */
@@ -195,159 +195,22 @@ function isDeviceName(name) {
 /* ----------------------------------------------------------------- the SVG */
 
 /*
- * An SVG is a document that can carry script, fetch other files and, in some
- * renderers, read the local disk. The renderer draws it inside an image, where
- * most of that is inert, but "most" is not good enough for a file from
- * somebody else, so this refuses anything that is not plain shapes, paint and
- * embedded pictures. References to anything but a fragment of the same file
- * (#id) or an embedded raster picture are refused.
- */
-function checkSvg(text) {
-  if (typeof text !== 'string' || !/<svg[\s>]/i.test(text)) return { ok: false, reason: planWords.t('it is not an SVG') };
-  const bad = (reason) => ({ ok: false, reason });
-  // An element is named by its local name: x:script under an SVG namespace is a script too.
-  if (/<\s*(?:[^\s<>/:]+:)?script/i.test(text)) return bad(planWords.t('it contains a script'));
-  if (/<\s*(?:[^\s<>/:]+:)?(foreignObject|iframe|embed|object|link|audio|video|canvas)[\s>/]/i.test(text)) return bad(planWords.t('it embeds something other than shapes'));
-  if (/[\s:]on[a-z]+\s*=/i.test(text)) return bad(planWords.t('it has an event handler'));
-  if (/javascript:/i.test(text)) return bad(planWords.t('it has a javascript: address'));
-  if (/<!ENTITY/i.test(text)) return bad(planWords.t('it defines an entity'));
-  if (/<\?xml-stylesheet/i.test(text) || /@import/i.test(text)) return bad(planWords.t('it loads a style sheet'));
-  const scan = svgAttributes(text);
-  if (scan.error) return bad(planWords.t('it is not a well-formed SVG'));
-  for (const a of scan.attributes) {
-    if (isHref(a.name) && !allowedAddress(a.value, true)) return bad(planWords.t('it points at something outside the file'));
-    if (hasOutsideUrl(a.value)) return bad(planWords.t('it points at something outside the file'));
-  }
-  if (hasOutsideUrl(text) || hasOutsideUrl(decodeXml(text))) return bad(planWords.t('it points at something outside the file'));
-  return { ok: true };
-}
-
-/*
- * Attributes are read the way an XML parser reads them, not with a pattern:
- * a quoted value can hold anything, including the text of another attribute,
- * so a pattern can be fooled by a decoy. This walks the tags, skipping
- * comments, CDATA, processing instructions and the DOCTYPE, and returns every
- * attribute of every start tag with where its value sits. { error: true } when
- * the text is not well formed enough to walk.
- */
-function svgAttributes(text) {
-  const attributes = [];
-  const n = text.length;
-  let i = 0;
-  const skipTo = (marker, from) => { const k = text.indexOf(marker, from); return k < 0 ? -1 : k + marker.length; };
-  while (i < n) {
-    const lt = text.indexOf('<', i);
-    if (lt < 0) break;
-    if (text.startsWith('<!--', lt)) { i = skipTo('-->', lt + 4); if (i < 0) return { error: true, attributes }; continue; }
-    if (text.startsWith('<![CDATA[', lt)) { i = skipTo(']]>', lt + 9); if (i < 0) return { error: true, attributes }; continue; }
-    if (text.startsWith('<?', lt)) { i = skipTo('?>', lt + 2); if (i < 0) return { error: true, attributes }; continue; }
-    if (text.startsWith('<!', lt)) {
-      // A DOCTYPE: up to its closing >, past quotes and an internal subset in [ ].
-      let j = lt + 2;
-      let depth = 0;
-      let quote = '';
-      for (; j < n; j++) {
-        const c = text[j];
-        if (quote) { if (c === quote) quote = ''; } else if (c === '"' || c === "'") quote = c;
-        // An internal subset can declare entities and hide markup from this walk
-        // (a quote inside a comment there runs on into the document). A logo
-        // never needs one, so it is refused.
-        else if (c === '[') return { error: true, attributes };
-        else if (c === ']') depth--;
-        else if (c === '>' && depth <= 0) break;
-      }
-      if (j >= n) return { error: true, attributes };
-      i = j + 1;
-      continue;
-    }
-    if (text[lt + 1] === '/') { i = skipTo('>', lt + 2); if (i < 0) return { error: true, attributes }; continue; }
-    // A start tag: name, then attributes.
-    let j = lt + 1;
-    while (j < n && !/[\s/>]/.test(text[j])) j++;
-    for (;;) {
-      while (j < n && /\s/.test(text[j])) j++;
-      if (j >= n) return { error: true, attributes };
-      if (text[j] === '>') { j++; break; }
-      if (text[j] === '/') { j++; continue; }
-      const nameStart = j;
-      while (j < n && !/[\s=/>]/.test(text[j])) j++;
-      const name = text.slice(nameStart, j);
-      while (j < n && /\s/.test(text[j])) j++;
-      if (text[j] !== '=') { if (!name) return { error: true, attributes }; attributes.push({ name, value: '', start: j, end: j }); continue; }
-      j++;
-      while (j < n && /\s/.test(text[j])) j++;
-      const quote = text[j];
-      if (quote !== '"' && quote !== "'") return { error: true, attributes };
-      const close = text.indexOf(quote, j + 1);
-      if (close < 0) return { error: true, attributes };
-      attributes.push({ name, value: decodeXml(text.slice(j + 1, close)), start: j + 1, end: close });
-      j = close + 1;
-    }
-    i = j;
-  }
-  return { error: false, attributes };
-}
-
-/** XML character and entity references, decoded the way a parser decodes them. */
-function decodeXml(text) {
-  const named = { quot: '"', apos: "'", amp: '&', lt: '<', gt: '>' };
-  return String(text).replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));/gi, (all, hex, dec, name) => {
-    if (name) return Object.prototype.hasOwnProperty.call(named, name.toLowerCase()) ? named[name.toLowerCase()] : all;
-    try { return String.fromCodePoint(hex ? parseInt(hex, 16) : parseInt(dec, 10)); } catch (e) { return all; }
-  });
-}
-
-/** An attribute that is an address whatever namespace prefix it has: href, xlink:href, q:href. */
-function isHref(name) {
-  return /(?:^|:)href$/i.test(name);
-}
-
-const DATA_PICTURE = /^data:image\/(png|jpe?g|gif|webp)[;,]/i;
-
-/** Whether an address stays inside the file: #id, or an embedded picture. */
-function allowedAddress(value) {
-  const v = String(value).trim();
-  return v.startsWith('#') || DATA_PICTURE.test(v);
-}
-
-/** Whether any url(...) in the text points outside the file. */
-function hasOutsideUrl(text) {
-  for (const m of String(text).matchAll(/url\(\s*(['"]?)([^)'"]*)\1\s*\)/gi)) {
-    if (!allowedAddress(m[2])) return true;
-  }
-  return false;
-}
-
-/*
- * The SVG with every address that is not #id or an embedded picture blanked:
- * the second wall, for text that reaches the drawer without checkSvg. An
- * attribute whose url() leaves the file is emptied. A text that cannot be
- * walked comes back null.
- */
-function sealSvg(text) {
-  const scan = svgAttributes(text);
-  if (scan.error) return null;
-  let out = text;
-  for (const a of scan.attributes.slice().reverse()) {
-    let replacement = null;
-    if (isHref(a.name) && !allowedAddress(a.value)) replacement = '#';
-    else if (hasOutsideUrl(a.value)) replacement = '';
-    if (replacement !== null) out = out.slice(0, a.start) + replacement + out.slice(a.end);
-  }
-  // Style text between tags: any url() that leaves the file becomes url(#).
-  return out.replace(/url\(\s*(['"]?)([^)'"]*)\1\s*\)/gi, (all, q, v) => (allowedAddress(v) ? all : 'url(#)'));
-}
-
-/*
  * The size an SVG says it has, as far as the shape goes. A viewBox gives the
  * shape; width and height alone give it too. Percentages and em have no size
  * without a page, so they are ignored. Returns null when it has no shape.
  */
+function rootTag(text) {
+  // A comment may name <svg first, and an attribute may hold a ">".
+  const masked = String(text).replace(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>/g, (s) => ' '.repeat(s.length));
+  const m = /<(?:svg:)?svg(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>/i.exec(masked);
+  return m && { index: m.index, tag: String(text).slice(m.index, m.index + m[0].length) };
+}
+
 function svgShape(text) {
-  const tag = /<svg\b[^>]*>/i.exec(text);
-  if (!tag) return null;
+  const root = rootTag(text);
+  if (!root) return null;
   const attr = (name) => {
-    const m = new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i').exec(tag[0]);
+    const m = new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i').exec(root.tag);
     return m ? (m[2] !== undefined ? m[2] : m[3]) : null;
   };
   const length = (v) => {
@@ -380,14 +243,19 @@ function svgShape(text) {
 function prepareSvg(text, width, height, hint) {
   const shape = svgShape(text);
   const clean = text.replace(/^﻿/, '').replace(/<\?xml[^>]*\?>/i, '').replace(/<!DOCTYPE[^>]*>/i, '');
-  return clean.replace(/<svg\b([^>]*)>/i, (all, attrs) => {
+  const root = rootTag(clean);
+  if (!root) return clean;
+  const sized = root.tag.replace(/^<((?:svg:)?svg)([\s\S]*)>$/i, (all, name, inside) => {
+    const closed = inside.endsWith('/');
+    const attrs = closed ? inside.slice(0, -1) : inside;
     // The root's own x, y, width and height go too: the caller sets its size, and the wrapper adds x and y of its own.
     let a = attrs.replace(/\s(x|y|width|height)\s*=\s*("[^"]*"|'[^']*')/gi, '');
     if (!/\sviewBox\s*=/i.test(a) && shape) a += ` viewBox="0 0 ${shape.aspectWidth} ${shape.aspectHeight}"`;
     if (!/\sxmlns\s*=/i.test(a)) a += ` xmlns="${SVG_NS}"`;
     if (hint === 'crisp') a = a.replace(/\sshape-rendering\s*=\s*("[^"]*"|'[^']*')/i, '') + ' shape-rendering="crispEdges"';
-    return `<svg${a} width="${width}" height="${height}">`;
+    return `<${name}${a} width="${width}" height="${height}"${closed ? '/' : ''}>`;
   });
+  return clean.slice(0, root.index) + sized + clean.slice(root.index + root.tag.length);
 }
 
 /* ------------------------------------------------------------------ preset */
@@ -400,6 +268,16 @@ function target(id, group, file, format, size, extra = {}) {
   };
 }
 
+/**
+ * The site's names as one logo's files carry them: a blank name is the logo's file name without its
+ * ending, and a blank short name is made from the name. The preset keeps the blank, so the next logo fills it anew.
+ */
+function filledSite(site, logoName) {
+  const file = String(logoName || '');
+  const name = site.name.trim() ? site.name : file.replace(/(.)\.[^.]*$/, '$1').trim() || file;
+  return { ...site, name, shortName: site.shortName.trim() ? site.shortName : shortNameFor(name) };
+}
+
 /*
  * The built-in targets. They are a preset like any other: every one can be
  * switched off, edited or replaced, so when Apple or Google change a rule
@@ -410,7 +288,7 @@ function builtinPreset() {
     schema: SCHEMA,
     name: 'Web and app icons',
     site: {
-      name: 'My Site', shortName: 'Site', themeColor: '#ffffff', backgroundColor: '#ffffff',
+      name: '', shortName: '', themeColor: '#ffffff', backgroundColor: '#ffffff',
       display: 'standalone', startUrl: '/', pathPrefix: '/',
       manifestFile: MANIFEST_FILE, headFile: HEAD_FILE,
     },
@@ -705,6 +583,11 @@ function planIcons(logo, preset, opts = {}) {
   return { outputs, skipped, warnings, unknownOnly };
 }
 
+/** A logo too pale to be seen, said the same way by the window and the command line; each adds how to fix it. */
+function paleSaid(files) {
+  return planWords.t('The logo is very pale, so it can hardly be seen on a light background in {files}.', { files: files.join(', ') });
+}
+
 /* ------------------------------------------------------ manifest and head */
 
 function mimeFor(format) {
@@ -728,6 +611,27 @@ function toManifest(preset, outputs) {
     name: site.name, short_name: site.shortName, start_url: site.startUrl, display: site.display,
     background_color: site.backgroundColor, theme_color: site.themeColor, icons,
   }, null, 2)}\n`;
+}
+
+/*
+ * A manifest being replaced: every key this does not write stays, and a name, colour, start page or
+ * display already there is not overwritten by a stand-in, or by a name filled in from the logo's file (`filled`), unless the run
+ * gave that one (`given`, its keys). Null when the old one cannot be read as a manifest.
+ */
+function mergeManifest(old, fresh, given = [], filled = []) {
+  let was;
+  try { was = JSON.parse(old.replace(/^\uFEFF/, '')); } catch (e) { return null; }
+  if (!was || typeof was !== 'object' || Array.isArray(was)) return null;
+  const now = JSON.parse(fresh);
+  const { site } = builtinPreset();
+  const standIns = {
+    name: site.name, short_name: site.shortName, start_url: site.startUrl, display: site.display,
+    background_color: site.backgroundColor, theme_color: site.themeColor,
+  };
+  for (const [key, standIn] of Object.entries(standIns)) {
+    if (!given.includes(key) && (now[key] === standIn || filled.includes(key)) && was[key]) now[key] = was[key];
+  }
+  return `${JSON.stringify({ ...was, ...now }, null, 2)}\n`;
 }
 
 function toHead(preset, outputs) {
@@ -758,11 +662,11 @@ const justiconsPlan = {
   MIN_SIZE, MAX_SIZE, MAX_ICO_SIZE, ICNS_SIZES, MAX_ALL_PADDING, MAX_LOGO_BYTES, MAX_TARGETS, SCHEMA, SHAPES, FORMATS, PURPOSES, HEADS, HINTS,
   DEFAULT_RADIUS, MANIFEST_FILE, HEAD_FILE, SHEET_FILE, SVG_NS,
   many, humanSize, escapeHtml, useWords, words,
-  normaliseHex, hexToRgb, shortNameFor,
+  normaliseHex, hexToRgb, shortNameFor, filledSite,
   safeFileName, freeName, isDeviceName, outputFolderName, logoNames, HEAVY_SVG_BYTES,
-  checkSvg, svgShape, prepareSvg, sealSvg, svgAttributes,
+  svgShape, rootTag, prepareSvg,
   builtinPreset, validatePreset,
-  layout, looks, planIcons, toManifest, toHead, mimeFor,
+  layout, looks, planIcons, paleSaid, toManifest, mergeManifest, toHead, mimeFor,
 };
 
 if (typeof module !== 'undefined' && module.exports) {

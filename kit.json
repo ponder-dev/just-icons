@@ -1,0 +1,5 @@
+{
+  "main": ["chosen", "options", "family", "svg"],
+  "page": ["segmented", "swatches", "numbers", "tiles", "notes", "dialog", "tabs", "family", "utility"],
+  "scripts": ["ensure-icon.cjs", "linux-after-pack.cjs", "make-licenses.mjs"]
+}

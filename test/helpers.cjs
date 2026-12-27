@@ -56,7 +56,7 @@ function tilePng(size, { tile = 0.8, radius = 0.22, rgb = [0x33, 0x66, 0x99], in
 }
 
 // Never a real browser from a test: every child inherits this, and the kit's guard
-// (shell.openExternal.kitGuard, src/kit/window.cjs) records instead of opening wherever the
+// (shell.openExternal.kitGuard, scripts/kit/window-test.cjs) records instead of opening wherever the
 // kit's window part is loaded. The window test itself fails unless the guard is in place.
 process.env.KIT_NO_EXTERNAL = '1';
 

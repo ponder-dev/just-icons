@@ -261,15 +261,18 @@ test('--padding -0.1 and --padding=-0.1 get the range message, not "needs a valu
   }
 });
 
-test('--name=-x is taken as given, and a blank --name is refused plainly', () => {
-  const ok = run(['logo.png', '-o', 'dashname', '--only', 'icon-192', '--name=-x', '--quiet']);
-  assert.equal(ok.status, 0, ok.stderr);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'dashname', 'site.webmanifest'), 'utf8')).name, '-x');
-  for (const args of [['--name='], ['--name', ''], ['--name', '   ']]) {
-    const r = run(['logo.png', ...args, '--dry-run']);
-    assert.equal(r.status, 2, args.join('|'));
-    assert.match(r.stderr, /--name is blank/);
-  }
+test('--name=-x is taken as given, and a blank or missing --name is the logo\'s file name', () => {
+  const made = (out, args, logo = 'logo.png') => {
+    const r = run([logo, '-o', out, '--only', 'icon-192', '--quiet', ...args]);
+    assert.equal(r.status, 0, r.stderr);
+    const got = JSON.parse(fs.readFileSync(path.join(dir, out, 'site.webmanifest'), 'utf8'));
+    return [got.name, got.short_name];
+  };
+  assert.deepEqual(made('dashname', ['--name=-x']), ['-x', '-x']);
+  fs.copyFileSync(path.join(dir, 'logo.png'), path.join(dir, 'logo-acme.v2 big one.png'));
+  [[], ['--name='], ['--name', ''], ['--name', '   ']].forEach((args, i) => {
+    assert.deepEqual(made(`blankname${i}`, args, 'logo-acme.v2 big one.png'), ['logo-acme.v2 big one', 'logo-acme.v2'], args.join('|'));
+  });
 });
 
 test('--name and --theme-color that no written file holds are said not to have been used', () => {
@@ -386,4 +389,84 @@ test('--help and --describe say how a folder is taken', () => {
   assert.ok(d.options.some((o) => o.flags.includes('--pick')));
   assert.match(JSON.stringify(d.arguments), /folder/);
   assert.match(JSON.stringify(d.result), /logo/);
+});
+
+test('a switch written =false is off: --replace=false and --dry-run=false are honoured', () => {
+  const d = tmp('justicons-switch');
+  fs.writeFileSync(path.join(d, 'a.png'), discPng(64));
+  const out = path.join(d, 'out');
+  assert.equal(run(['a.png', '-o', 'out', '--only', 'icon-32'], { cwd: d }).status, 0);
+  fs.writeFileSync(path.join(out, 'icon-32.png'), 'mine');
+  assert.equal(run(['a.png', '-o', 'out', '--only', 'icon-32', '--replace=false'], { cwd: d }).status, 2);
+  assert.equal(fs.readFileSync(path.join(out, 'icon-32.png'), 'utf8'), 'mine');
+  assert.equal(run(['a.png', '-o', 'made', '--only', 'icon-32', '--dry-run=false', '--json=true', '--help=false'], { cwd: d }).stdout.includes('"type":"done"'), true);
+  assert.ok(fs.existsSync(path.join(d, 'made', 'icon-32.png')));
+  assert.equal(run(['a.png', '-o', 'other', '--dry-run=maybe'], { cwd: d }).status, 2);
+});
+
+test('a folder of logos run again with -o and --replace replaces its own folders', () => {
+  const d = tmp('justicons-again');
+  fs.mkdirSync(path.join(d, 'logos'));
+  for (const name of ['a.png', 'b.png']) fs.writeFileSync(path.join(d, 'logos', name), discPng(64));
+  const args = ['logos', '--pick', 'all', '-o', 'out', '--only', 'icon-32'];
+  assert.equal(run(args, { cwd: d }).status, 0);
+  fs.writeFileSync(path.join(d, 'out', 'a (icons)', 'mine.txt'), 'mine');
+  assert.equal(run([...args, '--replace'], { cwd: d }).status, 0);
+  assert.deepEqual(listing(path.join(d, 'out')), ['a (icons)', 'b (icons)']);
+  assert.ok(listing(path.join(d, 'out', 'a (icons)')).includes('mine.txt'));
+  assert.equal(run(args, { cwd: d }).status, 0);
+  assert.deepEqual(listing(path.join(d, 'out')), ['a (icons)', 'a (icons) 2', 'b (icons)', 'b (icons) 2']);
+});
+
+test('--replace keeps the manifest\'s own theme colour and name until the command line gives them', () => {
+  const d = tmp('justicons-given');
+  fs.writeFileSync(path.join(d, 'a.png'), discPng(64));
+  fs.mkdirSync(path.join(d, 'site'));
+  const file = path.join(d, 'site', 'site.webmanifest');
+  fs.writeFileSync(file, JSON.stringify({ name: 'Mine', short_name: 'Me', theme_color: '#111111' }));
+  const run1 = (extra) => {
+    assert.equal(run(['a.png', '-o', 'site', '--only', 'icon-192', '--replace', ...extra], { cwd: d }).status, 0);
+    const got = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return [got.name, got.short_name, got.theme_color];
+  };
+  assert.deepEqual(run1([]), ['Mine', 'Me', '#111111']);
+  assert.deepEqual(run1(['--theme-color', '#ffffff', '--name', 'My Site']), ['My Site', 'My Site', '#ffffff']);
+});
+
+test('--replace without -o leaves a folder that is there alone, and says how to name it', () => {
+  const d = tmp('justicons-replace-new');
+  fs.mkdirSync(path.join(d, 'logos'));
+  for (const name of ['a.png', 'b.png']) fs.writeFileSync(path.join(d, 'logos', name), discPng(64));
+  fs.writeFileSync(path.join(d, 'mark.png'), discPng(64));
+  for (const [input, extra, first, how] of [
+    ['mark.png', [], 'mark (icons)', /name it with -o\./],
+    ['logos', ['--pick', 'all'], path.join('logos', 'a (icons)'), /with -o, name the folder that holds it\./],
+  ]) {
+    const args = [input, ...extra, '--only', 'icon-32'];
+    assert.equal(run(args, { cwd: d }).status, 0);
+    fs.writeFileSync(path.join(d, first, 'icon-32.png'), 'mine');
+    const got = run([...args, '--replace', '--json'], { cwd: d });
+    assert.equal(got.status, 0);
+    const said = got.stdout.split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((l) => l.type === 'result')[0].warnings.find((w) => w.code === 'replace-new-folder');
+    assert.match(said.message, how);
+    assert.ok(said.message.includes(`${path.basename(first)} is already there`), said.message);
+    assert.equal(fs.readFileSync(path.join(d, first, 'icon-32.png'), 'utf8'), 'mine');
+    assert.ok(fs.existsSync(path.join(d, `${first} 2`, 'icon-32.png')));
+  }
+  // Nothing there yet: nothing to say.
+  fs.writeFileSync(path.join(d, 'new.png'), discPng(64));
+  assert.doesNotMatch(run(['new.png', '--only', 'icon-32', '--replace'], { cwd: d }).stderr, /already there/);
+});
+
+test('a folder with more than 500 logos says how many were not read, as the window does', () => {
+  const d = tmp('justicons-many');
+  fs.mkdirSync(path.join(d, 'logos'));
+  const one = discPng(16);
+  for (let i = 1; i <= 501; i++) fs.writeFileSync(path.join(d, 'logos', `l${String(i).padStart(3, '0')}.png`), one);
+  const got = run(['logos', '--pick', 'all', '--only', 'icon-32', '--dry-run'], { cwd: d });
+  assert.equal(got.status, 0);
+  assert.match(got.stderr, /Only the first 500 logos in the folder are read; 1 more was left out\./);
+  assert.match(run(['logos', '--only', 'icon-32'], { cwd: d }).stderr, /Only the first 500 logos/);
+  const json = run(['logos', '--pick', 'l001.png', '--only', 'icon-32', '--dry-run', '--json'], { cwd: d });
+  assert.doesNotMatch(json.stdout, /folder-cut/, 'a logo named by hand was read');
 });

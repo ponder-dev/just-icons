@@ -1,5 +1,6 @@
 'use strict';
 process.env.KIT_NO_EXTERNAL = '1';   // never the person's real browser: the kit's guard records every external open instead
+const { fitCheck, externalOpened } = require('../scripts/kit/window-test.cjs');   // before main: this is what puts the guard in
 
 /*
  * BRIDGE, below, is the only per-tool part of this file. Everything else is
@@ -20,7 +21,16 @@ process.env.KIT_NO_EXTERNAL = '1';   // never the person's real browser: the kit
  * only proof it is not one is watching it refuse.
  */
 
-const { app, BrowserWindow, session } = require('electron');
+const { app, BrowserWindow, dialog: systemDialog, session } = require('electron');
+
+// This Electron never outlives its test, and never puts a box on the screen: whatever
+// is thrown, while the file loads or later, is printed and ends it, and so does a run
+// that hangs. (A syntax error stops the file before this: npm runs node --check first.)
+systemDialog.showErrorBox = (title, content) => console.error(title, content);
+const giveUp = (why) => { console.error((why && why.stack) || why); app.exit(2); };
+process.on('uncaughtException', giveUp);
+process.on('unhandledRejection', giveUp);
+setTimeout(() => giveUp('timed out'), 240000);
 const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs');
@@ -38,8 +48,8 @@ process.on('exit', () => { try { fs.rmSync(profile, { recursive: true, force: tr
 // window to this test.
 process.env.JUST_TEST_NO_WINDOW = '1';
 const main = require('../src/main.cjs');
-if (!require('electron').shell.openExternal.kitGuard) throw new Error('shell.openExternal is not guarded, so a click in this test could open the real browser (KIT_NO_EXTERNAL and the kit guard in src/kit/window.cjs)');
-const { dress, fitCheck } = require('../src/kit/window.cjs');
+if (!require('electron').shell.openExternal.kitGuard) throw new Error('shell.openExternal is not guarded, so a click in this test could open the real browser (KIT_NO_EXTERNAL and the kit guard in scripts/kit/window-test.cjs)');
+const { dress } = require('../src/kit/window.cjs');
 main.registerHandlers();
 
 const ROOT = path.join(__dirname, '..');
@@ -272,6 +282,8 @@ async function checkTheWindow(win) {
     for (const [w, h] of [[ow, oh], [ow, omin]]) {
       win.setContentSize(w, h);
       await new Promise((r) => setTimeout(r, 350));
+      // A slow computer takes longer to give the page its new size: nothing is measured before.
+      for (let i = 0; i < 100 && await js('innerHeight') !== h; i++) await new Promise((r) => setTimeout(r, 100));
       // The longest the colours tab gets: the simpler mark picked, so its file row shows.
       await js(`document.getElementById('small-row').hidden = false`);
       for (const id of await js(`[...document.querySelectorAll('#side-tabs [role=tab]')].map((b) => b.dataset.value)`)) {
@@ -500,7 +512,7 @@ async function checkTheWindow(win) {
       await js(`document.getElementById('preset-load').click()`);
       await until(`!document.getElementById('preset-error').hidden`, 50);
       const bad = await text('#preset-error');
-      if (!/^mine\.json cannot be used/.test(bad)) problems.push('a preset that is not right should be said: ' + bad);
+      if (!/^mine\.json is not a usable preset: /.test(bad)) problems.push('a preset that is not right should be said: ' + bad);
       if (!(await rows()).some((r) => r.id === 'badge-96')) problems.push('a preset that is not right should change nothing');
     } finally {
       dialog.showSaveDialog = realSave;
@@ -515,7 +527,7 @@ async function checkTheWindow(win) {
     await until(`[...document.querySelectorAll('#sheet-view img')].every((i) => i.complete)`, 50);
     // The line that says where is whole on a tall window; on a short one the card gives it up so the settings fit.
     win.setContentSize(1600, 1000);
-    await new Promise((r) => setTimeout(r, 500));
+    await until(`${q('#run .k-run-done-where')}.textContent !== ''`, 100);   // a slow computer takes longer to give the page its new size
     const madeWhere = await text('#run .k-run-done-where');
     const madeDetail = await text('#run .k-run-done-detail');
     win.setContentSize(1280, 800);
@@ -535,7 +547,7 @@ async function checkTheWindow(win) {
       hintText: (document.getElementById('family-hint') || {}).textContent,
     }))()`);
     const out = path.join(base, 'My Logo (icons)');
-    if (madeWhere !== `In the folder "${path.basename(out)}"`) problems.push('where the icons went is wrong: ' + madeWhere);
+    if (madeWhere !== `In the folder "${path.basename(out)}"`) problems.push(`where the icons went is wrong: ${JSON.stringify(madeWhere)}, page ${await js('innerHeight')} high`);
     if (!/^\d+ files?, /.test(madeDetail)) problems.push('a tall window should keep the card\'s size line: ' + madeDetail);
     if (made.where !== '') problems.push('a window 800 high should leave the where line out of the card: ' + made.where);
     if (!/^Made \d+ icons in My Logo \(icons\)$/.test(made.title) || made.reveal !== 'Show me the folder' || made.again !== 'Start again') problems.push('the done line is wrong: ' + JSON.stringify(made));
@@ -545,7 +557,6 @@ async function checkTheWindow(win) {
     const corner = (id) => (rounded.find((r) => r.id === id) || {}).corner;
     if (corner('apple-touch-icon') !== '22.37%' || corner('icon-512') !== '0px') problems.push('the done screen should round the Apple touch icon and no other: ' + JSON.stringify(rounded));
     // The hint's button opens Just Peek's page (recorded by the kit's guard, never a real browser).
-    const { externalOpened } = require('../src/kit/window.cjs');
     const had = externalOpened().length;
     await js(`document.querySelector('#family-hint .k-hint-go').click()`);
     await new Promise((r) => setTimeout(r, 300));
@@ -753,6 +764,16 @@ async function checkTheWindow(win) {
       await js(`document.getElementById('cancel').click()`);
       await until(`document.getElementById('run').dataset.state !== 'working'`, 300);
     }
+    // Stopped before anything was written: said, as the command line says it.
+    await js(`document.getElementById('again').click()`);
+    await drop([logo]);
+    await until(`document.getElementById('start').classList.contains('landed')`);
+    await js(`document.getElementById('go').click(); document.getElementById('cancel').click()`);
+    await until(`document.getElementById('run').dataset.state !== 'working'`, 300);
+    await until(`document.getElementById('note').textContent === 'Stopped. Nothing was written.'`, 30);
+    const nothingSaid = await text('#note');
+    if (nothingSaid !== 'Stopped. Nothing was written.') problems.push('a stop before anything was written should say so: ' + nothingSaid);
+
     const endState = await js(`document.getElementById('run').dataset.state`);
     if (endState !== 'idle' && endState !== 'done') problems.push('after Cancel the window should be back at the settings (or done), it is ' + endState);
     if (endState === 'idle' && list(base).includes('My Logo (icons) 2')) problems.push('a stopped run left a folder behind: ' + list(base).join(', '));
@@ -1125,6 +1146,35 @@ async function checkPicker(win) {
     await shot('03-done.png');
     await js(`document.getElementById('again').click()`);
 
+    // Stopped while the second logo is drawn: what is finished is kept, and the window says how much and where.
+    // A white logo is made, and the done notes say where it can hardly be seen.
+    const white = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ffffff"/></svg>';
+    const batch = folder('batch', { '1.svg': white, '2.svg': white, '3.svg': white, '4.svg': white });
+    await drop([batch]);
+    await until(`!document.getElementById('picker').hidden`);
+    await js(`document.getElementById('picker-all').click(); document.getElementById('picker-go').click()`);
+    await until(`!document.getElementById('choices').hidden`);
+    const engine = require('../src/engine.cjs');
+    const generateMany = engine.generateMany;
+    let pressed = false;
+    engine.generateMany = (files, o) => generateMany(files, { ...o, onProgress: (at) => {
+      if (at.index === 1 && !pressed) { pressed = true; js(`document.getElementById('cancel').click()`); }
+      o.onProgress(at);
+    } });
+    await js(`document.getElementById('go').click()`);
+    await until(`/^Stopped/.test(document.getElementById('note').textContent)`, 40000);
+    engine.generateMany = generateMany;
+    const kept = sub(path.join(batch, '1 (icons)')).length;
+    const stopSaid = await text('#note');
+    if (!kept || stopSaid !== `Stopped. ${kept} files were saved in 1 (icons).`) problems.push(`picker: a stop should say what was kept (${kept} files): ${stopSaid}`);
+    if (sub(batch).includes('2 (icons)')) problems.push('picker: a stop left the unfinished folder: ' + sub(batch).join(', '));
+    await js(`document.getElementById('go').click()`);
+    await until(`document.getElementById('run').dataset.state === 'done'`, 60000);
+    const pale = await text('#done-notes');
+    if (!/A darker logo fixes it, and a dark colour under Colours helps the solid icons\./.test(pale)) problems.push('picker: the pale note should say what to do, as the command line does: ' + pale);
+    if (!/1\.svg: The logo is very pale, so it can hardly be seen on a light background in .*icon-192\.png/.test(pale)) problems.push('picker: a white logo should be said to be hard to see: ' + pale);
+    await js(`document.getElementById('again').click()`);
+
     // One usable logo in the folder: straight past, with it chosen, and the way back to the folder is there.
     const solo = folder('solo', { 'only.svg': PICKER_SVGS['bolt.svg'], 'readme.txt': 'x' });
     await drop([solo]);
@@ -1136,6 +1186,149 @@ async function checkPicker(win) {
     got = await tiles();
     if (got.length !== 1 || got[0].on !== 'true') problems.push('picker: the folder\'s picker, from the link, should show its one logo chosen: ' + JSON.stringify(got));
     await js(`document.getElementById('picker-back').click()`);
+    await js(`document.getElementById('again').click()`);
+
+    // One usable logo beside one that cannot be used: taken as it is, and the other is named, as the command line does.
+    const soloBad = folder('solo-bad', { 'only.svg': PICKER_SVGS['bolt.svg'], 'evil.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><script>alert(1)</script></svg>' });
+    await drop([soloBad]);
+    await until(`document.getElementById('start').classList.contains('landed')`, 5000);
+    const soloSaid = await text('#logo-notes');
+    if (!/evil\.svg was left out: /.test(soloSaid)) problems.push('picker: a folder with one usable logo should still name the one left out: ' + soloSaid);
+    await js(`document.getElementById('again').click()`);
+
+    // The short name follows the name, as --name makes it, until one is typed.
+    const named = folder('named', { 'only.svg': PICKER_SVGS['bolt.svg'] });
+    await drop([named]);
+    await until(`document.getElementById('start').classList.contains('landed')`, 5000);
+    const type = (id, value) => js(`(() => { const n = document.getElementById('${id}'); n.value = ${JSON.stringify(value)}; n.dispatchEvent(new Event('input', { bubbles: true })); return [document.getElementById('site-short').value, preset.site.shortName]; })()`);
+    const followed = await type('site-name', 'Acme Rocket Company');
+    if (followed.join('|') !== 'Acme Rocket|Acme Rocket') problems.push('the short name should follow the name: ' + followed.join('|'));
+    await type('site-short', 'ARC');
+    const stays = await type('site-name', 'Other Name');
+    if (stays.join('|') !== 'ARC|ARC') problems.push('a short name typed by hand should stay: ' + stays.join('|'));
+    await js(`document.getElementById('preset-reset').click(); document.getElementById('again').click()`);
+
+    // "Logo's edge" pressed again takes the picked colour out of the manifest too: no colour is named, as without --background.
+    const edged = folder('edged', { 'only.svg': PICKER_SVGS['bolt.svg'] });
+    await drop([edged]);
+    await until(`document.getElementById('start').classList.contains('landed')`, 5000);
+    const backed = await js(`(() => { const was = preset.site.backgroundColor; document.querySelector('#background .k-swatch[data-value="#e8503a"]').click(); document.getElementById('use-edge').click(); return [was, preset.site.backgroundColor]; })()`);
+    if (backed[0] !== backed[1]) problems.push('pressing Logo\'s edge should put the site background colour back: ' + backed.join(' '));
+    await js(`document.getElementById('again').click()`);
+
+    // The name is the logo's file name until one is typed, and again when it is left blank; the short name follows.
+    const blank = folder('blank', { 'logo-acme.svg': PICKER_SVGS['bolt.svg'] });
+    await drop([blank]);
+    await until(`document.getElementById('start').classList.contains('landed')`, 5000);
+    const put = (id, value) => js(`(() => { const n = document.getElementById('${id}'); n.value = ${JSON.stringify(value)}; for (const e of ['input', 'change']) n.dispatchEvent(new Event(e, { bubbles: true })); return ['site-name', 'site-short'].map((k) => document.getElementById(k).value).join('|'); })()`);
+    await js(`document.getElementById('preset-reset').click()`);
+    const filled = [await js(`['site-name', 'site-short'].map((k) => document.getElementById(k).value).join('|')`), await put('site-name', 'Acme'), await put('site-name', '  '), await put('site-short', '')];
+    if (filled.join() !== 'logo-acme|logo-acme,Acme|Acme,logo-acme|logo-acme,logo-acme|logo-acme') problems.push('a blank name should be the logo\'s own: ' + filled.join());
+    await js(`document.getElementById('go').click()`);
+    await until(`document.getElementById('run').dataset.state === 'done'`, 60000);
+    const manifest = path.join(blank, 'logo-acme (icons)', 'site.webmanifest');
+    const wrote = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : {};
+    if (wrote.name !== 'logo-acme' || wrote.short_name !== 'logo-acme') problems.push('a blank name should be written as the logo\'s own: ' + JSON.stringify([wrote.name, wrote.short_name]));
+    await js(`document.getElementById('preset-reset').click(); document.getElementById('again').click()`);
+
+    // A name or colour that no file made here holds is said, as the command line says it.
+    const unused = folder('unused', { 'only.svg': PICKER_SVGS['bolt.svg'] });
+    await drop([unused]);
+    await until(`document.getElementById('start').classList.contains('landed')`, 5000);
+    await js(`(() => { const n = document.getElementById('site-name'); n.value = 'Acme'; n.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#theme .k-swatch[data-value="#e8503a"]').click(); preset.targets.forEach((x) => { x.enabled = x.id === 'app-ico'; }); renderAll(); const sheet = document.getElementById('sheet'); if (sheet.checked) sheet.click(); document.getElementById('go').click(); })()`);
+    await until(`document.getElementById('run').dataset.state === 'done'`, 60000);
+    const notUsed = await text('#done-notes');
+    if (!/The site name was not used: /.test(notUsed) || !/The theme colour was not used: /.test(notUsed)) problems.push('a name and a colour no file holds should be said: ' + notUsed);
+    await js(`document.getElementById('preset-reset').click(); document.getElementById('again').click()`);
+
+    // A preset with two faults has both said, in the sentence the command line says.
+    const twice = path.join(folder('twice', { 'only.svg': PICKER_SVGS['bolt.svg'], 'two.json': '{"targets":[{"id":"aa","file":"a.png","format":"png","size":2},{"id":"bb","file":"b.png","format":"png","size":3}]}' }), 'two.json');
+    await drop([path.join(path.dirname(twice), 'only.svg')]);
+    await until(`document.getElementById('start').classList.contains('landed')`, 5000);
+    const openWas = dialog.showOpenDialog;
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [twice] });
+    try { await js(`document.getElementById('preset-load').click()`); await until(`!document.getElementById('preset-error').hidden`, 5000); } finally { dialog.showOpenDialog = openWas; }
+    const both = await text('#preset-error');
+    if (!/^two\.json is not a usable preset: aa: .*; bb: /.test(both)) problems.push('a preset with two faults should have both said: ' + both);
+    await js(`document.getElementById('again').click()`);
+
+    // The simpler mark may be a PNG, as --small-logo takes one: drawn in the preview, and the files are the command line's.
+    const marked = folder('marked', { 'mark.svg': PICKER_SVGS['bolt.svg'], 'small.png': helpers.discPng(64, [0, 0, 255]), 'photo.png': Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0]) });
+    const cli = (...args) => require('node:child_process').spawnSync(process.execPath, [path.join(ROOT, 'src', 'cli.cjs'), ...args], { encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
+    const offered = [];
+    const pickMark = async (file) => {
+      const openWas = dialog.showOpenDialog;
+      dialog.showOpenDialog = async (_w, opts) => { offered.push(opts.filters[0].extensions.join()); return { canceled: false, filePaths: [path.join(marked, file)] }; };
+      try { await js(`document.getElementById('${offered.length ? 'small-pick' : 'small-on'}').click()`); await until(`document.getElementById('small-name').textContent === '${file}'`, 5000); } finally { dialog.showOpenDialog = openWas; }
+    };
+    await drop([path.join(marked, 'mark.svg')]);
+    await until(`document.getElementById('start').classList.contains('landed')`, 5000);
+    await js(`(() => { document.getElementById('preset-reset').click(); const s = document.getElementById('sheet'); if (s.checked) s.click(); })()`);
+    await pickMark('small.png');
+    if (offered[0] !== 'svg,png') problems.push('the picker of the simpler mark should take a PNG: ' + offered[0]);
+    const drawnFrom = await js(`['icon-16', 'icon-512'].map((id) => decodeURIComponent((document.querySelector('#sheet-view .pv-item[data-id="' + id + '"] img') || {}).src || '').split(/[\\\\/]/).pop())`);
+    if (drawnFrom.join() !== 'small.png,mark.svg') problems.push('the preview should draw the 16 pixel icon from the simpler mark: ' + drawnFrom.join());
+    await js(`document.getElementById('go').click()`);
+    await until(`document.getElementById('run').dataset.state === 'done'`, 60000);
+    const theirs = path.join(base, 'marked-cli');
+    const ran = cli(path.join(marked, 'mark.svg'), '--small-logo', path.join(marked, 'small.png'), '-o', theirs);
+    const ours = path.join(marked, 'mark (icons)');
+    const differ = ran.status !== 0 || !fs.existsSync(ours) ? ['not made', ran.status, ran.stderr] : [...new Set([...sub(ours), ...sub(theirs)])].filter((f) => !(fs.existsSync(path.join(ours, f)) && fs.existsSync(path.join(theirs, f)) && fs.readFileSync(path.join(ours, f)).equals(fs.readFileSync(path.join(theirs, f)))));
+    if (differ.length) problems.push('with a PNG mark the window and the command line should make the same files: ' + differ.join(', '));
+    // A mark that cannot be used is refused in the command line's words.
+    await pickMark('photo.png');
+    await js(`document.getElementById('go').click()`);
+    await until(`document.getElementById('run').dataset.state === 'failed'`, 30000);
+    const refusal = await text('#run .k-error');
+    const theirRefusal = cli(path.join(marked, 'mark.svg'), '--small-logo', path.join(marked, 'photo.png'), '--dry-run').stderr.trim();
+    if (!refusal || !theirRefusal.includes(refusal)) problems.push('a mark that cannot be used should be refused as the command line refuses it: ' + JSON.stringify([refusal, theirRefusal]));
+    await js(`document.getElementById('again').click()`);
+
+    // The longer lines, at the smallest window: every setting stays whole above the button, and the
+    // done card's notes are reached without anything else scrolling.
+    const tight = folder('tight', { 'pale.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3" fill="#ffffff"/></svg>', 'evil.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><script>alert(1)</script></svg>', 'small.png': helpers.discPng(64, [0, 0, 255]) });
+    const faults = path.join(base, 'faults.json');
+    fs.writeFileSync(faults, JSON.stringify({ targets: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ id: `t${n}`, file: `t${n}.png`, format: 'png', size: 2 })) }));
+    fs.rmSync(path.join(tight, 'small.png'));
+    const mark = path.join(base, 'small.png');
+    fs.writeFileSync(mark, helpers.discPng(64, [0, 0, 255]));
+    await drop([tight]);
+    await until(`document.getElementById('start').classList.contains('landed')`, 5000);
+    const opened = win.getContentSize();
+    const least = [main.WINDOW_OPTIONS.minWidth, main.WINDOW_OPTIONS.minHeight];
+    const measure = async (what, tab) => {
+      await js(`document.getElementById('side-tabs-${tab}').click()`);
+      await wait(250);
+      const at = await js(`(() => { const shown = (n) => n.getBoundingClientRect().height > 0; const last = Math.max(0, ...[...document.querySelectorAll('#panel-${tab} *')].filter(shown).map((n) => n.getBoundingClientRect().bottom)); const foot = [...document.querySelectorAll('#foot > *')].filter(shown)[0].getBoundingClientRect().top; const go = document.getElementById('go').getBoundingClientRect(); return { gap: Math.round(foot - last), go: go.top >= 0 && go.bottom <= innerHeight, page: document.scrollingElement.scrollHeight - innerHeight }; })()`);
+      if (process.env.JUSTICONS_GAPS) console.log(`${what}: ${JSON.stringify(at)}`);
+      if (at.gap < 0 || !at.go || at.page > 2) problems.push(`at the smallest window, ${what} does not fit: ${JSON.stringify(at)}`);
+      if (shots) { fs.mkdirSync(shots, { recursive: true }); fs.writeFileSync(path.join(shots, `small-${what.replace(/\W+/g, '-')}.png`), (await win.webContents.capturePage()).toPNG()); }
+    };
+    const tightOpen = dialog.showOpenDialog;
+    try {
+      win.setContentSize(...least);
+      await wait(400);
+      await js(`(() => { document.getElementById('preset-reset').click(); const s = document.getElementById('sheet'); if (s.checked) s.click(); })()`);
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [mark] });
+      await js(`document.getElementById('side-tabs-look').click(); document.getElementById('small-on').click()`);
+      await until(`document.getElementById('small-name').textContent === 'small.png'`, 5000);
+      await measure('the simpler mark with a logo left out', 'look');
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [faults] });
+      await js(`document.getElementById('preset-load').click()`);
+      await until(`!document.getElementById('preset-error').hidden`, 5000);
+      await measure('a preset with seven faults', 'yours');
+      await js(`document.getElementById('preset-reset').click(); document.getElementById('go').click()`);
+      await until(`document.getElementById('run').dataset.state === 'done'`, 60000);
+      await measure('the done card with the pale note', 'browser');
+      // Scrolled into the middle of the window, the note is what is there: not under the card or the footer.
+      const note = await js(`(() => { const n = document.querySelector('#done-notes li'); if (!n) return null; n.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = n.getBoundingClientRect(); const at = (y) => { const e = document.elementFromPoint(r.left + r.width / 2, y); return !!e && n.contains(e); }; return { seen: at(r.top + 2) && at(r.bottom - 2), clipped: n.scrollWidth - n.clientWidth, top: Math.round(r.top), bottom: Math.round(r.bottom) }; })()`);
+      if (!note || !note.seen || note.clipped > 2) problems.push('at the smallest window, the pale note is not whole in view: ' + JSON.stringify(note));
+      await wait(300);
+      if (shots) fs.writeFileSync(path.join(shots, 'small-done-note.png'), (await win.webContents.capturePage()).toPNG());
+      win.setContentSize(1280, 800);
+      await wait(500);
+      if (shots) fs.writeFileSync(path.join(shots, 'done-note-1280x800.png'), (await win.webContents.capturePage()).toPNG());
+    } finally { dialog.showOpenDialog = tightOpen; win.setContentSize(...opened); }
     await js(`document.getElementById('again').click()`);
 
     // An unsafe SVG shows as a tile marked not usable, with the reason, and cannot be chosen.
@@ -1424,6 +1617,4 @@ app.whenReady().then(async () => {
     ? 'PROBLEMS:\n  ' + problems.join('\n  ')
     : 'window ok: ' + JSON.stringify(checks));
   app.exit(problems.length ? 1 : 0);
-});
-
-setTimeout(() => { console.error('timed out'); app.exit(2); }, 240000);
+}).catch(giveUp);

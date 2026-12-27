@@ -66,7 +66,7 @@ for it, in one run. A folder with one logo in it goes straight on with it, and
 **Choose others from the folder** brings the tiles back. An SVG that cannot be
 used shows as a tile marked so, with the reason.
 
-A logo with fine detail can be drawn from a simpler SVG at the smallest sizes:
+A logo with fine detail can be drawn from a simpler SVG or PNG at the smallest sizes:
 tick **A simpler mark for the smallest icons** and choose it.
 
 ## The command line
@@ -107,13 +107,13 @@ result carries `tool`, `version`, `input`, `fetched` (always empty), `outputs`,
 `warnings` (each `{code, message}`) and `ok`, as the other site tools' do;
 `--progress` adds progress on stderr; `--dry-run` writes nothing. Exit codes:
 0 done, 1 failed, 2 usage or a name clash, 3 some targets could not be drawn,
-129, 130 and 143 stopped by a signal (what the run made is removed).
+129, 130 and 143 stopped by a signal (finished logo folders are kept).
 `justicons --help` has the rest, `--describe` the whole contract as JSON, and
 CONTRACT.md the calls the window makes and every JSON shape.
 
 ## Licence
 
-Built with kit 1.5.2, the parts every Just tool shares (the start screen, the
+Built with kit 1.9.0, the parts every Just tool shares (the start screen, the
 run, the footer), from PonderDev's tools workshop. The app's licences page says
 the same.
 

@@ -16,6 +16,7 @@ const path = require('node:path');
 
 const plan = require('./plan.js');
 const engine = require('./engine.cjs');
+const { switchOn } = require('./kit/options.cjs');
 
 const VERSION = require('../package.json').version;
 
@@ -47,9 +48,9 @@ const EXIT = [
   { code: 1, meaning: 'Failed: not a logo this reads, an unsafe SVG, a preset that does not hold up, an SVG that could not be drawn, or no icon could be made. Nothing usable was written.' },
   { code: 2, meaning: 'Usage: a bad option, a missing logo, a file that is already there without --replace, or -o -. Nothing was started.' },
   { code: 3, meaning: 'Partly done: some files were written and some targets could not be drawn. Each one is named.' },
-  { code: 129, meaning: 'Stopped by a hang-up. Part files and files this run made are removed.' },
-  { code: 130, meaning: 'Stopped with Ctrl-C. Part files and files this run made are removed.' },
-  { code: 143, meaning: 'Stopped by a terminate signal. Part files and files this run made are removed.' },
+  { code: 129, meaning: 'Stopped by a hang-up. Finished logo folders are kept; the unfinished one\'s files are removed.' },
+  { code: 130, meaning: 'Stopped with Ctrl-C. Finished logo folders are kept; the unfinished one\'s files are removed.' },
+  { code: 143, meaning: 'Stopped by a terminate signal. Finished logo folders are kept; the unfinished one\'s files are removed.' },
 ];
 
 class UsageError extends Error {
@@ -101,13 +102,15 @@ function parseArgs(argv) {
       case '--name': parsed.name = value({ blank: true }); break;
       case '--theme-color': parsed.themeColor = value(); break;
       case '--write-preset': parsed.writePreset = value(); break;
-      case '--sheet': parsed.sheet = true; break;
-      case '--replace': parsed.replace = true; break;
-      case '--list-targets': parsed.listTargets = true; break;
-      case '--dry-run': parsed.dryRun = true; break;
-      case '--json': parsed.json = true; break;
-      case '--progress': parsed.progress = true; break;
-      case '--quiet': parsed.quiet = true; break;
+      case '--sheet': parsed.sheet = switchOn(flag, inline, UsageError); break;
+      case '--replace': parsed.replace = switchOn(flag, inline, UsageError); break;
+      case '--list-targets': parsed.listTargets = switchOn(flag, inline, UsageError); break;
+      case '--dry-run': parsed.dryRun = switchOn(flag, inline, UsageError); break;
+      case '--json': parsed.json = switchOn(flag, inline, UsageError); break;
+      case '--progress': parsed.progress = switchOn(flag, inline, UsageError); break;
+      case '--quiet': parsed.quiet = switchOn(flag, inline, UsageError); break;
+      // Read before this; here only so that =false is taken.
+      case '--help': case '--version': case '--describe': switchOn(flag, inline, UsageError); break;
       default:
         if (flag.startsWith('-') && flag !== '-') throw new UsageError(`I do not know the option ${flag}.`);
         parsed.logo.push(flag);
@@ -121,7 +124,7 @@ function parseArgs(argv) {
     if (!(n >= 0 && n <= plan.MAX_ALL_PADDING)) throw new UsageError(`--padding ${parsed.padding}: give a number from 0 to ${plan.MAX_ALL_PADDING}, a fraction of the size (0.1 is ten per cent). 0 means the logo is already a finished icon.`);
     parsed.padding = n;
   }
-  if (parsed.name !== null && !parsed.name.trim()) throw new UsageError('--name is blank: give the name of the site or app, or leave --name out.');
+  if (parsed.name !== null && !parsed.name.trim()) parsed.name = ''; // blank: named after the logo
   if (parsed.pick && !parsed.pick.length) throw new UsageError('--pick needs at least one file name in the folder, or all.');
   if (parsed.only && !parsed.only.length) throw new UsageError('--only needs at least one target or group name.');
   return parsed;
@@ -240,6 +243,7 @@ function chooseLogos(parsed, input) {
     return { files: [input], folderMode: false, leftOut: [] };
   }
   const found = engine.listLogos(input);
+  const cut = found.more ? `Only the first ${found.logos.length} logos in the folder are read; ${found.more} more ${found.more === 1 ? 'was' : 'were'} left out.` : '';
   const usable = found.usable;
   const unusable = found.logos.filter((l) => !l.ok);
   const nameList = (list) => list.map((l) => l.name).join(', ');
@@ -247,12 +251,12 @@ function chooseLogos(parsed, input) {
   if (!found.logos.length) throw new UsageError(`There is no logo in ${path.basename(input)}: it holds no SVG or PNG.`);
   if (!usable.length && !parsed.pick) throw new UsageError(`There is no logo in ${path.basename(input)} that can be used.${cantUse}`);
   if (!parsed.pick) {
-    if (usable.length > 1) throw new UsageError(`${path.basename(input)} holds ${usable.length} logos: ${nameList(usable)}. Say which with --pick a.svg,b.png, or --pick all for every one.${cantUse}`);
-    return { files: [usable[0].path], folderMode: true, leftOut: unusable };
+    if (usable.length > 1) throw new UsageError(`${path.basename(input)} holds ${usable.length} logos: ${nameList(usable)}. Say which with --pick a.svg,b.png, or --pick all for every one.${cantUse}${cut ? ` ${cut}` : ''}`);
+    return { files: [usable[0].path], folderMode: true, leftOut: unusable, cut };
   }
   if (parsed.pick.length === 1 && parsed.pick[0] === 'all') {
     if (!usable.length) throw new UsageError(`There is no logo in ${path.basename(input)} that can be used.${cantUse}`);
-    return { files: usable.map((l) => l.path), folderMode: true, leftOut: unusable };
+    return { files: usable.map((l) => l.path), folderMode: true, leftOut: unusable, cut };
   }
   const files = [];
   const missing = [];
@@ -281,26 +285,48 @@ async function generate(parsed) {
   }
   if (parsed.themeColor !== null) preset.site.themeColor = plan.normaliseHex(parsed.themeColor);
 
+  // Manifest values given here are written even over ones already there.
+  const given = [...(parsed.name ? ['name', 'short_name'] : []), ...(parsed.themeColor !== null ? ['theme_color'] : [])];
+
   // One logo given as a file: -o is its folder. A folder of logos: -o is the folder that holds each logo's own.
   let folders;
   if (!chosen.folderMode) {
     folders = [path.resolve(parsed.output || plan.freeName(path.join(path.dirname(input), plan.outputFolderName(path.basename(input, path.extname(input)))), (p) => engine.existsAnyCase(p)))];
   } else {
     const parent = parsed.output ? path.resolve(parsed.output) : null;
-    folders = engine.outFolders(chosen.files, parent ? { outputFor: (name) => { const p = path.join(parent, name); return engine.existsAnyCase(p) ? null : p; } } : {});
+    // With --replace, the folder an earlier run made under -o is this run's too.
+    folders = engine.outFolders(chosen.files, parent ? { outputFor: (name) => { const p = path.join(parent, name); return !parsed.replace && engine.existsAnyCase(p) ? null : p; } } : {});
+  }
+  // --replace without -o: nothing tells a folder this tool made from one a person made, so one that
+  // is already there is not written into, and the run says so.
+  const leftAlone = new Map();
+  if (parsed.replace && !parsed.output) {
+    chosen.files.forEach((file, i) => {
+      const first = plan.outputFolderName(path.basename(file, path.extname(file)));
+      if (engine.existsAnyCase(path.join(path.dirname(file), first)) && path.basename(folders[i]) !== first) leftAlone.set(file, first);
+    });
   }
   const names = chosen.files.map((f) => path.basename(f));
   if (chosen.files.length === 1) say(parsed, `${parsed.dryRun ? 'Would make' : 'Making'} icons from ${names[0]} in ${path.basename(folders[0])}.`);
   else say(parsed, `${parsed.dryRun ? 'Would make' : 'Making'} icons from ${plan.many(names.length, 'logo')}: ${names.join(', ')}.`);
   for (const l of chosen.leftOut) say(parsed, `  ${shown(l.name)} is left out: ${shown(l.reason)}`);
 
+  if (chosen.cut) say(parsed, `  ${chosen.cut}`);
+
   startControl();
   let made;
+  let stopped = null;
   try {
     made = await engine.generateMany(chosen.files, {
-      folders, preset, only: parsed.only, background: parsed.background, padding: parsed.padding, smallLogo: parsed.smallLogo ? path.resolve(parsed.smallLogo) : null,
+      folders, preset, given, only: parsed.only, background: parsed.background, padding: parsed.padding, smallLogo: parsed.smallLogo ? path.resolve(parsed.smallLogo) : null,
       sheet: parsed.sheet, replace: parsed.replace, dryRun: parsed.dryRun, ctl: running.ctl, onProgress: reporter(parsed),
     });
+  } catch (err) {
+    if (!running.signal) throw err;
+    // Stopped: the logos that are finished are reported like any others, then the stop.
+    stopped = err;
+    const logos = parsed.dryRun ? [] : err.made || [];
+    made = { logos, failed: [], files: logos.reduce((n, m) => n + m.files, 0) };
   } finally {
     running.ctl = null;
     clearProgress(parsed);
@@ -314,6 +340,13 @@ async function generate(parsed) {
     if (parsed.name !== null && !writes('manifest') && !writes('sheet')) unused.push(['--name', 'no site.webmanifest or preview sheet is written']);
     if (parsed.themeColor !== null && !writes('manifest') && !writes('head')) unused.push(['--theme-color', 'no site.webmanifest or head.html is written']);
     const notUsed = unused.map(([flag, why]) => ({ code: 'option-unused', id: null, message: `${flag} was not used: ${why} (it needs a target that goes in the manifest or the head, such as the default web and phone icons).` }));
+    if (result.keptOld) notUsed.push({ code: 'manifest-kept', id: 'manifest', message: `The old site.webmanifest could not be read as a manifest, so it was kept as ${result.keptOld} and a new one was written.` });
+    if (result.faint) notUsed.push({ code: 'pale-logo', id: null, message: `${plan.paleSaid(result.faint)} A darker logo fixes it; --background with a dark colour helps the solid icons.` });
+    const first = leftAlone.get(result.input);
+    if (first) {
+      const how = chosen.folderMode ? 'with -o, name the folder that holds it' : 'name it with -o';
+      notUsed.push({ code: 'replace-new-folder', id: null, message: `${first} is already there and Just Icons cannot tell whether it made it, so nothing in it ${result.dryRun ? 'would be' : 'was'} replaced: the icons ${result.dryRun ? 'would go' : 'are'} in ${path.basename(result.folder)}. To replace files in it, ${how}.` });
+    }
     for (const w of notUsed) say(parsed, `  ${w.message}`);
 
     for (const o of result.outputs) say(parsed, `  ${o.file}${o.width ? `  ${o.width} px` : ''}${o.bytes ? `  ${plan.humanSize(o.bytes)}` : ''}`);
@@ -330,6 +363,7 @@ async function generate(parsed) {
       warnings: [
         ...result.warnings.map((w) => ({ code: w.kind, message: w.detail, id: w.id })), ...notUsed,
         ...chosen.leftOut.map((l) => ({ code: 'logo-left-out', message: `${l.name} is left out: ${l.reason}`, id: null })),
+        ...(chosen.cut ? [{ code: 'folder-cut', message: chosen.cut, id: null }] : []),
       ],
     };
     if (result.dryRun) fields.dryRun = true;
@@ -340,6 +374,10 @@ async function generate(parsed) {
       else say(parsed, `  ${shown(f.id)} could not be made: ${shown(f.detail)}`);
     }
     if (!parsed.json) process.stdout.write(`${result.folder}\n`);
+  }
+  if (stopped) {
+    const where = made.logos.length ? path.basename(made.logos.length === 1 ? made.logos[0].folder : path.dirname(made.logos[0].folder)) : '';
+    throw Object.assign(stopped, { code: 'cancelled', message: made.logos.length ? `Stopped. ${plan.many(made.files, 'file')} ${made.files === 1 ? 'was' : 'were'} saved in ${where}.` : 'Stopped. Nothing was written.' });
   }
   if (made.logos.length > 1) say(parsed, `\n${plan.many(made.logos.length, 'logo')}, ${plan.many(made.files, 'file')} in all.`);
   return made.failed.length ? 3 : 0;
@@ -462,7 +500,7 @@ function describe() {
     exitCodes: EXIT,
     guarantees: [
       'never writes over an existing file without --replace, and never over the logo',
-      'every file is written to a part name and renamed into place; a stopped run leaves no part file and removes what it made',
+      'every file is written to a part name and renamed into place; a stopped run leaves no part file, keeps the logo folders it finished and removes what else it made',
       'file names in a preset are plain names, so a preset cannot write outside the output folder',
       'an SVG with a script or an outside reference is refused before it is drawn',
       'sizes are bounded: 8 to 2048, ICO entries up to 256; an .icns always holds the ten macOS iconset sizes, 16 to 1024',
@@ -481,11 +519,16 @@ function flagsPart(argv) {
 
 async function main(argv) {
   const flags = flagsPart(argv);
-  if (flags.includes('-h') || flags.includes('--help')) { process.stdout.write(`${usage()}\n`); return 0; }
-  if (flags.includes('-V') || flags.includes('--version')) { process.stdout.write(`${VERSION}\n`); return 0; }
-  if (flags.includes('--describe')) { process.stdout.write(`${JSON.stringify(describe(), null, 2)}\n`); return 0; }
+  // The last spelling of a switch wins, as it does in parseArgs.
+  const asked = (...names) => flags.reduce((on, f) => {
+    const [name, written] = f.split(/=(.*)/s);
+    return names.includes(name) ? written === undefined || /^(true|yes|on|1)$/i.test(written) : on;
+  }, false);
+  if (asked('-h', '--help')) { process.stdout.write(`${usage()}\n`); return 0; }
+  if (asked('-V', '--version')) { process.stdout.write(`${VERSION}\n`); return 0; }
+  if (asked('--describe')) { process.stdout.write(`${JSON.stringify(describe(), null, 2)}\n`); return 0; }
 
-  report.on = flags.includes('--json');
+  report.on = asked('--json');
   const parsed = parseArgs(argv);
   try {
     if (parsed.listTargets) return await listTargets(parsed);
@@ -545,7 +588,7 @@ if (require.main === module) {
   main(process.argv.slice(2)).then(
     (code) => finish(code),
     (err) => {
-      if (running.signal) return finish(running.signal, failure('cancelled', 'Stopped.'));
+      if (running.signal) return finish(running.signal, failure('cancelled', err.code === 'cancelled' ? err.message : 'Stopped.'));
       return finish(USAGE_CLASS.has(err.code) ? 2 : 1, err);
     },
   );

@@ -21,6 +21,7 @@ const raster = require('./raster.cjs');
 const sheetModule = require('./sheet.cjs');
 const rasteriserModule = require('./rasteriser.cjs');
 const svgnotes = require('./svgnotes.cjs');
+const svgText = require('./kit/svg.cjs').text;
 
 const maskCrops = sheetModule.CROPS.map(({ id }) => ({ id }));
 
@@ -118,10 +119,11 @@ function parseLogo(file, bytes) {
     if (!header.width || !header.height) throw fail('not-a-logo', say().t('{name} is a PNG with no size.', { name }));
     return { path: file, kind: 'png', width: header.width, height: header.height, hasAlpha: header.hasAlpha, bytes: bytes.length, warnings: [] };
   }
-  const head = bytes.subarray(0, 4096).toString('latin1');
-  if (/<svg[\s>]/i.test(head) || (/^\s*(<\?xml|<!--|<!DOCTYPE|<svg)/i.test(head) && /<svg[\s>]/i.test(bytes.toString('utf8')))) {
-    const text = bytes.toString('utf8');
-    const safe = plan.checkSvg(text);
+  const wide = (bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff);
+  const head = wide ? svgText(bytes).slice(0, 4096) : bytes.subarray(0, 4096).toString('latin1');
+  if (/<(?:svg:)?svg[\s>]/i.test(head) || (/^\s*(<\?xml|<!--|<!DOCTYPE|<svg)/i.test(head) && /<(?:svg:)?svg[\s>]/i.test(svgText(bytes)))) {
+    const text = svgText(bytes);
+    const safe = svgnotes.checkSvg(text, say());
     if (!safe.ok) throw fail('svg-unsafe', say().t('{name} was not read: {reason}. A logo has to be plain shapes and paint.', { name, reason: safe.reason }));
     const shape = plan.svgShape(text);
     if (!shape) throw fail('not-a-logo', say().t('{name} is an SVG with no size. Give its <svg> a viewBox, such as viewBox="0 0 64 64".', { name }));
@@ -185,7 +187,7 @@ function svgKey(small, w, h, hint) {
  * each is { kind, text | decoded }. Returns Map file -> { entries: [{size, png, reach}] } or
  * a failure per output.
  */
-async function drawAll(outputs, sources, { rasteriser, ctl, onProgress }) {
+async function drawAll(outputs, sources, { rasteriser, ctl, onProgress, tile }) {
   const jobs = new Map();
   const wanted = (out, entry) => {
     const src = entry.small && sources.small ? sources.small : sources.logo;
@@ -246,8 +248,9 @@ async function drawAll(outputs, sources, { rasteriser, ctl, onProgress }) {
         // A simpler mark is not the tile, so its edge is not stretched.
         const under = out.background === 'edge' && src === sources.small ? out.fallback : out.background;
         const rgb = under === 'transparent' ? null : under === 'edge' ? 'edge' : plan.hexToRgb(under);
-        const icon = raster.compose({ size: entry.size, logo, x: lay.x, y: lay.y, shape: out.shape, radius: out.radius, background: rgb });
-        entries.push({ size: entry.size, png: png.encode(icon.width, icon.height, icon.rgba), reach: icon.reach, width: icon.width, height: icon.height });
+        const icon = raster.compose({ size: entry.size, logo, x: lay.x, y: lay.y, shape: out.shape, radius: out.radius, background: rgb, tile: src === sources.logo ? tile : null });
+        // An ICO entry says 32 bits a pixel, so the picture in it has to be RGBA.
+        entries.push({ size: entry.size, png: png.encode(icon.width, icon.height, icon.rgba, { alpha: out.format === 'ico' }), reach: icon.reach, faint: icon.faint, width: icon.width, height: icon.height });
       }
       done.set(out.id, entries);
     } catch (err) {
@@ -353,7 +356,9 @@ function wrapSvg(text, out) {
   const S = out.width;
   const shape = plan.svgShape(text);
   const lay = plan.layout(S, out.padding, shape.aspectWidth, shape.aspectHeight);
-  const inner = plan.prepareSvg(text, lay.width, lay.height, 'auto').replace(/<svg\b/, `<svg x="${lay.x}" y="${lay.y}"`);
+  const sized = plan.prepareSvg(text, lay.width, lay.height, 'auto');
+  const root = plan.rootTag(sized);
+  const inner = `${sized.slice(0, root.index)}${root.tag.replace(/^<(?:svg:)?svg/i, (name) => `${name} x="${lay.x}" y="${lay.y}"`)}${sized.slice(root.index + root.tag.length)}`;
   const r = out.shape === 'circle' ? S / 2 : out.radius * S;
   const clip = `<clipPath id="shape"><rect width="${S}" height="${S}" rx="${r}" ry="${r}"/></clipPath>`;
   const fill = out.background === 'transparent' ? '' : `<rect width="${S}" height="${S}" rx="${r}" ry="${r}" fill="${out.background}"/>`;
@@ -364,10 +369,21 @@ function wrapSvg(text, out) {
 /* ---------------------------------------------------------------- generate */
 
 function loadSource(bytes, info) {
-  if (info.kind === 'svg') return { kind: 'svg', text: bytes.toString('utf8'), aspectW: info.aspectWidth, aspectH: info.aspectHeight };
+  if (info.kind === 'svg') return { kind: 'svg', text: svgText(bytes), aspectW: info.aspectWidth, aspectH: info.aspectHeight };
   let decoded;
   try { decoded = png.decode(bytes); } catch (err) { throw fail('not-a-logo', say().t('{name}: {reason}.', { name: path.basename(info.path), reason: err.message })); }
   return { kind: 'png', decoded, aspectW: decoded.width, aspectH: decoded.height };
+}
+
+const remove = (p) => { try { fs.rmSync(p, { force: true }); } catch (e) { /* it stays */ } };
+// Puts replaced files back over what this run wrote, each on its own: one that cannot go back keeps its copy.
+function restore(replaced) {
+  for (const r of replaced) { try { fs.renameSync(r.backup, r.path); } catch (e) { /* the copy stays beside it */ } }
+}
+
+// The run is safe: the copies of what it replaced go, but not one that is being kept.
+function discard(replaced) {
+  for (const r of replaced) if (!r.keep) remove(r.backup);
 }
 
 function partName(dir, file) {
@@ -380,9 +396,9 @@ async function generate(logoFile, outDir, opts = {}) {
   const checked = plan.validatePreset(opts.preset || plan.builtinPreset());
   if (!checked.ok) throw fail('bad-preset', say().t('the preset is not usable: {reason}.', { reason: checked.problems[0].message }), { problems: checked.problems });
   // --background is the colour of the brand, so the manifest's splash colour follows it.
-  const preset = opts.background && plan.normaliseHex(opts.background)
-    ? { ...checked.preset, site: { ...checked.preset.site, backgroundColor: plan.normaliseHex(opts.background) } }
-    : checked.preset;
+  const site = plan.filledSite(checked.preset.site, path.basename(logoFile));
+  if (plan.normaliseHex(opts.background)) site.backgroundColor = plan.normaliseHex(opts.background);
+  const preset = { ...checked.preset, site };
   tell({ stage: 'read', fraction: 0, id: null, done: 0, total: 0 });
   await breathe();
   checkCancel(ctl);
@@ -419,9 +435,11 @@ async function generate(logoFile, outDir, opts = {}) {
   const clashes = [];
   for (const out of planned.outputs) {
     const target = path.join(folder, out.file);
-    let present = false;
-    try { fs.lstatSync(target); present = true; } catch (e) { present = false; }
-    if (!present) continue;
+    let there = null;
+    try { there = fs.lstatSync(target); } catch (e) { there = null; }
+    if (!there) continue;
+    // A folder is not a file to replace: said now, before any old file is touched.
+    if (opts.replace && there.isDirectory()) throw fail('write-failed', say().t('{name} could not be saved: {reason}.', { name: out.file, reason: say().t('it is a folder') }));
     if (sameFile(target, logoFile)) {
       throw fail('exists', say().t('{file} is the logo itself. Nothing here writes over the logo; give another folder with -o.', { file: out.file }), { clashes: [out.file] });
     }
@@ -471,13 +489,16 @@ async function generate(logoFile, outDir, opts = {}) {
     }
   }
   tell({ stage: 'render', fraction: 0.1, id: null, done: 0, total: images.length });
-  const drawing = await drawAll(images, sources, { rasteriser: opts.rasteriser, ctl, onProgress });
+  // A shape cut out of a tile is shown in the site's colour, else white or black.
+  const tile = look.edge || look.tile ? [plan.hexToRgb(checked.preset.site.backgroundColor), [255, 255, 255], [0, 0, 0]] : null;
+  const drawing = await drawAll(images, sources, { rasteriser: opts.rasteriser, ctl, onProgress, tile });
   checkCancel(ctl);
 
   const warnings = [...logoNotes, ...planned.warnings];
   const failed = [];
   const buffers = []; // { out, file, data }
   const sheetItems = [];
+  const faint = []; // files in which the logo can hardly be seen
   for (const out of images) {
     if (out.format === 'svg') {
       const text = wrapSvg(sources.logo.text, out);
@@ -493,6 +514,7 @@ async function generate(logoFile, outDir, opts = {}) {
     else data = entries[0].png;
     buffers.push({ out, data });
     const biggest = entries[entries.length - 1];
+    if (biggest.faint) faint.push(out.file);
     sheetItems.push({ id: out.id, file: out.file, format: out.format, width: biggest.width, height: biggest.height, sizes: out.sizes, purpose: out.purpose, group: out.group, png: biggest.png, ios: out.head === 'apple-touch-icon' });
     if (out.purpose === 'maskable' && biggest.reach > 0.4) {
       // reach was measured from the drawn pixels. It grows in step with the logo's size, so
@@ -505,9 +527,25 @@ async function generate(logoFile, outDir, opts = {}) {
       } else warnings.push({ id: out.id, kind: 'safe-zone', detail: say().t('{file}: part of the logo reaches {percent}% of the way from the centre, outside the 40% safe circle phones keep, so a circular crop may cut it. Padding of {need}% on this target would keep it inside.', { file: out.file, percent: Math.round(biggest.reach * 100), need }) });
     }
   }
+  // The SVG icon is the logo as it is, so it is as hard to see as the other clear ones.
+  if (images.some((o) => o.background === 'transparent' && faint.includes(o.file))) {
+    faint.push(...images.filter((o) => o.format === 'svg' && o.background === 'transparent').map((o) => o.file));
+  }
+  let unread = null; // an old manifest that cannot be read, so it is kept under another name
+  let themeColor = preset.site.themeColor; // the head line says the colour the manifest ends up with
   for (const out of planned.outputs) {
-    if (out.kind === 'manifest') buffers.push({ out, data: Buffer.from(plan.toManifest(preset, images.filter((i) => !failed.some((f) => f.id === i.id))), 'utf8') });
-    if (out.kind === 'head') buffers.push({ out, data: Buffer.from(plan.toHead(preset, planned.outputs.filter((o) => o.kind !== 'image' || !failed.some((f) => f.id === o.id))), 'utf8') });
+    if (out.kind === 'manifest') {
+      let text = plan.toManifest(preset, images.filter((i) => !failed.some((f) => f.id === i.id)));
+      if (clashes.includes(out.file)) {
+        // What this run was given: the command line's options, and a colour put behind the icons.
+        const given = [...(opts.given || []), ...(plan.normaliseHex(opts.background) ? ['background_color'] : [])];
+        let merged = null;
+        try { merged = plan.mergeManifest(fs.readFileSync(path.join(folder, out.file), 'utf8'), text, given, checked.preset.site.name.trim() ? [] : ['name', 'short_name']); } catch (e) { merged = null; }
+        if (merged === null) unread = out.file; else { text = merged; themeColor = JSON.parse(merged).theme_color; }
+      }
+      buffers.push({ out, data: Buffer.from(text, 'utf8') });
+    }
+    if (out.kind === 'head') buffers.push({ out, data: Buffer.from(plan.toHead({ ...preset, site: { ...preset.site, themeColor } }, planned.outputs.filter((o) => o.kind !== 'image' || !failed.some((f) => f.id === o.id))), 'utf8') });
     if (out.kind === 'sheet') {
       tell({ stage: 'sheet', fraction: 0.75, id: out.id, done: 0, total: 1 });
       buffers.push({ out, data: Buffer.from(sheetModule.sheet(sheetItems, { title: preset.site.name, site: preset.name }), 'utf8') });
@@ -527,6 +565,7 @@ async function generate(logoFile, outDir, opts = {}) {
   const results = [];
   let bytes = 0;
   let writing = '';
+  let keptOld = null;
   try {
     let n = 0;
     for (const { out, data } of buffers) {
@@ -541,9 +580,11 @@ async function generate(logoFile, outDir, opts = {}) {
       // Recheck at the last moment: a file that appeared since the check is not ours to replace.
       if (!existed && fs.existsSync(finalPath)) throw fail('exists', say().t('{file} appeared while this ran. Nothing was written over it.', { file: out.file }), { clashes: [out.file] });
       if (existed && fs.existsSync(finalPath)) {
-        const backup = path.join(folder, `.${out.file}.was-${process.pid.toString(36)}`);
+        const keep = out.file === unread;
+        const backup = keep ? plan.freeName(`${finalPath}.old`, (p) => fs.existsSync(p)) : path.join(folder, `.${out.file}.was-${process.pid.toString(36)}`);
         fs.renameSync(finalPath, backup);
-        replaced.push({ path: finalPath, backup });
+        replaced.push({ path: finalPath, backup, keep });
+        if (keep) keptOld = path.basename(backup);
       }
       fs.renameSync(part, finalPath);
       parts.pop();
@@ -554,19 +595,18 @@ async function generate(logoFile, outDir, opts = {}) {
       tell({ stage: 'write', fraction: 0.8 + 0.2 * (n / buffers.length), id: out.id, done: n, total: buffers.length });
     }
   } catch (err) {
-    for (const p of parts) fs.rmSync(p, { force: true });
-    for (const p of created) fs.rmSync(p, { force: true });
-    for (const r of replaced) { fs.rmSync(r.path, { force: true }); try { fs.renameSync(r.backup, r.path); } catch (e) { /* the backup stays beside it */ } }
+    for (const p of [...parts, ...created]) remove(p);
+    restore(replaced);
     if (madeFolder) { try { fs.rmdirSync(folder); } catch (e) { /* not empty: not ours alone */ } }
     throw writeFailure(err, writing || path.basename(folder));
   }
 
   // Safe: the replaced files' backups go, unless a batch holds them until all its logos are done.
   if (Array.isArray(opts.keepBackups)) opts.keepBackups.push(...replaced);
-  else for (const r of replaced) fs.rmSync(r.backup, { force: true });
+  else discard(replaced);
   return {
     folder, input: path.resolve(logoFile), files: results.length, bytes, outputs: results,
-    skipped: planned.skipped, warnings, failed,
+    skipped: planned.skipped, warnings, failed, ...(keptOld ? { keptOld } : {}), ...(faint.length ? { faint } : {}),
   };
 }
 
@@ -649,8 +689,9 @@ function outFolders(files, { outputFor = null } = {}) {
 /**
  * Several logos in one run: each makes its own set of the same targets in its own folder. One
  * progress across them all (each report also says which logo, index and count), one stop. Every
- * logo is read, and checked as safe, before the first byte is written; and if the run stops or
- * fails part way, the folders it had already made are taken back. Options are `generate`'s, plus
+ * logo is read, and checked as safe, before the first byte is written. A run that is stopped keeps
+ * the logos it finished (the error carries them as `made`); one that fails part way takes back the
+ * files it made, and a folder only when nothing else is in it. Options are `generate`'s, plus
  * `outputFor(name)` for a flow's folder, or `folders` (one path for each logo) to name them.
  */
 async function generateMany(files, opts = {}) {
@@ -674,20 +715,23 @@ async function generateMany(files, opts = {}) {
       });
       made.push({ ...result, name, madeFolder: !existed });
     }
-    for (const b of backups) fs.rmSync(b.backup, { force: true });
   } catch (err) {
     // Say which logo's folder it was, for the caller to name in its message.
     if (err && typeof err === 'object' && err.failedFolder === undefined) err.failedFolder = folders[at];
+    if ((ctl && ctl.cancelled) || err.code === 'cancelled') {
+      discard(backups);
+      throw Object.assign(err, { made });
+    }
     const restored = new Set(backups.map((b) => b.path));
+    restore(backups);
     for (const m of made.reverse()) {
       if (m.dryRun) continue;
-      if (m.madeFolder) fs.rmSync(m.folder, { recursive: true, force: true });
-      // A folder that was already there: only files this run made go; a replaced file is put back below.
-      else for (const o of m.outputs) if (!restored.has(o.path)) fs.rmSync(o.path, { force: true });
+      for (const o of m.outputs) if (!restored.has(o.path)) remove(o.path);
+      if (m.madeFolder) { try { fs.rmdirSync(m.folder); } catch (e) { /* something else is in it */ } }
     }
-    for (const b of backups) { fs.rmSync(b.path, { force: true }); try { fs.renameSync(b.backup, b.path); } catch (e) { /* the copy stays beside it */ } }
     throw err;
   }
+  discard(backups);
   return {
     logos: made.map(({ madeFolder, ...m }) => m),
     files: made.reduce((n, m) => n + m.files, 0),

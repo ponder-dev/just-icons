@@ -195,6 +195,7 @@ function showChosen(list, seen) {
     preset = clone(seen.preset);
     fillSite();
   }
+  showNames();
   if (!sameLogo) { small = null; syncSmall(); }
 
   landed();
@@ -251,6 +252,7 @@ function stepTo(i) {
   if (busy || i < 0 || i >= chosen.length || i === shown) return;
   shown = i;
   logo = chosen[i];
+  showNames();
   exact = null;
   fillNotes(el('logo-notes'), logoLines(), 'info');
   stepper();
@@ -480,6 +482,10 @@ const SWATCHES = ['#ffffff', '#000000', '#23405e', '#e8503a', '#2f9e6e'];
 let backgroundPicker = null;
 let useEdge = true;    // the Apple and Android icons' background is the logo's own edge colour, until a colour is picked
 let themePicker = null;
+let ownBackground = null;   // the targets' own site background, for when a picked colour is dropped
+let shortTyped = false;
+let nameTyped = false;
+let themePicked = false;
 
 // "Logo's edge" is on and the logo has no edge colour: say which colour the icons that need one get instead.
 function renderEdgeNote() {
@@ -491,7 +497,16 @@ function renderEdgeNote() {
     : t('No edge colour in this logo, so {colour} is used; pick a colour.', { colour: preset.site.backgroundColor });
 }
 
+// The boxes hold what goes into the files: a blank name shows the logo's own, the one the engine fills in.
+function showNames() {
+  if (!preset || !logo) return;
+  const site = plan.filledSite(preset.site, logo.name);
+  el('site-name').value = site.name;
+  el('site-short').value = site.shortName;
+}
+
 function fillSite() {
+  ownBackground = preset.site.backgroundColor;
   backgroundPicker = Kit.swatches(el('background'), SWATCHES, {
     value: preset.site.backgroundColor, custom: true,
     onChange: (v) => { preset.site.backgroundColor = v; setEdge(false); renderAll(); },
@@ -499,10 +514,10 @@ function fillSite() {
   setEdge(useEdge);
   themePicker = Kit.swatches(el('theme'), SWATCHES, {
     value: preset.site.themeColor, custom: true,
-    onChange: (v) => { preset.site.themeColor = v; },
+    onChange: (v) => { preset.site.themeColor = v; themePicked = true; },
   });
-  el('site-name').value = preset.site.name;
-  el('site-short').value = preset.site.shortName;
+  showNames();
+  shortTyped = nameTyped = themePicked = false;
   el('preset-name').textContent = presetName ? t('Loaded from {name}.', { name: presetName }) : t('The built-in targets.');
   renderEdgeNote();
 }
@@ -513,9 +528,20 @@ function setEdge(on) {
   if (backgroundPicker) backgroundPicker.set(on ? null : preset.site.backgroundColor);
   renderEdgeNote();
 }
-el('use-edge').addEventListener('click', () => { if (useEdge) return; setEdge(true); if (preset && logo) renderAll(); });
-el('site-name').addEventListener('input', () => { if (preset) preset.site.name = el('site-name').value; });
-el('site-short').addEventListener('input', () => { if (preset) preset.site.shortName = el('site-short').value; });
+el('use-edge').addEventListener('click', () => { if (useEdge) return; if (preset) preset.site.backgroundColor = ownBackground; setEdge(true); if (preset && logo) renderAll(); });
+// The short name is made from the name, as --name does it, until one is typed. A box left blank fills itself
+// again when the person moves on, not under their typing.
+el('site-name').addEventListener('input', () => {
+  if (!preset) return;
+  preset.site.name = el('site-name').value;
+  nameTyped = !!preset.site.name.trim();
+  if (!shortTyped) {
+    preset.site.shortName = nameTyped ? plan.shortNameFor(preset.site.name) : '';
+    el('site-short').value = plan.filledSite(preset.site, logo ? logo.name : '').shortName;
+  }
+});
+el('site-short').addEventListener('input', () => { shortTyped = !!el('site-short').value.trim(); if (preset) preset.site.shortName = el('site-short').value; });
+for (const id of ['site-name', 'site-short']) el(id).addEventListener('change', showNames);
 
 /* --- the simpler mark --------------------------------------------------- */
 
@@ -806,21 +832,12 @@ el('t-add').addEventListener('click', () => {
 
 /* --- presets ------------------------------------------------------------ */
 
-// One problem of a preset, whole: where it is, which field, what is wrong.
-function problemText(p) {
-  if (p.target && p.field) return t('{target}: {field} {message}', { target: p.target, field: p.field, message: p.message });
-  if (p.target) return t('{target}: {message}', { target: p.target, message: p.message });
-  if (p.field) return t('{field} {message}', { field: p.field, message: p.message });
-  return p.message;
-}
-
 el('preset-load').addEventListener('click', async () => {
   const got = await api.loadPreset();
   if (!got) return;
   const bad = el('preset-error');
   if (!got.ok) {
-    const first = (got.problems || [])[0];
-    bad.textContent = t('{name} cannot be used: {reason}.', { name: got.name, reason: first ? problemText(first) : String(got.message || '').replace(/\.$/, '') });
+    bad.textContent = got.message;   // the engine's own sentence, every fault in it
     bad.hidden = false;
     return;
   }
@@ -912,7 +929,10 @@ function tile(o, { bare = false, file = null } = {}) {
   box.style.setProperty('--fill', drawn || o.background === 'transparent' ? 'transparent' : o.background === 'edge' ? logo.edge || 'transparent' : o.background);
   const img = document.createElement('img');
   img.alt = o.file || '';
-  img.src = api.fileUrl(file || logo.path);
+  // The sizes drawn from the simpler mark show it, as they will be made.
+  const fromSmall = !drawn && small && o.entries && o.entries.every((e) => e.small);
+  if (fromSmall && o.background === 'edge') box.style.setProperty('--fill', o.fallback);
+  img.src = api.fileUrl(file || (fromSmall ? small.path : logo.path));
   // A picture that will not draw is never left as a broken image: a plain tile with its kind says what it is.
   img.addEventListener('error', () => {
     const plain = document.createElement('span');
@@ -921,7 +941,7 @@ function tile(o, { bare = false, file = null } = {}) {
     img.replaceWith(plain);
   });
   box.append(img);
-  if (!drawn && o.fill) fillWith(img, o.fill);
+  if (!drawn && !fromSmall && o.fill) fillWith(img, o.fill);
   if (bare) { item.append(box); return item; }
   const name = document.createElement('span');
   name.className = 'pv-name';
@@ -1190,6 +1210,7 @@ async function refreshFolder() {
 function begin() {
   busy = true;
   stopped = false;
+  finished = null;
   showFinished = false;
   exactTurn++;
   el('go').disabled = true;
@@ -1219,9 +1240,18 @@ async function cancel() {
   await api.cancel();
 }
 
-function stop() {
+async function stop() {
   stopped = false;
   run.reset();
+  if (!finished) return;
+  if (!finished.saved) {
+    if (runState() === 'idle' && logo) el('note').textContent = t('Stopped. Nothing was written.');
+    return;
+  }
+  // The logos that were finished are kept, so their folders' names are taken now.
+  const { saved, name } = finished;
+  await refreshFolder();
+  if (runState() === 'idle' && logo) el('note').textContent = tn(saved, 'Stopped. {n} file was saved in {name}.', 'Stopped. {n} files were saved in {name}.', { name });
 }
 
 /* --- done --------------------------------------------------------------- */
@@ -1265,6 +1295,10 @@ function showDone() {
   for (const g of groups) {
     const prefix = many ? g.logo + ': ' : '';
     for (const w of g.warnings) lines.push(prefix + w.detail);
+    if (g.faint.length) lines.push(prefix + plan.paleSaid(g.faint) + ' ' + t('A darker logo fixes it, and a dark colour under Colours helps the solid icons.'));
+    const writes = (kind) => g.outputs.some((o) => o.kind === kind);
+    if (nameTyped && !writes('manifest') && !writes('sheet')) lines.push(prefix + t('The site name was not used: no site.webmanifest or preview sheet was written.'));
+    if (themePicked && !writes('manifest') && !writes('head')) lines.push(prefix + t('The theme colour was not used: no site.webmanifest or head.html was written.'));
     for (const f of g.failed) lines.push(prefix + t('{id} could not be drawn: {detail}', { id: f.id, detail: f.detail }));
   }
   fillNotes(el('done-notes'), lines, 'info');

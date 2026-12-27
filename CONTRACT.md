@@ -150,7 +150,7 @@ drawn and `inspectLogo` (and so `generate`, and the window) returns a warning fo
 1. Never writes over a file that exists without `--replace`; the check is made for all targets before the first write.
 2. Never writes over or into the logo, even with `--replace`.
 3. Every file is written to a part name and renamed into place; a stopped or failed run leaves no part file and
-   removes the files it created in an existing folder.
+   removes the files it created. A stopped run of several logos keeps the folders it finished.
 4. Target file names are plain names: a preset cannot write outside the output folder (`..`, a slash, a drive letter,
    an absolute path, a Windows device name are refused).
 5. A preset or logo is only read. An SVG carrying a script, an event handler, `foreignObject` or a reference to

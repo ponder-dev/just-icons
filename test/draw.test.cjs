@@ -29,7 +29,7 @@ const inked = (img) => { let n = 0; for (let i = 3; i < img.rgba.length; i += 4)
 const kinds = async (name, text) => (await engine.inspectLogo(write(name, text))).warnings.map((w) => w.kind);
 
 /* An installed family to test text with, or null where this machine has no fonts at all. */
-const family = ['Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', 'Noto Sans', 'FreeSans', 'Segoe UI', 'Verdana'].find((f) => svgnotes.installedFamilies().has(f.toLowerCase())) || null;
+const family = ['Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', 'Noto Sans', 'FreeSans', 'Segoe UI', 'Verdana'].find((f) => require('../src/kit/svg.cjs').installedFamilies().has(f.toLowerCase())) || null;
 const needsFont = { skip: family ? false : 'no fonts installed here' };
 
 test('an SVG is drawn in this process to the exact size, with straight alpha', async () => {
@@ -49,7 +49,7 @@ test('text in a system font is drawn', needsFont, async () => {
 });
 
 test('text with no font named, or a generic one, is drawn in a real font', async () => {
-  if (!svgnotes.installedFamilies().size) return;
+  if (!require('../src/kit/svg.cjs').installedFamilies().size) return;
   for (const attr of ['', 'font-family="serif"', 'font-family="sans-serif"', 'font-family="monospace"']) {
     const text = `<svg ${NS} viewBox="0 0 64 64"><text x="32" y="46" ${attr} font-size="44" text-anchor="middle" fill="#fc0">Ab</text></svg>`;
     assert.ok(inked(await draw(text)) > 200, attr);

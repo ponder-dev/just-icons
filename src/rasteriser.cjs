@@ -8,7 +8,7 @@
  * bigger picture. A PNG logo needs none of this.
  *
  * resvg has no switch to stop it reading a picture from a file path, so what
- * it is given is sealed first (sealed below): every address that is not inside
+ * it is given is sealed first (kit/svg.cjs): every address that is not inside
  * the SVG is blanked, so an <image> that points at a file or an address draws
  * nothing, and nothing is fetched. System fonts are loaded so text in a
  * system font draws. What it cannot draw the way a browser does is said in a
@@ -16,42 +16,24 @@
  */
 
 const png = require('./png.cjs');
-const plan = require('./plan.js');
-const svgnotes = require('./svgnotes.cjs');
+const svg = require('./kit/svg.cjs');
 
-let resvgModule = null;
-function resvg() {
-  if (!resvgModule) resvgModule = require('@resvg/resvg-js');
-  return resvgModule;
-}
-
-let fonts = null;
-
-/*
- * resvg reads a picture's file when its address is an absolute path or a
- * file address, which a logo must never make it do. The safety check refuses
- * such a logo long before this; this is the second wall, for any text that
- * reaches the drawer another way: every address that is not inside the file
- * (#id) or an embedded picture is blanked.
- */
-function sealed(svg) {
-  const safe = plan.sealSvg(svg);
-  if (safe === null) throw new Error('the SVG could not be read');
-  return safe;
+// resvg takes no notice of an embedded PNG's colour profile, so one that has one is converted first.
+function converted(text) {
+  return text.replace(/data:image\/png;base64,([A-Za-z0-9+/\s]+={0,2})/gi, (all, data) => {
+    const bytes = Buffer.from(data, 'base64');
+    if (!bytes.includes('iCCP')) return all;
+    try {
+      const picture = png.decode(bytes);
+      return `data:image/png;base64,${png.encode(picture.width, picture.height, picture.rgba).toString('base64')}`;
+    } catch (e) { return all; }
+  });
 }
 
 /** One picture: { id, svg, width, height } to { id, width, height, rgba }, straight alpha. */
 function drawOne(job) {
-  const { Resvg } = resvg();
-  // Fonts are only read from the system for a logo that has text: it is the slow part of drawing.
-  let font = { loadSystemFonts: false };
-  if (/<(?:[^\s<>/:]+:)?text[\s>]/i.test(job.svg)) {
-    if (!fonts) fonts = svgnotes.fontOptions();
-    font = fonts;
-  }
-  const picture = new Resvg(sealed(job.svg), { fitTo: { mode: 'width', value: job.width }, font }).render();
   // The library's own PNG, read back: its raw pixels are premultiplied, its PNG is not.
-  const decoded = png.decode(picture.asPng());
+  const decoded = png.decode(svg.draw(converted(job.svg), job.width));
   if (decoded.width !== job.width || decoded.height !== job.height) throw new Error('the SVG drew at the wrong size');
   return { id: job.id, width: job.width, height: job.height, rgba: decoded.rgba };
 }

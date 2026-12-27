@@ -77,8 +77,8 @@ padding).
 Exit codes: 0 done; 3 partly done, some targets could not be drawn (each named
 in an `error` line); 2 a usage mistake or a file already there, nothing started;
 1 failed (not an SVG or PNG, an unsafe SVG, a bad preset, an SVG that could not be drawn);
-129, 130 or 143 stopped by a signal, part files removed. An SVG with a script or
-a link to anything outside itself is refused; say so rather than working around it.
+129, 130 or 143 stopped by a signal, finished logo folders kept. An SVG with a script or
+anything that would load from outside itself is refused; say so rather than working around it.
 
 ## Report back
 
